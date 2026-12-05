@@ -1,0 +1,14 @@
+name: SAM2 offline dependencies
+on:
+  push:
+    paths:
+      - '.github/workflows/sam2-dependencies.yml'
+jobs:
+  wheels:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip download hydra-core iopath -d wheels
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sam2-dependency-wheels
+          path: wheels/

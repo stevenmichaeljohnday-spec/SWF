@@ -1,0 +1,49 @@
+name: SAM2 CPU smoke test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SAM2
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          SAM2_BUILD_CUDA=0 pip install 'git+https://github.com/facebookresearch/sam2.git'
+          curl -fL --retry 3 https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt -o model.pt
+      - name: Test temporal tracking
+        run: |
+          mkdir -p frames results
+          python - <<'PY'
+          import torch, numpy as np
+          from PIL import Image, ImageDraw
+          from sam2.build_sam import build_sam2_video_predictor
+          torch.set_num_threads(2)
+          for i in range(4):
+              im=Image.new('RGB',(256,256),'gray')
+              ImageDraw.Draw(im).rectangle((60+i*8,70,120+i*8,180),fill='red')
+              im.save(f'frames/{i:05d}.jpg')
+          p=build_sam2_video_predictor('configs/sam2.1/sam2.1_hiera_t.yaml','model.pt',device='cpu')
+          with torch.inference_mode():
+              s=p.init_state(video_path='frames')
+              p.add_new_points_or_box(s,frame_idx=0,obj_id=1,box=np.array([60,70,120,180],dtype=np.float32))
+              scores=[]
+              for i,ids,logits in p.propagate_in_video(s):
+                  m=(logits[0]>0).cpu().numpy().squeeze()
+                  gt=np.zeros((256,256),bool)
+                  gt[70:181,60+i*8:121+i*8]=True
+                  score=(m&gt).sum()/(m|gt).sum()
+                  scores.append(float(score))
+                  Image.fromarray(m.astype('uint8')*255).save(f'results/mask_{i}.png')
+                  print('frame',i,'IoU',score)
+              assert len(scores)==4 and min(scores)>0.7, scores
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-sam2-masks
+          path: results/

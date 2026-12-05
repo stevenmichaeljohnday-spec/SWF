@@ -1,0 +1,16 @@
+name: SAM2 model transfer
+on:
+  push:
+    paths:
+      - '.github/workflows/sam2-weights.yml'
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: curl -fL --retry 3 https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt -o sam2.1_hiera_tiny.pt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-sam2-tiny
+          path: sam2.1_hiera_tiny.pt
+          retention-days: 1

@@ -1,0 +1,35 @@
+name: CP336 Sprite Factory collision gate
+on:
+  push:
+    branches: [cp336-sprite-factory-quality-gate]
+  pull_request:
+    paths:
+      - "tools/sprite_factory_collision_gate.py"
+      - ".github/workflows/swf-cp336-gate.yml"
+jobs:
+  collision-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test unique references and blocking duplicate donors
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          Path('/tmp/unique.json').write_text(json.dumps([
+              {'key':'pose1','source_sha256':'sha1','status':'accepted'},
+              {'key':'pose2','source_sha256':'sha2','status':'accepted'}]))
+          Path('/tmp/duplicates.json').write_text(json.dumps([
+              {'key':'pose1','source_sha256':'sha1','status':'accepted'},
+              {'key':'pose2','source_sha256':'sha1','status':'accepted'}]))
+          PY
+          python tools/sprite_factory_collision_gate.py /tmp/unique.json
+          set +e
+          python tools/sprite_factory_collision_gate.py /tmp/duplicates.json
+          exit_code=$?
+          set -e
+          test "$exit_code" -eq 1

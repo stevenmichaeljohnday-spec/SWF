@@ -1,0 +1,19 @@
+name: SWF CP350 native capacity model
+on:
+  push:
+    branches: [cp350-30-live-objects-savage-donor-audit]
+  pull_request:
+    paths:
+      - 'src/swf_rr_capacity.*'
+      - 'tests/test_swf_rr_capacity.c'
+      - '.github/workflows/swf-cp350-30-live.yml'
+  workflow_dispatch:
+jobs:
+  finite-30-scheduler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang ASAN/UBSAN 30-object capacity and two-minute cadence
+        run: clang -Wall -Wextra -Werror -std=c11 -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc tests/test_swf_rr_capacity.c src/swf_rr_capacity.c src/swf_rr_event.c -o /tmp/swf-rr-30 && /tmp/swf-rr-30
+      - name: Original uniqueness and capacity-hold regression
+        run: clang -Wall -Wextra -Werror -std=c11 -Isrc tests/test_swf_rr_event.c src/swf_rr_event.c -o /tmp/swf-rr-event && /tmp/swf-rr-event

@@ -1,0 +1,22 @@
+name: CP339 Native Royal Rumble Scheduler
+on:
+  push:
+    branches: [cp339-native-royal-rumble-event]
+  pull_request:
+    paths:
+      - 'src/swf_rr_event.h'
+      - 'src/swf_rr_event.c'
+      - 'tests/test_swf_rr_event.c'
+      - '.github/workflows/swf-cp339-native-rr.yml'
+permissions:
+  contents: read
+jobs:
+  native-scheduler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute the runtime C scheduler
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/swf_rr_event.c tests/test_swf_rr_event.c -o /tmp/swf_rr_event_test
+          /tmp/swf_rr_event_test

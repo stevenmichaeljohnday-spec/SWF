@@ -1,0 +1,21 @@
+name: SWF CP349 Rumble target pressure (experimental)
+on:
+  push:
+    branches: [cp349-identity-guards-rumble-diagnostics]
+  pull_request:
+    paths:
+      - 'src/swf_rr_target.c'
+      - 'src/swf_rr_target.h'
+      - 'src/swf_rr_rope_pressure.c'
+      - 'tests/test_swf_rr_target.c'
+      - '.github/workflows/swf-cp349-target-pressure.yml'
+  workflow_dispatch:
+jobs:
+  target-pressure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang UBSan and ASan
+        run: clang -Wall -Wextra -Werror -std=c11 -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc tests/test_swf_rr_target.c src/swf_rr_target.c src/swf_rr_rope_pressure.c -o /tmp/rr-target && /tmp/rr-target
+      - name: Legacy event scheduler CI
+        run: clang -Wall -Wextra -Werror -std=c11 -Isrc tests/test_swf_rr_event.c src/swf_rr_event.c -o /tmp/rr-event && /tmp/rr-event

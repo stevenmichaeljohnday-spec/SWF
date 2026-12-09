@@ -38,6 +38,24 @@ int main(void)
         assert(!swf_rr_event_begin(&ev, duplicate, 2));
         assert(!ev.enabled && ev.count == 0 && !swf_rr_event_pending(&ev));
     }
+    {
+        uint8_t repeated[SWF_RR_QUEUE_MAX];
+        for (int k = 0; k < SWF_RR_QUEUE_MAX; ++k)
+            repeated[k] = (uint8_t)(k % 12);
+        assert(!swf_rr_event_begin(&ev, repeated, SWF_RR_QUEUE_MAX));
+        assert(swf_rr_event_begin_duplicate_fixture(&ev, repeated, SWF_RR_QUEUE_MAX));
+        /* The complete 28-entrant timed queue honours 120 seconds for
+         * every entrance, even when an art ID occurs multiple times. */
+        const unsigned two_minutes = 57u * 120u;
+        for (int k = 0; k < SWF_RR_QUEUE_MAX; ++k) {
+            for (unsigned tick = 1; tick < two_minutes; ++tick)
+                assert(!swf_rr_event_poll(&ev, two_minutes, 2, 8, &id));
+            assert(swf_rr_event_poll(&ev, two_minutes, 2, 8, &id));
+            assert(id == repeated[k]);
+            assert(swf_rr_event_commit(&ev));
+        }
+        assert(ev.next == 28 && !swf_rr_event_pending(&ev));
+    }
     printf("swf rr event scheduler: PASS (unique ids, timed entrances, capacity hold, finite exhaustion)\n");
     return 0;
 }

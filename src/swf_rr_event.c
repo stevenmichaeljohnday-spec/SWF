@@ -45,3 +45,21 @@ int swf_rr_event_commit(swf_rr_event *ev)
     ev->clock = 0;
     return 1;
 }
+
+/* CP348: EXPLICIT test-only duplicate artwork IDs. Production constructor
+ * above continues to reject duplicate wrestler identities without exception.
+ * The host must opt in from an isolated headless fixture. */
+int swf_rr_event_begin_duplicate_fixture(swf_rr_event *ev, const uint8_t *ids, size_t count)
+{
+    swf_rr_event fresh = {0};
+    if (!ev) return 0;
+    if (count > SWF_RR_QUEUE_MAX || (count && !ids)) {
+        *ev = fresh;
+        return 0;
+    }
+    fresh.enabled = 1;
+    fresh.count = (uint8_t)count;
+    if (count) memcpy(fresh.queue, ids, count);
+    *ev = fresh;
+    return 1;
+}

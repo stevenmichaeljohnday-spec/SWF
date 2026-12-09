@@ -1,0 +1,20 @@
+name: SWF CP348 30-entrant scheduler
+on:
+  push:
+    branches: [cp348-savage-combat-and-30-entrant-fixtures]
+  pull_request:
+    paths:
+      - 'src/swf_rr_event.c'
+      - 'src/swf_rr_event.h'
+      - 'tests/test_swf_rr_event.c'
+      - '.github/workflows/swf-cp348-30-entrant.yml'
+  workflow_dispatch:
+jobs:
+  test-30-entrants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile strict C scheduler tests
+        run: cc -Wall -Wextra -Werror -std=c11 -Isrc tests/test_swf_rr_event.c src/swf_rr_event.c -o /tmp/swf-rr-event
+      - name: Validate production uniqueness, 30 capacity and two-minute clock
+        run: /tmp/swf-rr-event

@@ -15,6 +15,8 @@ typedef struct {
 
 /* Returns 1 on success, 0 on invalid or duplicate entrants. */
 int swf_rr_event_begin(swf_rr_event *ev, const uint8_t *ids, size_t count);
+/* Explicit headless-only duplicate-asset capacity fixture; production unaffected. */
+int swf_rr_event_begin_duplicate_fixture(swf_rr_event *ev, const uint8_t *ids, size_t count);
 /* Peeks the next entrant only after the timer has elapsed and capacity exists.
  * A peek never advances the cursor: caller must confirm a native spawn. */
 int swf_rr_event_poll(swf_rr_event *ev, unsigned interval, unsigned occupied,

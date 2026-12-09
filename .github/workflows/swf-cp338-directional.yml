@@ -1,0 +1,22 @@
+name: CP338 Directional Pose Integrity
+on:
+  push:
+    branches: [cp338-native-directional-integrity]
+  pull_request:
+    paths:
+      - "tools/sprite_factory_directional_integrity.py"
+      - "tests/test_sprite_factory_directional_integrity.py"
+      - ".github/workflows/swf-cp338-directional.yml"
+permissions:
+  contents: read
+jobs:
+  directional-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test preserved source and directional mirror
+        run: python -m unittest discover -s tests -p 'test_sprite_factory_directional_integrity.py' -v

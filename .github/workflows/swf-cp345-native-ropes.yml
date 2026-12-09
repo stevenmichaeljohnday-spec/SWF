@@ -1,0 +1,22 @@
+name: CP345 Native Physical Royal Rumble Rope Pressure
+on:
+  push:
+    branches: [cp345-native-physical-rope-eliminations]
+  pull_request:
+    paths:
+      - "src/swf_rr_rope_pressure.c"
+      - "src/swf_rr_rope_pressure.h"
+      - "tests/test_swf_rr_rope_pressure.c"
+      - ".github/workflows/swf-cp345-native-ropes.yml"
+permissions:
+  contents: read
+jobs:
+  native-rope-pressure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run rope-pressure regression
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/swf_rr_rope_pressure.c tests/test_swf_rr_rope_pressure.c -o /tmp/swf_rr_rope
+          /tmp/swf_rr_rope

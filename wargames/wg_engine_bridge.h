@@ -17,4 +17,10 @@ int wg_bridge_climb(wg_engine_bridge *bridge, eng_state *st, int slot, int desti
 int wg_bridge_throw(wg_engine_bridge *bridge, eng_state *st, int target_slot, int destination, wg_impact impact);
 void wg_bridge_step(wg_engine_bridge *bridge, eng_state *st);
 int wg_bridge_is_foe(const wg_engine_bridge *bridge, int first, int second);
+/* Team-aware contact and target selection. A transfer is temporarily intangible. */
+int wg_bridge_can_contact(const wg_engine_bridge *bridge, const eng_state *st, int first, int second);
+int wg_bridge_find_target(const wg_engine_bridge *bridge, const eng_state *st, int slot);
+void wg_bridge_retarget(wg_engine_bridge *bridge, eng_state *st);
+int wg_bridge_camera_x(const wg_engine_bridge *bridge, const eng_state *st, int focus_slot,
+                       int current_x, int view_width, int max_step);
 #endif

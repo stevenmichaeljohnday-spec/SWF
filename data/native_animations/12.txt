@@ -1,0 +1,5 @@
+# WrestleFest 2012 Savage donor. These are already-converted 41%-scale
+# OWN native sprite poses, not inherited Perfect art and not rescaled at use.
+# Diving Elbow Drop: donor frame 99 x4 and donor frame 100 x4.
+# format: move <hex id> <airborne pose> <contact pose>
+move 0C 241 242

@@ -1,0 +1,19 @@
+name: SWF CP352 verified throw provenance
+on:
+  push:
+    branches: [cp352-paired-elimination-provenance]
+  pull_request:
+    paths:
+      - 'src/swf_rr_throw_source.*'
+      - 'tests/test_swf_rr_throw_source.c'
+      - '.github/workflows/swf-cp352-throw-source.yml'
+  workflow_dispatch:
+jobs:
+  paired-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang source gate under ASan/UBSan
+        run: clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc src/swf_rr_throw_source.c tests/test_swf_rr_throw_source.c -o /tmp/rrsource && /tmp/rrsource
+      - name: Clang organic Rumble rope pressure policy regression
+        run: clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc src/swf_rr_rope_pressure.c tests/test_swf_rr_rope_pressure.c -o /tmp/rrpressure && /tmp/rrpressure

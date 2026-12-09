@@ -1,0 +1,18 @@
+name: SWF CP347 organic Royal Rumble evidence
+on:
+  push:
+    branches:
+      - cp347-organic-evidence-audit
+  pull_request:
+    paths:
+      - tools/swf_rr_organic_audit.py
+      - tests/test_swf_rr_organic_audit.py
+      - .github/workflows/swf-cp347-organic-audit.yml
+  workflow_dispatch:
+jobs:
+  audit-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python organic evidence parser tests
+        run: python -m unittest discover -s tests -p 'test_swf_rr_organic_audit.py' -v

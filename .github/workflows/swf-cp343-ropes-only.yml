@@ -1,0 +1,22 @@
+name: CP343 Royal Rumble Over-the-Top-Rope Rules
+on:
+  push:
+    branches: [cp343-native-ropes-only-rumble]
+  pull_request:
+    paths:
+      - "src/swf_rr_elimination_rules.c"
+      - "src/swf_rr_elimination_rules.h"
+      - "tests/test_swf_rr_elimination_rules.c"
+      - ".github/workflows/swf-cp343-ropes-only.yml"
+permissions:
+  contents: read
+jobs:
+  rumble-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test native Royal Rumble elimination policy
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/swf_rr_elimination_rules.c tests/test_swf_rr_elimination_rules.c -o /tmp/swf_rr_rules
+          /tmp/swf_rr_rules

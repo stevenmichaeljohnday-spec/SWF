@@ -1,0 +1,19 @@
+name: CP349 WarGames policy
+on:
+  push:
+    branches: [cp349-wargames-native-bridge]
+  pull_request:
+    paths:
+      - "wargames/**"
+      - "tests/test_wg_team_policy.c"
+      - ".github/workflows/cp349-wargames.yml"
+jobs:
+  portable-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test the 5v5 team policy with Clang sanitizers
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined \
+            wargames/wg_team_policy.c tests/test_wg_team_policy.c -o /tmp/wg_policy
+          /tmp/wg_policy

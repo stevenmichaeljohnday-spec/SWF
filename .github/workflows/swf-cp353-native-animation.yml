@@ -1,0 +1,20 @@
+name: SWF CP353 independent native animation routes
+on:
+  push:
+    branches: [cp353-savage-native-elbow-routing]
+  pull_request:
+    paths:
+      - 'src/swf_native_animation.*'
+      - 'data/native_animations/**'
+      - 'tests/test_swf_native_animation.c'
+      - '.github/workflows/swf-cp353-native-animation.yml'
+  workflow_dispatch:
+jobs:
+  clang-animation-route:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang 17 AddressSanitizer and UndefinedBehaviorSanitizer
+        run: clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Isrc tests/test_swf_native_animation.c src/swf_native_animation.c -o /tmp/swf-native-animation && /tmp/swf-native-animation
+      - name: Clang portable matched-elimination provenance
+        run: clang -std=c11 -Wall -Wextra -Werror -Isrc tests/test_swf_rr_throw_source.c src/swf_rr_throw_source.c -o /tmp/swf-rr-throws && /tmp/swf-rr-throws

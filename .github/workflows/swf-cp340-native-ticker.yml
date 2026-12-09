@@ -1,0 +1,22 @@
+name: CP340 Native Royal Rumble Live Ticker
+on:
+  push:
+    branches: [cp340-native-royal-rumble-live-ticker]
+  pull_request:
+    paths:
+      - "src/swf_rr_ticker_model.c"
+      - "src/swf_rr_ticker_model.h"
+      - "tests/test_swf_rr_ticker.c"
+      - ".github/workflows/swf-cp340-native-ticker.yml"
+permissions:
+  contents: read
+jobs:
+  native-ticker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile C ticker and execute state regression
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Isrc src/swf_rr_ticker_model.c tests/test_swf_rr_ticker.c -o /tmp/swf_rr_ticker
+          /tmp/swf_rr_ticker

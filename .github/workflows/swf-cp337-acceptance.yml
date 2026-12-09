@@ -1,0 +1,56 @@
+name: CP337 Sprite Native Acceptance Gate
+on:
+  push:
+    branches: [cp337-reviewed-savage-pose]
+  pull_request:
+    paths:
+      - "tools/sprite_factory_acceptance_gate.py"
+      - ".github/workflows/swf-cp337-acceptance.yml"
+jobs:
+  native-evidence-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify synthetic acceptance and fail-closed rejection
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          base = Path("/tmp/swf_cp337")
+          base.mkdir(exist_ok=True)
+          artifacts = {
+              "source": b"DONOR", "staged": b"CANDIDATE", "reference": b"REFERENCE",
+              "package": b"PAK", "native_frame": b"P6\n1 1\n255\n\xff\x00\x00",
+              "native_log": b"package: wrestler 12 poses loaded from pak\nCP337 native preview f30 wrestler=12 pose=92 xy=(96,80)\n",
+              "gameplay_log": b"engine: 4800 frames, frame counter 4800\n",
+              "regression_log": b"selftest: 1200 frames digest 74c7ed06cbd31352\n"
+          }
+          manifest = {
+              "wrestler": 12, "pose": 92, "status": "proposed_for_acceptance",
+              "visual_reviewed": True,
+              "visual_review_note": "Native frame visually inspected for anatomy and identity.",
+              "files": {}
+          }
+          for key, data in artifacts.items():
+              (base/key).write_bytes(data)
+              manifest["files"][key] = {"path": key, "sha256": hashlib.sha256(data).hexdigest()}
+          (base/"manifest.json").write_text(json.dumps(manifest))
+          bad = dict(manifest, visual_reviewed=False)
+          (base/"unreviewed.json").write_text(json.dumps(bad))
+          (base/"package").write_bytes(b"FORGED")
+          (base/"tampered.json").write_text(json.dumps(manifest))
+          (base/"package").write_bytes(b"PAK")
+          PY
+          python tools/sprite_factory_acceptance_gate.py /tmp/swf_cp337/manifest.json --root /tmp/swf_cp337
+          if python tools/sprite_factory_acceptance_gate.py /tmp/swf_cp337/unreviewed.json --root /tmp/swf_cp337; then
+            echo "Unexpected acceptance of unreviewed sprite" >&2; exit 1
+          fi
+          printf 'FORGED' > /tmp/swf_cp337/package
+          if python tools/sprite_factory_acceptance_gate.py /tmp/swf_cp337/tampered.json --root /tmp/swf_cp337; then
+            echo "Unexpected acceptance of tampered native pak" >&2; exit 1
+          fi

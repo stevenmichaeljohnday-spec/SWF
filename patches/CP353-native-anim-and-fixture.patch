@@ -1,0 +1,98 @@
+--- a/src/anim.c
++++ b/src/anim.c
+@@ -15,6 +15,7 @@
+ #include "wf.h"
+ #include "engine.h"
+ #include "swf_rr_throw_source.h"
++#include "swf_native_animation.h"
+ 
+ #include "swf_rr_elimination_rules.h"
+ #include "tbl.h"
+@@ -6662,6 +6663,23 @@
+      * not 0, so they are untouched. */
+     if (sel == 5 && (o->state & 0xFFu) == ST_STAND && o->partner >= 0)
+         o->divorce = 1;
++    /* CP353: Savage's existing 41%-converted 2012 flying elbow artwork
++     * now owns the actual move-0C render route. ROM move timing, trajectory,
++     * contact and damage remain unchanged. This is NOT a generic Perfect
++     * diving pose and it does not double-scale the sprite sheet. Both poses
++     * must be OWN cells of package 12: fail closed instead of borrowing art. */
++    if (o->wrestler == 12 && sel == 5 && route_id == 0x0Cu &&
++        (o->state & 0xFFu) == ST_MOVE && (o->move_id & 0xFFu) == 0x0Cu) {
++        unsigned own_pose = 0;
++        int route = swf_native_animation_pose(12, 0x0C,
++                                              (o->move_id & 0x8000u) != 0, &own_pose);
++        if (route != 1 || eng_pkg_own_n(12, own_pose) <= 0) {
++            fprintf(stderr, "SWF FATAL: Savage elbow native animation route/pose missing (route=%d pose=%u)\n",
++                    route, own_pose);
++            abort();
++        }
++        o->spr_force = (uint16_t)(own_pose | (o->facing & 0x8000u));
++    }
+     if (o->spr_force) {
+         o->spr = o->spr_force == ENG_SPR_STANCE ? (uint16_t)(o->facing & 0x8000u) : o->spr_force;
+         o->spr_force = 0;
+--- a/src/main.c
++++ b/src/main.c
+@@ -738,6 +738,7 @@
+         /* Reproducible headless variation; stock boot remains zero-seeded. */
+         if (getenv("SWF_TEST_SEED")) eng_rng_fold((uint32_t)strtoul(getenv("SWF_TEST_SEED"), NULL, 0));
+         long n = frames < 0 ? (selftest ? 600 : 1) : frames;
++        int elbow_air = 0, elbow_contact_pose = 0, elbow_energy_hit = 0, elbow_recovered = 0;
+         if (getenv("WF_SEATED")) {               /* harness poke: which players joined
+                                                     (default 3 = both; 1 makes the P2
+                                                     pair a stock CPU team at init) */
+@@ -1493,8 +1494,39 @@
+             }
+             if (st.intro && !getenv("WF_INTRO"))
+                 st.inputs[0] = st.inputs[1] = st.inputs[2] = st.inputs[3] = 0;   /* drives target the live match */
++            /* CP353 deterministic *native gameplay* animation fixture.
++             * Only headless and explicitly opted-in; never used by production
++             * matches. The actual move-0C handler, real vertical motion,
++             * contact checks, and renderer are exercised after initialization. */
++            if (headless && getenv("SWF_TEST_SAVAGE_ELBOW") && i == 20) {
++                eng_obj *o = &st.obj[0], *v = &st.obj[2];
++                o->wrestler = 12; o->active = 1; o->cpu = 0;
++                o->x = 0x230 << 16; o->y = 0x180 << 16; o->z = 0x1C0 << 16;
++                o->vx = o->vy = o->vz = 0; o->mover = 0; o->landed = 0;
++                o->state = ST_MOVE; o->move_id = 0x0C; o->anim_sel = 0;
++                o->frame = 0; o->count = 0; o->opp = 2; o->partner = -1;
++                v->active = 1; v->x = 0x270 << 16; v->y = 0x180 << 16;
++                v->z = 0x140 << 16; v->vx = v->vy = v->vz = 0;
++                v->mover = 0; v->landed = 1; v->partner = -1;
++                v->state = ST_REACT; v->react_id = RC_LYING;
++                v->anim_sel = 0; v->count = 0; v->down_t = 0x200;
++            }
+             sound_trace_frame = i;
+             eng_update(&st);
++            if (headless && getenv("SWF_TEST_SAVAGE_ELBOW") && i >= 20) {
++                const eng_obj *o = &st.obj[0], *v = &st.obj[2];
++                if ((o->spr & 0x3FFu) == 241) elbow_air = 1;
++                if ((o->spr & 0x3FFu) == 242) elbow_contact_pose = 1;
++                if (v->hp <= 89) elbow_energy_hit = 1;
++                if (elbow_energy_hit && (o->state & 0xFFu) == ST_STAND) elbow_recovered = 1;
++            }
++            if (headless && getenv("SWF_TEST_SAVAGE_ELBOW") && i >= 20 && i <= 180 && (i % 8 == 4)) {
++                eng_obj *o = &st.obj[0], *v = &st.obj[2];
++                fprintf(stderr, "CP353 elbow f%ld st=%02X move=%02X spr=%03X pos=(%d,%d,%d) landing=%d victim_pos=(%d,%d,%d) victim_st=%02X victim_hp=%d\n",
++                        i, o->state & 0xFFu, o->move_id & 0xFFu,
++                        o->spr & 0x3FFu, o->x >> 16, o->y >> 16, o->z >> 16, o->landed,
++                        v->x >> 16, v->y >> 16, v->z >> 16, v->state & 0xFFu, v->hp);
++            }
+             /* CP337: deterministic live-engine sprite preview. Run thirty
+              * actual simulation frames first so object screen coordinates
+              * and palette banks exist; then replace only Savage's draw pose
+@@ -1598,6 +1630,13 @@
+                     h ^= b[after_stock + k]; h *= 1099511628211ull;
+                 }
+             }
++        }
++        if (getenv("SWF_TEST_SAVAGE_ELBOW")) {
++            int ok = elbow_air && elbow_contact_pose && elbow_energy_hit && elbow_recovered;
++            printf("CP353 real native Savage elbow %s: own_air=%d own_impact=%d actual_energy_damage=%d recovered=%d\n",
++                   ok ? "PASS" : "FAIL", elbow_air, elbow_contact_pose,
++                   elbow_energy_hit, elbow_recovered);
++            if (!ok) return 1;
+         }
+         if (selftest) {
+             printf("selftest: %ld frames digest %016llx\n",

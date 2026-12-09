@@ -26,6 +26,18 @@ int main(void)
     assert(!swf_rr_event_pending(&ev));
     assert(!swf_rr_event_poll(&ev, 10, 1, 6, &id));
     assert(!swf_rr_event_commit(&ev));
+    {
+        uint8_t full[SWF_RR_QUEUE_MAX];
+        for (int k = 0; k < SWF_RR_QUEUE_MAX; k++) full[k] = (uint8_t)(k + 10);
+        assert(swf_rr_event_begin(&ev, full, SWF_RR_QUEUE_MAX));
+        for (int k = 0; k < SWF_RR_QUEUE_MAX; k++) {
+            assert(swf_rr_event_poll(&ev, 1, 2, 12, &id) && id == k + 10);
+            assert(swf_rr_event_commit(&ev));
+        }
+        assert(!swf_rr_event_pending(&ev));
+        assert(!swf_rr_event_begin(&ev, duplicate, 2));
+        assert(!ev.enabled && ev.count == 0 && !swf_rr_event_pending(&ev));
+    }
     printf("swf rr event scheduler: PASS (unique ids, timed entrances, capacity hold, finite exhaustion)\n");
     return 0;
 }

@@ -1,0 +1,44 @@
+--- a/src/combat_profile.c
++++ b/src/combat_profile.c
+@@
+- {"behind_grab_class",1,1}, {"ws_prox_remap_move",1,1}
++ {"behind_grab_class",1,1}, {"ws_prox_remap_move",1,1},
++ /* CP353: independent Savage AI run and top-rope odds. */
++ {"ws_run_in_roll",2,1}, {"ws_run_away_roll",2,1},
++ {"ws_toprope_roll",4,1}
+--- a/src/ai.c
++++ b/src/ai.c
+@@
++/* Preserve the original AI RNG distribution but source Savage's rolls from
++ * HIS independent wrestler profile. Other identities still use ROM tables. */
++static int character_pair_roll(const eng_obj *o, int table, unsigned off, uint32_t legacy)
++{
++    if (o->wrestler != 12) return pair_roll(legacy);
++    uint8_t weights[2] = {
++        (uint8_t)eng_combat_column(12, table, off, 1),
++        (uint8_t)eng_combat_column(12, table, off + 1u, 1)
++    };
++    if ((unsigned)weights[0] + weights[1] != 100u) {
++        fprintf(stderr, "SWF FATAL: Savage independent AI roll weights invalid\n");
++        abort();
++    }
++    return d100_walk(weights, 2);
++}
+@@
+-        if (pair_roll(0x1F3BEu + id * 2u) != 0) return 1;
++        if (character_pair_roll(o, TBL(ws_run_away_roll), 0,
++                                0x1F3BEu + id * 2u) != 0) return 1;
+@@
+-        if (pair_roll(0x1F3A6u + id * 2u) != 0) return 1;
++        if (character_pair_roll(o, TBL(ws_run_in_roll), 0,
++                                0x1F3A6u + id * 2u) != 0) return 1;
+@@
+-    if (pair_roll(a) != 0) return 0;
++    if (character_pair_roll(o, TBL(ws_toprope_roll),
++                            ((p->band & 0xFFu) == 1u) ? 0u : 2u, a) != 0) return 0;
+--- a/data/native_profiles/12.txt
++++ b/data/native_profiles/12.txt
+@@
++ws_run_in_roll 2 1 12 88
++ws_run_away_roll 2 1 25 75
++ws_toprope_roll 4 1 10 90 25 75

@@ -27,3 +27,6 @@ make -B wfengine CC=clang CFLAGS='-O0 -g -Wno-unused-parameter -Wno-missing-fiel
 WF_NOINTRO=1 WF_W1=12 WF_CPU2=1 SWF_TEST_SAVAGE_ELBOW=1 ./wfengine --profile machoking --headless --no-front --drive idle --frames 160
 clang -Wall -Wextra -Werror -std=c11 -fsanitize=address,undefined -Isrc tests/test_swf_native_animation.c src/swf_native_animation.c -o /tmp/anim-route && /tmp/anim-route
 ```
+
+## Additional CP353 native character separation
+The native engine also migrates three **live** Savage AI decision sites away from Perfect ROM rows: `ws_run_in_roll` (12/88), `ws_run_away_roll` (25/75), `ws_toprope_roll` (10/90 and 25/75). The new `data/native_profiles/12.txt` contains these 8 exact compatibility weights; `src/combat_profile.c` validates their shape, and `src/ai.c` routes wrestler 12 through its own profile with unchanged RNG. Original roster continues using its original ROM tables. Native `SWF_TEST_SAVAGE_IDENTITY=1` passes `independent_AI_weights=8/8`; stock digest unchanged. These values preserve previous behavior, not a new creative AI balance. Other Perfect-dependent ROM/animation tables remain open.

@@ -1,4 +1,5 @@
 #include "wg_engine_bridge.h"
+#include "wg_team_policy.h"
 #include <string.h>
 static int valid(int s){return s>=0&&s<ENG_MAX_OBJS;}
 void wg_bridge_init(wg_engine_bridge *b){
@@ -57,4 +58,44 @@ void wg_bridge_step(wg_engine_bridge*b,eng_state*st){
 }
 int wg_bridge_is_foe(const wg_engine_bridge*b,int a,int c){
     return b&&valid(a)&&valid(c)&&a!=c&&b->bound[a]&&b->bound[c]&&b->team[a]!=b->team[c];
+}
+
+/* Compact native-object snapshot used by the general WarGames ally policy. */
+static wg_combatant wg_snapshot(const wg_engine_bridge*b,const eng_state*st,int i){
+    const eng_obj*o=&st->obj[i];const wg_actor*a=&b->body[i];
+    wg_combatant v={0};
+    v.x=o->x;v.y=o->y;v.active=(uint8_t)(b->bound[i]&&o->active);
+    v.team=b->team[i];v.ring=a->ring;
+    v.queued=(uint8_t)((o->st_flags&SF_QUEUED)!=0);
+    v.eliminated=(uint8_t)((o->st_flags&SF_ELIMINATED)!=0);
+    v.transferring=(uint8_t)(a->transit!=0);
+    v.apron=(uint8_t)(o->apron!=0);
+    return v;
+}
+int wg_bridge_can_contact(const wg_engine_bridge*b,const eng_state*st,int a,int c){
+    if(!b||!st||!valid(a)||!valid(c)||a==c)return 0;
+    wg_combatant first=wg_snapshot(b,st,a),other=wg_snapshot(b,st,c);
+    return wg_can_fight(&first,&other);
+}
+int wg_bridge_find_target(const wg_engine_bridge*b,const eng_state*st,int slot){
+    if(!b||!st||!valid(slot)||!b->bound[slot])return -1;
+    wg_combatant actors[ENG_MAX_OBJS];
+    for(int i=0;i<ENG_MAX_OBJS;i++)actors[i]=wg_snapshot(b,st,i);
+    return wg_choose_opponent(actors,ENG_MAX_OBJS,slot);
+}
+void wg_bridge_retarget(wg_engine_bridge*b,eng_state*st){
+    if(!b||!st)return;
+    for(int i=0;i<ENG_MAX_OBJS;i++)if(b->bound[i]&&st->obj[i].active)
+        st->obj[i].opp=wg_bridge_find_target(b,st,i);
+}
+int wg_bridge_camera_x(const wg_engine_bridge*b,const eng_state*st,int focus,int camera,int view_w,int step){
+    if(!b||!st||!valid(focus)||!b->bound[focus]||view_w<=0)return camera;
+    int target=(st->obj[focus].x>>16)-view_w/2;
+    int max_x=b->arena.world_w-view_w;
+    if(max_x<0)max_x=0;
+    if(target<0)target=0;else if(target>max_x)target=max_x;
+    if(step<0)step=0;
+    if(target>camera+step)return camera+step;
+    if(target<camera-step)return camera-step;
+    return target;
 }

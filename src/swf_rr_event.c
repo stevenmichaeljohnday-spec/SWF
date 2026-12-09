@@ -3,14 +3,20 @@
 
 int swf_rr_event_begin(swf_rr_event *ev, const uint8_t *ids, size_t count)
 {
-    if (!ev || count > SWF_RR_QUEUE_MAX || (count && !ids)) return 0;
+    swf_rr_event fresh = {0};
+    if (!ev) return 0;
+    if (count > SWF_RR_QUEUE_MAX || (count && !ids)) goto reject;
     for (size_t i = 0; i < count; i++)
-        for (size_t j = 0; j < i; j++) if (ids[i] == ids[j]) return 0;
-    memset(ev, 0, sizeof *ev);
-    ev->enabled = 1;
-    ev->count = (uint8_t)count;
-    if (count) memcpy(ev->queue, ids, count);
+        for (size_t j = 0; j < i; j++)
+            if (ids[i] == ids[j]) goto reject;
+    fresh.enabled = 1;
+    fresh.count = (uint8_t)count;
+    if (count) memcpy(fresh.queue, ids, count);
+    *ev = fresh;
     return 1;
+reject:
+    *ev = fresh;             /* fail CLOSED: stale roster cannot survive */
+    return 0;
 }
 
 int swf_rr_event_pending(const swf_rr_event *ev)

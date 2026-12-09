@@ -1,0 +1,12 @@
+run_attack_matrix 6 1 1 1 2 1 2 2
+run_catch_matrix 6 1 3 4 4 3 4 4
+ws_pin_intent_chance 1 2 132
+ws_rescue_cascade_move 1 1 36
+ws_walk_speed 1 1 29
+ws_run_speed 1 1 54
+ws_max_energy 1 2 108
+behind_grab_class 1 1 2
+ws_prox_remap_move 1 1 70
+ws_run_in_roll 2 1 12 88
+ws_run_away_roll 2 1 25 75
+ws_toprope_roll 4 1 10 90 25 75

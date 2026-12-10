@@ -13,6 +13,11 @@ typedef struct {
     uint8_t ring,mode;
 } wg_space_body;
 typedef struct {unsigned tested,contacts,moved,locked_conflicts; } wg_space_stats;
+/* WarGames-only admission control before original midpoint tie-up snap.
+ * Existing linked grapples must bypass this as they are not new pairs. */
+int wg_space_pair_clear(const wg_space_body *b,int n,int first,int second);
+/* Render paired animation at one common world-depth key; stock mode unchanged. */
+int wg_space_group_depth(int own_depth,int mate_depth,int linked);
 unsigned wg_space_overlap(const wg_space_body *b,int n);
 wg_space_stats wg_space_resolve(wg_space_body *b,int n,
                                  int32_t left[2],int32_t right[2],

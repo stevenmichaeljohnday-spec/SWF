@@ -1,0 +1,21 @@
+name: CP355 WarGames grapple footprint admission
+on:
+  push:
+    paths:
+      - 'wargames/native/wg_spatial.*'
+      - 'wargames/native/tests/test_pair_admission.c'
+      - '.github/workflows/wg-grapple-ci.yml'
+  pull_request:
+    paths:
+      - 'wargames/native/wg_spatial.*'
+      - 'wargames/native/tests/test_pair_admission.c'
+      - '.github/workflows/wg-grapple-ci.yml'
+jobs:
+  clang-grapple:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang + LLVM sanitizers, pair admission and original render depth key
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iwargames/native wargames/native/wg_spatial.c wargames/native/tests/test_pair_admission.c -o /tmp/swf_wg355
+          /tmp/swf_wg355

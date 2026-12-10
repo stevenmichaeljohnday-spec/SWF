@@ -135,6 +135,10 @@ int wg_space_pick_target(const wg_space_body *b,const uint8_t *team,
            retain pressure on a close foe when the alternatives are distant */
         score+=(int64_t)selected[j]*2800;
         if(occupied[j])score+=3400;
+        /* CP355: prefer a clear prospective grapple space while retaining
+         * an opponent if every nearby position is already congested. */
+        if(b[self].mode==1&&b[j].mode==1 &&
+           !wg_space_pair_clear(b,n,self,j))score+=9000;
         if(best<0||score<best_score){best=j;best_score=score;}
     }
     return best;

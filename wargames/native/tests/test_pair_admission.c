@@ -23,6 +23,16 @@ int main(void){
     b[2].ring=0;b[2].mode=0;assert(!wg_space_pair_clear(b,12,0,2));
     b[2].mode=1;b[0].partner=2;assert(!wg_space_pair_clear(b,12,0,2));
     b[0].partner=-1;assert(!wg_space_pair_clear(b,12,0,0));
+    /* Prefer the clear defender over a closer but occupied tie-up. */
+    memset(b,0,sizeof b);
+    uint8_t team[12]={0},selected[12]={0},occupied[12]={0};
+    team[3]=team[4]=1;
+    b[0]=(wg_space_body){P(300),P(350),-1,0,1};
+    b[3]=(wg_space_body){P(310),P(350),-1,0,1};
+    b[4]=(wg_space_body){P(390),P(350),-1,0,1};
+    b[5]=(wg_space_body){P(314),P(350),-1,0,2};
+    assert(wg_space_pick_target(b,team,12,0,selected,occupied)==4);
+    b[4].mode=0;assert(wg_space_pick_target(b,team,12,0,selected,occupied)==3);
     assert(wg_space_group_depth(300,400,0)==300);
     assert(wg_space_group_depth(300,400,1)==350);
     assert(wg_space_group_depth(400,300,1)==350);

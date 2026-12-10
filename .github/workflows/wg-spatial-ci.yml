@@ -1,0 +1,21 @@
+name: CP354 WarGames spatial awareness
+on:
+  push:
+    paths:
+      - 'wargames/native/wg_spatial.*'
+      - 'wargames/native/tests/test_spatial.c'
+      - '.github/workflows/wg-spatial-ci.yml'
+  pull_request:
+    paths:
+      - 'wargames/native/wg_spatial.*'
+      - 'wargames/native/tests/test_spatial.c'
+      - '.github/workflows/wg-spatial-ci.yml'
+jobs:
+  clang-spatial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and exercise spatial collision and target policy under ASan/UBSan
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iwargames/native wargames/native/wg_spatial.c wargames/native/tests/test_spatial.c -o /tmp/swf_wg354
+          /tmp/swf_wg354

@@ -6,6 +6,10 @@
 #include <stdint.h>
 #include <string.h>
 
+int wg_spread_due(int64_t frame,int period){
+    return frame>=0&&period>=1&&period<=120&&frame%period==0;
+}
+
 static int near_penalty(int64_t dx,int64_t dy,int radius_x,int radius_y){
     int64_t ax=dx<0?-dx:dx, ay=dy<0?-dy:dy;
     if(ax>=radius_x||ay>=radius_y)return 0;

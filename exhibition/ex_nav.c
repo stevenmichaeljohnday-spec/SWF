@@ -21,6 +21,7 @@ ex_action ex_nav_step(ex_nav *s,unsigned input){
     if(s->page==0){
         if(nav&1u)s->type=(s->type+1)%EX_TYPE_COUNT;
         if(nav&2u)s->type=(s->type+EX_TYPE_COUNT-1)%EX_TYPE_COUNT;
+        if(press&0x20u)return EX_BACK_MODE;
         if(press&0x10u){
             s->variant=EX_CUSTOM;
             if(s->type==EX_TAG){s->match_active=1;return EX_LAUNCH_MATCH;}

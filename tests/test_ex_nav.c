@@ -31,5 +31,7 @@ int main(void){
     assert(!s.match_active);ex_nav_step(&s,0);
     assert(ex_nav_step(&s,0x20)==EX_NO_ACTION&&s.page==0);
     ex_nav_step(&s,0);
+    assert(ex_nav_step(&s,0x20)==EX_BACK_MODE);
+    ex_nav_step(&s,0);
     puts("CP360 Exhibition: tag/rumble/WarGames routes, 4-slot capacity, hidden variants and return context PASS");
 }

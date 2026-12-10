@@ -7,7 +7,7 @@ typedef struct {
     int type,variant,page,match_active,return_pending;
     unsigned prior,prior_nav;
 } ex_nav;
-typedef enum {EX_NO_ACTION=0, EX_LAUNCH_MATCH=1} ex_action;
+typedef enum {EX_NO_ACTION=0, EX_LAUNCH_MATCH=1, EX_BACK_MODE=2} ex_action;
 void ex_nav_begin(ex_nav *s);
 ex_action ex_nav_step(ex_nav *s,unsigned input);
 void ex_nav_return(ex_nav *s);

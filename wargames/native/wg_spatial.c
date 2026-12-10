@@ -6,6 +6,32 @@
 static int32_t clamp32(int32_t x,int32_t lo,int32_t hi){return x<lo?lo:x>hi?hi:x;}
 static int absi(int a){return a<0?-a:a;}
 static int sign(int x,int fallback){return x?x>0?1:-1:fallback;}
+int wg_space_group_depth(int own,int mate,int linked){
+    return linked?(int)(((int64_t)own+mate)/2):own;
+}
+/* CP355: a new authentic grapple composes at the midpoint of both men.
+ * Do not form it underneath a third active character/locked animation.
+ * This rejects only new paired grabs; never teleports locked wrestlers. */
+int wg_space_pair_clear(const wg_space_body *b,int n,int first,int second){
+    if(!b||n<2||n>WG_SPACE_CAP||first<0||second<0||first>=n||second>=n||first==second)
+        return 0;
+    const wg_space_body *a=&b[first],*v=&b[second];
+    if(!a->mode||!v->mode||a->ring>1||v->ring!=a->ring||
+       a->partner>=0||v->partner>=0)return 0;
+    int32_t mx=(int32_t)(((int64_t)a->x+v->x)/2);
+    int32_t my=(int32_t)(((int64_t)a->y+v->y)/2);
+    for(int j=0;j<n;j++){
+        if(j==first||j==second||!b[j].mode||b[j].ring!=a->ring)continue;
+        int dx=absi((int)((b[j].x-mx)/65536));
+        int dy=absi((int)((b[j].y-my)/65536));
+        if(b[j].mode==2){
+            int linked=b[j].partner>=0&&b[j].partner<n&&
+                       b[b[j].partner].partner==j;
+            if(dx<(linked?45:30)&&dy<(linked?26:19))return 0;
+        }else if(dx<15&&dy<10)return 0;
+    }
+    return 1;
+}
 unsigned wg_space_overlap(const wg_space_body *b,int n){
     if(!b||n<1||n>WG_SPACE_CAP)return 0;
     unsigned total=0;

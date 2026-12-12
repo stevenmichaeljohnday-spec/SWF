@@ -36,7 +36,17 @@ wfengine: $(OBJ)
 -include $(DEP)
 ```
 
-In Makefile's `clean` target additionally include `rm -rf $(OBJDIR)`.
+Add a compiler/flag cache-key prerequisite to the object rule, so changing CC or CFLAGS also rebuilds objects:
+
+```make
+.PHONY: swf-compile-config-force
+$(OBJDIR)/compile-config: swf-compile-config-force
+	@mkdir -p $(OBJDIR)
+	@printf '%s\n' '$(CC) $(CPPFLAGS) $(CFLAGS) $(DEFS)' > $@.tmp
+	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
+```
+
+Update the object recipe to `$(OBJDIR)/%.o: %.c Makefile $(OBJDIR)/compile-config`. In Makefile's `clean` target additionally include `rm -rf $(OBJDIR)`.
 
 ## Verification executed
 

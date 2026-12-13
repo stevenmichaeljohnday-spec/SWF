@@ -1,0 +1,26 @@
+name: CP399 native SST decode regression
+on:
+  push:
+    paths:
+      - 'tools/dlc/**'
+      - '.github/workflows/dlc-sst-decode.yml'
+  pull_request:
+    paths:
+      - 'tools/dlc/**'
+      - '.github/workflows/dlc-sst-decode.yml'
+  workflow_dispatch:
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang strict build
+        run: clang -std=c11 -O2 -Wall -Wextra -Werror -o /tmp/sst_decode tools/dlc/sst_decode.c
+      - name: Validate RGBA4444 reconstruction on synthetic SST
+        run: python3 tools/dlc/test_sst_decode.py /tmp/sst_decode
+      - name: LLVM IR
+        run: clang -std=c11 -O2 -S -emit-llvm tools/dlc/sst_decode.c -o /tmp/sst_decode.ll
+      - name: Clang ASan and UBSan
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/sst_decode_asan tools/dlc/sst_decode.c
+          python3 tools/dlc/test_sst_decode.py /tmp/sst_decode_asan

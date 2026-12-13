@@ -34,7 +34,7 @@ jobs:
           "$RUNNER_TEMP/cp420-live"
       - name: LLVM IR and symbol verification
         run: |
-          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp420-timeline.ll"
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_pair_timeline.c -o "$RUNNER_TEMP/cp420-timeline.ll"
           grep -q 'define.*@wf_pair_find_clip' "$RUNNER_TEMP/cp420-timeline.ll"
           grep -q 'define.*@wf_pair_sample_native' "$RUNNER_TEMP/cp420-timeline.ll"
       - name: Package CP420 reproducible source checkpoint

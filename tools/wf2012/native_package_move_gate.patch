@@ -1,0 +1,45 @@
+--- a/native/src/package.c
++++ b/native/src/package.c
+@@ -10,6 +10,7 @@
+ #include "wf.h"
+ #include "tbl.h"
+ #include "engine.h"
++#include "wf2012_native_bridge.h"
+ #include "pak.h"
+ #include "json.h"
+ #include "profile.h"
+@@ -787,18 +788,27 @@
+  * bytes ([cat 0..0x14][col B1/B2/both]). */
+ unsigned eng_ws_move8(unsigned id, unsigned off)
+ {
++    unsigned fallback;
+     if (id < ENG_WS_EXT_MAX && !getenv("WF_NOPKG")) {
+         if (!pkg[id].loaded) load_one(id);
+-        if (pkg[id].grid_sel > 0 && pkg[id].grid_sel <= pkg[id].ngrids && off < 63)
+-            return pkg[id].grids[(size_t)(pkg[id].grid_sel - 1) * 63u + off];   /* an ALTERNATE grid */
+-        if (pkg[id].has_movemap && off < 64)
+-            return pkg[id].movemap[off];
+-        if (id >= ENG_WS_MAX) {                       /* clone: the base's map */
++        if (pkg[id].grid_sel > 0 && pkg[id].grid_sel <= pkg[id].ngrids && off < 63) {
++            fallback = pkg[id].grids[(size_t)(pkg[id].grid_sel - 1) * 63u + off];
++            return wf2012_native_select(id, off, fallback);
++        }
++        if (pkg[id].has_movemap && off < 64) {
++            fallback = pkg[id].movemap[off];
++            return wf2012_native_select(id, off, fallback);
++        }
++        if (id >= ENG_WS_MAX) {
+             int b = eng_ws_clone_base((int)id);
+-            if (b >= 0) return eng_ws_move8((unsigned)b, off);
++            if (b >= 0) {
++                fallback = eng_ws_move8((unsigned)b, off);
++                return wf2012_native_select(id, off, fallback);
++            }
+         }
+     }
+-    return tbl_ra8(tbl32(tbl_id("move_map_ptrs"), (uint32_t)eng_ws_base((int)id) * 4u) + off);
++    fallback = tbl_ra8(tbl32(tbl_id("move_map_ptrs"), (uint32_t)eng_ws_base((int)id) * 4u) + off);
++    return wf2012_native_select(id, off, fallback);
+ }
+ 
+ /* the package's THROW MATRIX row for the active grid: category for (opp band, bank), -1 = none */

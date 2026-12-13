@@ -15,7 +15,7 @@ swf_gate_status swf_pose_gate_register(swf_pose_actor_gate *g,
   const cap0_match_actor *actor=cap0_match_get(session,ticket);
   if (!actor || actor->performer_id!=performer_id ||
       actor->config_id!=config_id) return SWF_GATE_STALE;
-  if (actor->package_id<CAP0_MATCH_STOCK_COUNT || actor->package_id>INT_MAX)
+  if (actor->package_id<SWF_GATE_INDEPENDENT_PKG_MIN || actor->package_id>INT_MAX)
       return SWF_GATE_STOCK;
   swf_pose_actor_gate result={0};
   result.session=session;result.ticket=ticket;

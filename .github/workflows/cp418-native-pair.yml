@@ -5,6 +5,7 @@ on:
       - 'tools/wf2012/wf2012_pair_live.*'
       - 'tools/wf2012/test_pair_live.c'
       - 'tools/wf2012/wf_pair_timeline.*'
+      - 'tools/wf2012/wf_source_unity.*'
       - 'tools/wf2012/test_fixtures/engine.h'
       - '.github/workflows/cp418-native-pair.yml'
   pull_request:
@@ -23,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Strict Clang ASan UBSan native-state fixture
         run: |
-          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Itools/wf2012/test_fixtures -Itools/wf2012 -o /tmp/cp418_test tools/wf2012/test_pair_live.c tools/wf2012/wf2012_pair_live.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c tools/wf2012/wf_pair_timeline.c
+          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Itools/wf2012/test_fixtures -Itools/wf2012 -o /tmp/cp418_test tools/wf2012/test_pair_live.c tools/wf2012/wf2012_pair_live.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c
           /tmp/cp418_test
       - name: LLVM IR exports
         run: |

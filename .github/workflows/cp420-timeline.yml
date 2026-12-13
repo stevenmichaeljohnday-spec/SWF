@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'tools/wf2012/wf_pair_timeline.*'
+      - 'tools/wf2012/wf_source_unity.*'
       - 'tools/wf2012/test_pair_timeline.c'
       - 'tools/wf2012/wf2012_pair_live.c'
       - 'tools/wf2012/CP420_TIMELINE.md'
@@ -25,15 +26,15 @@ jobs:
       - name: Strict Clang and sanitizers for universal actor clips
         run: |
           clang --version
-          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf2012/test_pair_timeline.c tools/wf2012/wf_pair_timeline.c -o "$RUNNER_TEMP/cp420-timeline"
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf2012/test_pair_timeline.c tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp420-timeline"
           "$RUNNER_TEMP/cp420-timeline"
       - name: Strict Clang sanitizer CP418 live bridge regression
         run: |
-          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Itools/wf2012/test_fixtures -Itools/wf2012 tools/wf2012/test_pair_live.c tools/wf2012/wf2012_pair_live.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c tools/wf2012/wf_pair_timeline.c -o "$RUNNER_TEMP/cp420-live"
+          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Itools/wf2012/test_fixtures -Itools/wf2012 tools/wf2012/test_pair_live.c tools/wf2012/wf2012_pair_live.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp420-live"
           "$RUNNER_TEMP/cp420-live"
       - name: LLVM IR and symbol verification
         run: |
-          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_pair_timeline.c -o "$RUNNER_TEMP/cp420-timeline.ll"
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp420-timeline.ll"
           grep -q 'define.*@wf_pair_find_clip' "$RUNNER_TEMP/cp420-timeline.ll"
           grep -q 'define.*@wf_pair_sample_native' "$RUNNER_TEMP/cp420-timeline.ll"
       - name: Package CP420 reproducible source checkpoint

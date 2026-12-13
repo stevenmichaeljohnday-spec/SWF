@@ -1,6 +1,7 @@
 #include "wf2012_pair_live.h"
 #include "wf2012_pair_preview.h"
 #include "wf_pair_timeline.h"
+#include "wf_source_unity.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -63,16 +64,26 @@ int wf2012_pair_live_pose(const eng_state *st,int idx,unsigned *pose,
      * poses are independently addressable; timings remain provisional. */
     if(idx==session.victim &&
        (st->obj[session.victim].state&0xffu)!=ST_HELD)return 0;
-    wf_pair_actor_clip active[2]={
-        {(uint16_t)session.att_id,1,back_att,14,0,41,0,14},
-        {(uint16_t)session.vic_id,2,back_vic,12,60,41,0,14}
+    /* Donor art is presentation only. Exact wrestler + native move + role;
+     * no role or identity substitutions; original combat state stays native. */
+    const wf_unity_binding bindings[2]={
+        {(uint16_t)session.att_id,0x2c,1,WF_SOURCE_WF2012,41,0,640,646,WF_UNITY_POSES_VERIFIED},
+        {(uint16_t)session.vic_id,0x2c,2,WF_SOURCE_WF2012,41,60,647,652,WF_UNITY_POSES_VERIFIED}
+    };
+    const wf_pair_actor_clip raw[2]={
+        {(uint16_t)session.att_id,1,back_att,14,0,0,0,14},
+        {(uint16_t)session.vic_id,2,back_vic,12,0,0,0,14}
     };
     unsigned role=idx==session.attacker?1u:2u;
     unsigned wrestler=(unsigned)(idx==session.attacker?session.att_id:session.vic_id);
+    const wf_unity_binding *binding=0;
     const wf_pair_actor_clip *clip=0;
+    wf_pair_actor_clip prepared;
     wf_pair_sample sample;
-    if(wf_pair_find_clip(active,2,wrestler,role,&clip)!=WF_PAIR_OK||
-       wf_pair_sample_native(&back_clock,clip,a->frame&0xffu,a->count,&sample)!=WF_PAIR_OK)
+    if(wf_unity_lookup(bindings,2,wrestler,0x2c,role,&binding)!=WF_UNITY_OK||
+       wf_pair_find_clip(raw,2,wrestler,role,&clip)!=WF_PAIR_OK||
+       wf_unity_prepare_clip(binding,clip,&prepared)!=WF_UNITY_OK||
+       wf_pair_sample_native(&back_clock,&prepared,a->frame&0xffu,a->count,&sample)!=WF_PAIR_OK)
         return 0;
     *pose=sample.pose;
     *anchor_obj=idx==session.attacker?idx:session.attacker;

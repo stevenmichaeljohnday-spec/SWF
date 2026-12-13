@@ -1,5 +1,6 @@
 #include "wf2012_native_bridge.h"
 #include "actor_moves.h"
+#include "wf2012_lab_routes.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,6 +37,7 @@ int wf2012_bind_routes(const wf2012_crosswalk *routes, size_t count) {
     return 0;
 }
 unsigned wf2012_native_select(unsigned slot,unsigned off,unsigned fallback) {
+    (void)wf2012_lab_init();
     if(slot>=76 || off>=63 || !is_actor(slot)) return fallback;
     for(size_t i=0;i<nroutes;i++) {
         const wf2012_crosswalk *r=&route_bank[i];

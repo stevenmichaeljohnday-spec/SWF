@@ -1,0 +1,80 @@
+--- a/native/Makefile
++++ b/native/Makefile
+@@ -4,7 +4,7 @@
+ DEFS    :=
+ SDL_CFLAGS := $(shell sdl2-config --cflags)
+ SDL_LIBS   := $(shell sdl2-config --libs)
+-SRC := $(wildcard src/*.c) $(wildcard src/vendor/*.c) $(wildcard tools/*.c) ../create-a-pro/cap0/cap0.c ../create-a-pro/runtime/cap0_runtime.c ../create-a-pro/runtime/dynamic_packages.c ../create-a-pro/runtime/cap0_match_ids.c
++SRC := $(wildcard src/*.c) $(wildcard src/vendor/*.c) $(wildcard tools/*.c) ../create-a-pro/cap0/cap0.c ../create-a-pro/runtime/cap0_runtime.c ../create-a-pro/runtime/dynamic_packages.c ../create-a-pro/runtime/cap0_match_ids.c ../create-a-pro/vacant/vacant.c
+ wfengine: $(SRC) src/engine.h src/wf.h src/rules.def
+ 	$(CC) $(CFLAGS) $(DEFS) $(SDL_CFLAGS) -Isrc -o $@ $(SRC) -lm -lpng $(SDL_LIBS)
+ # Runtime paks (build/, git-ignored) from the data tree; build.sh runs this.
+--- a/native/src/main.c
++++ b/native/src/main.c
+@@ -160,7 +160,7 @@
+     const char *al_dir=NULL; int al_iou = 0; const char *afh_dir=NULL, *ark_dir=NULL;
+     const char *ai_dir = NULL; int ai_slot = -1; const char *ai_dst = NULL;
+     long frames = -1;
+-    int scale = 3, headless = 0, selftest = 0, fullscreen = 0, front = -1, cap0_probe = 0, dynamic_probe = 0, identity_probe = 0;
++    int scale = 3, headless = 0, selftest = 0, fullscreen = 0, front = -1, cap0_probe = 0, dynamic_probe = 0, identity_probe = 0, vacant_probe = 0;
+ 
+     fprintf(stderr, "wfengine V%s\n", WF_VERSION_STRING);   /* major.minor (build.sh bumps the minor) */
+     for (int i = 1; i < argc; i++) {
+@@ -175,6 +175,7 @@
+         else if (!strcmp(argv[i], "--cap0-probe")) { cap0_probe = 1; headless = 1; }
+         else if (!strcmp(argv[i], "--pkg-dynamic-probe")) { dynamic_probe = 1; headless = 1; }
+         else if (!strcmp(argv[i], "--cap0-identity-probe")) { identity_probe = 1; headless = 1; }
++        else if (!strcmp(argv[i], "--vacant-probe")) { vacant_probe = 1; headless = 1; }
+         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot = argv[++i];
+         else if (!strcmp(argv[i], "--drive") && i + 1 < argc) drive = argv[++i];
+         else if (!strcmp(argv[i], "--export") && i + 2 < argc) { export_id = atoi(argv[++i]); export_dir = argv[++i]; headless = 1; }
+@@ -341,6 +342,7 @@
+         if (eng_dbgsel || tool) fprintf(stderr, "data: %d tables, backend=%s\n", tbl_count(), tbl_backend());
+     }
+     if (identity_probe) { extern int swf_cap0_identity_probe(void); return swf_cap0_identity_probe(); }
++    if (vacant_probe) { extern int swf_cap0_vacant_probe(void); return swf_cap0_vacant_probe(); }
+     if (list_tables) return tbl_list();
+     if (mc_out) { extern int tool_move_catalog(const char *); return tool_move_catalog(mc_out); }
+     if (pi_out) { extern int tool_pose_index(const char *); return tool_pose_index(pi_out); }   /* --pose-index OUT.json */
+--- /dev/null
++++ b/native/src/cap0_vacant_probe.c
+@@ -0,0 +1,39 @@
++/* CP391: genuine native ROM routing audit, but not a gameplay visual pass. */
++#include "engine.h"
++#include "../../create-a-pro/vacant/vacant.h"
++#include "../../create-a-pro/runtime/cap0_runtime.h"
++#include <stdio.h>
++#include <string.h>
++int swf_cap0_vacant_probe(void) {
++    cap0_vacant_recipe recipe,clone;
++    cap0_vacant_audit report;
++    cap0_runtime runtime;
++    cap0_rt_binding slots[101];
++    unsigned mismatches=0,compared=0;
++    if(cap0_vacant_stock_crc32()!=UINT32_C(0xd77c3811))return 50;
++    if(cap0_vacant_create(&recipe,200)!=CAP0_VACANT_OK)return 51;
++    if(cap0_vacant_clone(&clone,&recipe,201,"VACANT COPY")!=CAP0_VACANT_OK)return 52;
++    if(cap0_vacant_audit_moves(&recipe,NULL,&report)!=CAP0_VACANT_OK)return 53;
++    for(unsigned input=0;input<63;input++){
++        unsigned donor=recipe.donor_by_input[input];
++        unsigned native_move=eng_ws_move8(donor,input);
++        if(native_move!=recipe.wrestler.combat.input_to_move[input])mismatches++;
++        compared++;
++    }
++    /* PREVIEW ONLY: no production attaching, bypassing or certification. */
++    if(cap0_runtime_init(&runtime,slots,101,true)!=CAP0_RT_OK)return 54;
++    if(cap0_runtime_bind(&runtime,100,8502,&recipe.wrestler,0,CAP0_RT_MOVES|CAP0_RT_STATS)!=CAP0_RT_OK)return 55;
++    for(unsigned input=0;input<64;input++){
++        unsigned move=UINT32_MAX;
++        if(!cap0_runtime_move_override(&runtime,100,input,&move) ||
++            move!=recipe.wrestler.combat.input_to_move[input])return 56;
++    }
++    unsigned untouched=UINT32_MAX;
++    if(cap0_runtime_move_override(&runtime,0,12,&untouched))return 57;
++    if(cap0_runtime_at(&runtime,100)->certified)return 58;
++    if(cap0_validate(&recipe.wrestler,true)!=CAP0_ERR_NOT_READY)return 59;
++    if(cap0_validate(&clone.wrestler,true)!=CAP0_ERR_NOT_READY)return 60;
++    printf("CP391 native: VACANT %u moves from %u donors; preview package 100 routes 64/64; stock slot untouched; %u/%u direct donor differences; visual gate CLOSED\n",
++        report.unique_moves,report.distinct_donors,mismatches,compared);
++    return mismatches?61:0;
++}

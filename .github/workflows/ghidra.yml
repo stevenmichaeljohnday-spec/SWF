@@ -92,6 +92,12 @@ jobs:
           headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
           bash "$headless" "$RUNNER_TEMP/ghidra-project" WF1989CP422 -import "$RUNNER_TEMP/wf1989-cp422" -scriptPath "$GITHUB_WORKSPACE/tools/wf1989" -postScript VerifyCP422Batch.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp422.log"
           grep -q 'SWF_CP422_SUPERSTARS_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp422.log"
+      - name: Ghidra CP423 original Technos sprite compositor binary
+        run: |
+          clang -g -O0 -fno-inline tools/wf1989/test_wf89_video.c tools/wf1989/wf89_video.c -o "$RUNNER_TEMP/wf1989-cp423"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" WF1989CP423 -import "$RUNNER_TEMP/wf1989-cp423" -scriptPath "$GITHUB_WORKSPACE/tools/wf1989" -postScript VerifyCP423Video.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp423.log"
+          grep -q 'SWF_CP423_TECHNOS_VIDEO_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp423.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -107,4 +113,5 @@ jobs:
             ${{ runner.temp }}/ghidra-cp420.log
             ${{ runner.temp }}/ghidra-cp421.log
             ${{ runner.temp }}/ghidra-cp422.log
+            ${{ runner.temp }}/ghidra-cp423.log
             ${{ runner.temp }}/swf-smoke.ll

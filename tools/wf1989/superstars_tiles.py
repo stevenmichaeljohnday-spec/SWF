@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact bitplane extraction for WWF Superstars 1989 sprites per MAME Technos driver.
 Produces raw 16x16, 4bpp tile *library*. Colour-bank RAM, sprite composition,
-character ownership and animation timing still require actual emulated frames.
+character ownership and animation timing require original RAM frame snapshots.
 Public source deliberately excludes ROM pixels/bytes.
 """
 import argparse,hashlib,json,zipfile
@@ -24,14 +24,17 @@ def load_region(rom):
 def decode(region):
     # gfx_layout: 4 planes at halves+0, halves+4, 0, +4;
     # x,y bit offsets and 64-byte tile stride per half.
+    # CP426 corrected: MAME MSB-first address bit order, high-first pixel plane order.
+    # CP422 LSB-first/low-first was materially wrong; real source pixels verified against MAME.
+    if not isinstance(region,np.ndarray) or region.size!=0x200000 or region.dtype!=np.uint8:raise ValueError('sprite region must be 0x200000 bytes of uint8')
     n=0x100000//64
     tiles=np.zeros((n,16,16),dtype=np.uint8)
     for p,bitoff in enumerate((0x100000*8+0,0x100000*8+4,0,4)):
         for y,yoff in enumerate(YOFF):
             for x,xoff in enumerate(XOFF):
                 index=np.arange(n,dtype=np.int32)*512+bitoff+yoff+xoff
-                val=(region[index//8]>>(index%8))&1
-                tiles[:,y,x] |= val.astype(np.uint8)<<p
+                val=(region[index//8]>>(7-(index%8)))&1
+                tiles[:,y,x] |= val.astype(np.uint8)<<(3-p)
     return tiles
 def produce(rom,out):
     out.mkdir(parents=True,exist_ok=True)
@@ -48,7 +51,7 @@ def produce(rom,out):
        'sprite_region_bytes':len(reg),'tile_count':len(tiles),'tile_width':16,'tile_height':16,
        'pixels_per_tile':256,'pixel_index_range':[int(tiles.min()),int(tiles.max())],
        'nonblank_tiles':int(np.count_nonzero(np.any(tiles!=0,axis=(1,2)))),
-       'layout':'MAME technos/wwfsstar.cpp tiles16x16_layout, region sprites, 4 bitplanes',
+       'layout':'MAME wwfsstar 16x16 MSB-first address bits, high-first plane weights (CP426 corrected)',
        'palette':'diagnostic indexed gray only; true RAM colour banks not inferred',
        'character_ownership':'unassigned','animation_and_sprite_composition':'not recovered',
        'native_wrestlers_integrated':0}

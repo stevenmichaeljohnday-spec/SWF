@@ -1,4 +1,4 @@
-/* CP399: source-faithful 2012 RGBA4444/palette SST decoder.
+/* CP399: source-faithful 2012 RGBA4444/palette SST decoder.\n * Both recovered subtype words (0x4b6d and 0x0068) are accepted.
  * Header: 20 bytes; palette: 128 little-endian RGBA4444 words; pixels: W*H
  * bytes. Palette lookup uses index modulo 128 (original palette GL_REPEAT).
  * Output: RGBA PAM P7, no resampling. Original source files are unmodified.
@@ -23,7 +23,7 @@ int main(int argc,char **argv){
     if(!data){fclose(f);return error("alloc input");}
     if(fread(data,1,(size_t)length,f)!=(size_t)length){free(data);fclose(f);return error("read");}
     fclose(f);
-    if(memcmp(data,"\0tss\1\0",6)!=0 || u16(data+6)!=0x4b6d){
+    if(memcmp(data,"\0tss\1\0",6)!=0 || (u16(data+6)!=0x4b6d && u16(data+6)!=0x0068)){
         free(data);return error("unsupported SST signature/subtype");
     }
     uint32_t w=u32(data+8),h=u32(data+12);

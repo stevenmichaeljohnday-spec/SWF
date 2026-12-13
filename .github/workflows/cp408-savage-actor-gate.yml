@@ -30,3 +30,16 @@ jobs:
         run: |
           clang -std=c11 -O2 -S -emit-llvm create-a-pro/dispatch/pose_actor_gate.c -o /tmp/cp408-actor-gate.ll
           test -s /tmp/cp408-actor-gate.ll
+      - name: Package CP408 recoverable GitHub source archive
+        run: |
+          mkdir -p cp408-recovery
+          zip -q -r cp408-recovery/SWF_CP408_GitHub_Source_Recovery.zip create-a-pro/dispatch create-a-pro/historical create-a-pro/runtime create-a-pro/savage2012 .github/workflows/cp408-savage-actor-gate.yml
+          test -s cp408-recovery/SWF_CP408_GitHub_Source_Recovery.zip
+          sha256sum cp408-recovery/SWF_CP408_GitHub_Source_Recovery.zip > cp408-recovery/SHA256.txt
+      - name: Publish CP408 GitHub recovery artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWF-CP408-source-recovery
+          path: cp408-recovery/
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,14 @@
+--- a/native/src/render.c
++++ b/native/src/render.c
+@@ -248,6 +248,11 @@
+     }
+     wf_video_latch();
+     wf_video_draw(pixels, pitch);
++#ifdef SWF_SAVAGE_PREVIEW
++    /* Compile-time and explicitly path-gated, debug only. Never enabled in protected builds. */
++    extern void swf_savage_native_debug_overlay(uint32_t *, int, int);
++    swf_savage_native_debug_overlay(pixels, wf_view_w(), wf_view_h());
++#endif
+ }
+ 
+ int eng_render_shot(const eng_state *st, const char *path)

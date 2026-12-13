@@ -52,6 +52,12 @@ jobs:
           headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
           bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012CP416 -import "$RUNNER_TEMP/wf2012-cp416" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript VerifyCP416Lab.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp416.log"
           grep -q 'SWF_CP416_LAB_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp416.log"
+      - name: Ghidra inspect CP417 paired source animation preview
+        run: |
+          clang -D_POSIX_C_SOURCE=200809L -g -O0 -fno-inline -Itools/wf2012 tools/wf2012/test_pair_preview.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c -o "$RUNNER_TEMP/wf2012-cp417"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012CP417 -import "$RUNNER_TEMP/wf2012-cp417" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript VerifyCP417Pair.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp417.log"
+          grep -q 'SWF_CP417_PAIR_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp417.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -61,4 +67,5 @@ jobs:
             ${{ runner.temp }}/ghidra-wf2012.log
             ${{ runner.temp }}/ghidra-cp414.log
             ${{ runner.temp }}/ghidra-cp416.log
+            ${{ runner.temp }}/ghidra-cp417.log
             ${{ runner.temp }}/swf-smoke.ll

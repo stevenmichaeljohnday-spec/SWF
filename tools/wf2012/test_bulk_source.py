@@ -25,9 +25,9 @@ def test_all():
     except ValueError:pass
     reg=np.zeros(0x200000,dtype=np.uint8)
     assert decode(reg).shape==(16384,16,16)
-    reg[0]|=1<<3
+    reg[0]|=1<<4
     tiles=decode(reg)
-    assert tiles[0,0,0]==4,tiles[0,0,0]
+    assert tiles[0,0,0]==2,tiles[0,0,0]
     with tempfile.TemporaryDirectory() as tmp:
         rom=Path(tmp)/'rom.zip'
         with zipfile.ZipFile(rom,'w') as z:z.writestr('a.rom',b'a')

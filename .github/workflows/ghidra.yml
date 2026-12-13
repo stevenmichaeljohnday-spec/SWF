@@ -86,6 +86,12 @@ jobs:
           headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
           bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012CP421 -import "$RUNNER_TEMP/wf2012-cp421" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript VerifyCP421Unity.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp421.log"
           grep -q 'SWF_CP421_SOURCE_UNITY_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp421.log"
+      - name: Ghidra CP422 eight-person Superstars batch size and evidence gates
+        run: |
+          clang -g -O0 -fno-inline tools/wf1989/test_wf1989_batch.c tools/wf1989/wf1989_batch.c -o "$RUNNER_TEMP/wf1989-cp422"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" WF1989CP422 -import "$RUNNER_TEMP/wf1989-cp422" -scriptPath "$GITHUB_WORKSPACE/tools/wf1989" -postScript VerifyCP422Batch.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp422.log"
+          grep -q 'SWF_CP422_SUPERSTARS_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp422.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -100,4 +106,5 @@ jobs:
             ${{ runner.temp }}/ghidra-cp419.log
             ${{ runner.temp }}/ghidra-cp420.log
             ${{ runner.temp }}/ghidra-cp421.log
+            ${{ runner.temp }}/ghidra-cp422.log
             ${{ runner.temp }}/swf-smoke.ll

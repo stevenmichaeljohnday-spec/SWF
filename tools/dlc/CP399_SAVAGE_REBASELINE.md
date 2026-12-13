@@ -1,0 +1,6 @@
+# CP399 — Savage donor rebaseline (WIP; no visual pass)
+Original recovered WrestleFest Premium v1.07 has 608 named Randy Savage SST frames, CRC-checked in a nested ZIP; the general WrestlerAT.sml contains 269 animation rows. An explicit animation-table-to-filename linkage has not been verified.
+**Scale lock:** source pixels remain unmodified; native placement projects all size/offset/anchor coordinates through the same exact 41/100 integer fixed-point function, with nearest-integer rounding (ties away from zero). Do not cumulatively scale or crop originals.
+Header audit: candidate little-endian width/height at SST offsets 8 and 12, respectively. Dimensions must not be represented as decoded pixels until validated. No SST image decoder is certified yet, and no character visual or gameplay pass may be claimed.
+Retain independent ID/roster, gimmick selection, 1991 fidelity target, physics/contact and native engine. Archive previous compromised Savage sprites rather than deleting evidence. Do not upload commercial art/binaries to the public GitHub repository.
+CP399 remains **engineering-in-progress** until authentic image decode succeeds. CP400 will use recovered images for artist-reviewed 1991 visual adaptation and native verification.

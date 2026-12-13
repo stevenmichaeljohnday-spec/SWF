@@ -1,5 +1,6 @@
 #include "wf2012_pair_live.h"
 #include "wf2012_pair_preview.h"
+#include "wf_pair_timeline.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -11,6 +12,8 @@ typedef struct {
 static pair_live session;
 static const unsigned back_att[14]={640,640,641,641,642,642,643,643,644,644,645,645,646,646};
 static const unsigned back_vic[12]={647,647,648,648,649,649,650,650,651,651,652,652};
+static const uint16_t back_phase[6]={9,9,13,21,13,20}; /* observed native 1991 0x2c */
+static const wf_pair_timeline back_clock={back_phase,6};
 
 static int enabled(void){
     const char *e=getenv("WF2012_PAIR_LIVE"), *lab=getenv("WF2012_LAB_ENABLE");
@@ -54,26 +57,25 @@ int wf2012_pair_live_pose(const eng_state *st,int idx,unsigned *pose,
                           int *anchor_obj,int *offset_x){
     if(!st||!pose||!anchor_obj||!offset_x||!enabled()||!valid(st)||
        (idx!=session.attacker&&idx!=session.victim))return 0;
-    /* Use the original native handler's cell and countdown, rather than a
-     * global preview clock. This phase map is still a provisional timing
-     * adapter; the 2012 engine's true timing has not been recovered. */
     const eng_obj *a=&st->obj[session.attacker];
-    unsigned phase=a->frame&0xffu;
-    static const unsigned duration[6]={9,9,13,21,13,20}; /* observed 1991 0x2C cell durations */
-    if(phase>=6u)return 0;
-    unsigned elapsed=0;
-    for(unsigned q=0;q<phase;q++)elapsed+=duration[q];
-    unsigned left=a->count;
-    if(left>duration[phase])left=duration[phase];
-    elapsed+=duration[phase]-left;
-    unsigned ordinal=elapsed*14u/85u;
-    if(ordinal>13u)ordinal=13u;
-    if(idx==session.attacker){*pose=back_att[ordinal];*anchor_obj=idx;*offset_x=0;}
-    else{
-         /* At the stock 1991 impact, let the genuine native victim reaction
-          * draw rather than obscure it with a source pose. */
-         if((st->obj[session.victim].state&0xffu)!=ST_HELD)return 0;
-         *pose=back_vic[wf2012_pair_victim_index((int)ordinal)];
-         *anchor_obj=session.attacker;*offset_x=25; /* source 60 at 41%; provisional */}
+    /* Retain the recovered 2012 role-availability gate, native move state,
+     * native impact/recovery handoff and observed 1991 countdown. Per-actor
+     * poses are independently addressable; timings remain provisional. */
+    if(idx==session.victim &&
+       (st->obj[session.victim].state&0xffu)!=ST_HELD)return 0;
+    wf_pair_actor_clip active[2]={
+        {(uint16_t)session.att_id,1,back_att,14,0,41,0,14},
+        {(uint16_t)session.vic_id,2,back_vic,12,60,41,0,14}
+    };
+    unsigned role=idx==session.attacker?1u:2u;
+    unsigned wrestler=(unsigned)(idx==session.attacker?session.att_id:session.vic_id);
+    const wf_pair_actor_clip *clip=0;
+    wf_pair_sample sample;
+    if(wf_pair_find_clip(active,2,wrestler,role,&clip)!=WF_PAIR_OK||
+       wf_pair_sample_native(&back_clock,clip,a->frame&0xffu,a->count,&sample)!=WF_PAIR_OK)
+        return 0;
+    *pose=sample.pose;
+    *anchor_obj=idx==session.attacker?idx:session.attacker;
+    *offset_x=sample.offset_x;
     return 1;
 }

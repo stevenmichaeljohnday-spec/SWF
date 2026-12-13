@@ -1,0 +1,28 @@
+name: CP415 independent presentation avatar tooling
+on:
+  push:
+    paths:
+      - 'tools/presentation/**'
+      - '.github/workflows/cp415-presentation.yml'
+  pull_request:
+    paths:
+      - 'tools/presentation/**'
+      - '.github/workflows/cp415-presentation.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-native-avatar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - name: Verify 38 independent conversion outputs with synthetic images
+        run: |
+          python tools/presentation/test_avatar_converter.py
+          python -m compileall -q tools/presentation/extract_2012_avatars.py
+      - name: Guard protected 1991 Royal Rumble source
+        run: |
+          test ! -f tools/presentation/rumble.c

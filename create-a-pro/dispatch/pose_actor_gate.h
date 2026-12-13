@@ -5,6 +5,10 @@
 #include <stdbool.h>
 /* Explicit independent roster authorisation: never infer performer identity
  * from a sprite filename, stock wrestler or existing game object. */
+/* The supplied native engine reserves 0..11 for stock and 12..43 for
+ * borrowed clone rows. 44+ is an independent-package namespace, but is
+ * NOT yet accepted by the legacy engine: ENG_WS_EXT_MAX is 44 exclusive. */
+#define SWF_GATE_INDEPENDENT_PKG_MIN 44u
 typedef enum {
   SWF_GATE_OK=0, SWF_GATE_NULL, SWF_GATE_UNREGISTERED,
   SWF_GATE_STALE, SWF_GATE_STOCK, SWF_GATE_ENGINE_MISMATCH,

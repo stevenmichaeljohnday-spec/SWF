@@ -27,7 +27,7 @@ jobs:
       - name: Synthetic format and bounds tests
         run: |
           python3 tools/retromania/test_reference_audit.py
-          python3 -m py_compile tools/retromania/reference_audit.py
+          python3 -m py_compile tools/retromania/reference_audit.py tools/retromania/code_index.py
       - name: CLI rejects invalid inputs
         run: |
           ! "$RUNNER_TEMP/texture_probe" /dev/null

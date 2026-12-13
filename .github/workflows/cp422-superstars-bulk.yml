@@ -33,8 +33,13 @@ jobs:
           clang -std=c11 -O1 -S -emit-llvm tools/wf1989/wf1989_batch.c -o "$RUNNER_TEMP/wf1989_batch.ll"
           grep -q 'define.*@wf89_validate_batch' "$RUNNER_TEMP/wf1989_batch.ll"
           grep -q 'define.*@wf89_actor_size' "$RUNNER_TEMP/wf1989_batch.ll"
+      - name: Package CP422 reproducible eight-actor source checkpoint
+        run: |
+          zip -q "$RUNNER_TEMP/SWF_CP422_Superstars_Source_Checkpoint.zip" tools/wf1989/wf1989_batch.h tools/wf1989/wf1989_batch.c tools/wf1989/test_wf1989_batch.c tools/wf1989/superstars_batch_stage.py tools/wf1989/test_superstars_batch_stage.py tools/wf1989/superstars_tiles.py tools/wf1989/superstars_eight_review_manifest.json tools/wf1989/CP422_SUPERSTARS_BULK.md tools/wf1989/VerifyCP422Batch.java
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: CP422-superstars-llvm
-          path: ${{ runner.temp }}/wf1989_batch.ll
+          path: |
+            ${{ runner.temp }}/wf1989_batch.ll
+            ${{ runner.temp }}/SWF_CP422_Superstars_Source_Checkpoint.zip

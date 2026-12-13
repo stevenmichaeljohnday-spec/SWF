@@ -64,6 +64,12 @@ jobs:
           headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
           bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012CP418 -import "$RUNNER_TEMP/wf2012-cp418" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript VerifyCP418Live.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp418.log"
           grep -q 'SWF_CP418_LIVE_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp418.log"
+      - name: Ghidra inspect CP419 independent RetroMania reference decoder
+        run: |
+          clang -g -O0 -fno-inline tools/retromania/yytex_rgba.c -lbz2 -o "$RUNNER_TEMP/retromania-reference-decoder"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" RetroManiaReference -import "$RUNNER_TEMP/retromania-reference-decoder" -scriptPath "$GITHUB_WORKSPACE/tools/ghidra" -postScript VerifyRetroReference.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp419.log"
+          grep -q 'SWF_CP419_RETROMANIA_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp419.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,4 +81,5 @@ jobs:
             ${{ runner.temp }}/ghidra-cp416.log
             ${{ runner.temp }}/ghidra-cp417.log
             ${{ runner.temp }}/ghidra-cp418.log
+            ${{ runner.temp }}/ghidra-cp419.log
             ${{ runner.temp }}/swf-smoke.ll

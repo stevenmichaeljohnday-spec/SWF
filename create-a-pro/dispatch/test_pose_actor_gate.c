@@ -8,7 +8,11 @@ int main(void) {
   swf_pose_draw_intent draw={0};
   assert(cap0_match_init(&session,memory,3)==CAP0_MATCH_OK);
   assert(swf_pose_gate_register(&gate,&session,(cap0_match_ticket){0,1},123,8502,true)==SWF_GATE_STALE);
-  /* No fabricated stock avatar gets labelled as Randy Savage. */
+  /* No fabricated stock OR reused legacy clone avatar gets labelled Savage. */
+  cap0_match_ticket clone;
+  assert(cap0_match_bind(&session,1,123,8503,43,&clone)==CAP0_MATCH_OK);
+  assert(swf_pose_gate_register(&gate,&session,clone,123,8503,true)==SWF_GATE_STOCK);
+  assert(cap0_match_unbind(&session,clone)==CAP0_MATCH_OK);
   assert(cap0_match_bind(&session,0,123,8502,44,&ticket)==CAP0_MATCH_OK);
   assert(swf_pose_gate_register(&gate,&session,ticket,123,8503,true)==SWF_GATE_STALE);
   assert(swf_pose_gate_register(&gate,&session,ticket,123,8502,false)==SWF_GATE_ASSETS_UNVERIFIED);

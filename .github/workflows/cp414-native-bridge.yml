@@ -22,7 +22,7 @@ jobs:
       - name: Build strict synthetic route tests with Clang
         run: |
           cd tools/wf2012
-          clang -std=c11 -O1 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/wf2012-native-bridge-test test_native_bridge_synthetic.c wf2012_native_bridge.c actor_moves.c wf_move_library.c
+          clang -std=c11 -O1 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/wf2012-native-bridge-test test_native_bridge_synthetic.c wf2012_native_bridge.c wf2012_lab_routes.c actor_moves.c wf_move_library.c
           /tmp/wf2012-native-bridge-test
       - name: Emit LLVM IR for native bridge
         run: |

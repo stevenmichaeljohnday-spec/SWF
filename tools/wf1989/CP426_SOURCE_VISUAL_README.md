@@ -19,3 +19,6 @@ Earlier `superstars_tiles.py` used low-bit-first indexing within source ROM byte
 Review actor tile/packet ownership across many original frames, recover authentic wrestler animation timing and complete portrait options, map natural Andre/Hogan collision geometry, create native independent wrestler packages, route SELECT/HUD, and **actually render inside SWF native engine**. No native original 1991 gameplay integration certified at CP426.
 The commercial graphics ROMs are not included in public GitHub source.
 Supplied ROM ZIP components pass their own CRC, but several differ from the canonical MAME expected ROM CRCs. Call this **Basic Fun supplied source build**, not verified canonical factory bytes. Protected Golden Master, CP380 master and Rumble untouched. Planning baseline 70%.
+
+## Source identity correction
+Early CP426 source compositor comparison mistakenly identified a **black-haired wrestler wearing red trousers** (Honky Tonk Man) as Hulk Hogan. This is incorrect and is explicitly superseded. The corrected source frame is the **blond wrestler in yellow trunks and red boots** at source ROI x70..114, y89..176 of the original 256x240 source compositor frame 920. Andre is at ROI x76..125, y66..168 in frame 1265. The downloadable corrected checkpoint contains the revised labelled comparison; do not reuse the misidentified draft.

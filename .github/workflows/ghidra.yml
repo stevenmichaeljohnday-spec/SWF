@@ -42,7 +42,7 @@ jobs:
           grep -q 'SWF_2012_BRIDGE_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-wf2012.log"
       - name: Ghidra inspect CP414 native actor move-routing binary
         run: |
-          clang -g -O0 -fno-inline -Itools/wf2012 tools/wf2012/test_native_bridge_synthetic.c tools/wf2012/wf2012_native_bridge.c tools/wf2012/actor_moves.c tools/wf2012/wf_move_library.c -o "$RUNNER_TEMP/wf2012-cp414"
+          clang -g -O0 -fno-inline -Itools/wf2012 tools/wf2012/test_native_bridge_synthetic.c tools/wf2012/wf2012_native_bridge.c tools/wf2012/wf2012_lab_routes.c tools/wf2012/actor_moves.c tools/wf2012/wf_move_library.c -o "$RUNNER_TEMP/wf2012-cp414"
           headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
           bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012CP414 -import "$RUNNER_TEMP/wf2012-cp414" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript VerifyCP414Bridge.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp414.log"
           grep -q 'SWF_CP414_BRIDGE_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp414.log"

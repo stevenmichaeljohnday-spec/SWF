@@ -58,6 +58,12 @@ jobs:
           headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
           bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012CP417 -import "$RUNNER_TEMP/wf2012-cp417" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript VerifyCP417Pair.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp417.log"
           grep -q 'SWF_CP417_PAIR_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp417.log"
+      - name: Ghidra inspect CP418 native action-driven source pair
+        run: |
+          clang -D_POSIX_C_SOURCE=200809L -g -O0 -fno-inline -Itools/wf2012/test_fixtures -Itools/wf2012 tools/wf2012/test_pair_live.c tools/wf2012/wf2012_pair_live.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c -o "$RUNNER_TEMP/wf2012-cp418"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012CP418 -import "$RUNNER_TEMP/wf2012-cp418" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript VerifyCP418Live.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp418.log"
+          grep -q 'SWF_CP418_LIVE_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp418.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,4 +74,5 @@ jobs:
             ${{ runner.temp }}/ghidra-cp414.log
             ${{ runner.temp }}/ghidra-cp416.log
             ${{ runner.temp }}/ghidra-cp417.log
+            ${{ runner.temp }}/ghidra-cp418.log
             ${{ runner.temp }}/swf-smoke.ll

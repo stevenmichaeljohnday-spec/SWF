@@ -1,0 +1,37 @@
+name: CP389 dynamic wrestler packages (Clang + LLVM)
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/runtime/dynamic_packages.*'
+      - 'create-a-pro/runtime/test_dynamic_packages.c'
+      - '.github/workflows/cp389-dynamic-packages.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/runtime/dynamic_packages.*'
+      - 'create-a-pro/runtime/test_dynamic_packages.c'
+      - '.github/workflows/cp389-dynamic-packages.yml'
+jobs:
+  dynamic-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang C11 optimized stress regression
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            create-a-pro/runtime/dynamic_packages.c \
+            create-a-pro/runtime/test_dynamic_packages.c -o /tmp/cp389
+          /tmp/cp389
+      - name: LLVM intermediate representation
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm \
+            create-a-pro/runtime/dynamic_packages.c -o /tmp/cp389.ll
+          test -s /tmp/cp389.ll
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            create-a-pro/runtime/dynamic_packages.c \
+            create-a-pro/runtime/test_dynamic_packages.c -o /tmp/cp389_san
+          /tmp/cp389_san

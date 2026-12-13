@@ -40,3 +40,20 @@ Drive extraction exposes the hierarchy and SML files, but `Sprites/Character/00_
 - Use `donor_mapping.h` as a typed, strict boundary, not as an instruction to overwrite native engine data.
 - Keep 2012 donor binaries/SML out of GitHub; commit only original interoperability code and audit notes.
 - No Arcade, Rumble, or mainline changes. Native render/gameplay acceptance remains outstanding.
+
+## Additional independent-wrestler comparison
+
+The inspected Savage and Cena `BaseInfo.sml` values differ:
+| Field | Savage | Cena |
+|---|---:|---:|
+| Energy | 120 | 100 |
+| HealEPS | 1.0 | 1.4 |
+| WalkFactorX | 350 | 315 |
+| WalkFactorZ | 300 | 270 |
+| RunFactorX | 600 | 600 |
+
+Eight of nine status-group attack lists differ. The 2012 architecture demonstrably supports per-wrestler movement and stamina values plus independent move selections. These are **2012 donor values**, not November 1990 Super WrestleFest gameplay tuning.
+
+The generic `_SpriteEditor/wrestlerData.sml` and Savage-specific `wrestlerData.sml` both have 1,093 indexed sprite records. Only 611 of 1,093 frame filenames match at corresponding positions; 34 of 1,093 numeric offset pairs differ. Do not assume filename or offset identity merely because record IDs align.
+
+The local Clang audit additionally ran five negative tests (out-of-bounds sprite index, excessive animation frames, invalid attack ID, nonsequential move ID and truncated SML), all correctly rejected. The original donor files remain outside GitHub.

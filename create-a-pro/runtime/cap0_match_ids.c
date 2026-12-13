@@ -19,9 +19,13 @@ cap0_match_result cap0_match_bind(cap0_match_session *s,size_t actor,uint64_t pe
  cap0_match_actor *a=&s->actors[actor];
  if(a->occupied)return CAP0_MATCH_OCCUPIED;
  /* Different configurations may never alias mutable package state. */
- for(size_t i=0;i<s->capacity;i++)if(s->actors[i].occupied&&
-    s->actors[i].package_id==pkg&&s->actors[i].config_id!=config)
-  return CAP0_MATCH_ALIAS;
+ for(size_t i=0;i<s->capacity;i++)if(s->actors[i].occupied) {
+  const cap0_match_actor *other=&s->actors[i];
+  if ((other->package_id==pkg && other->config_id!=config) ||
+      (other->config_id==config &&
+       (other->performer_id!=performer || other->package_id!=pkg)))
+   return CAP0_MATCH_ALIAS;
+ }
  uint32_t gen=a->generation+1u;
  if(!gen)gen=1;
  *a=(cap0_match_actor){.performer_id=performer,.config_id=config,

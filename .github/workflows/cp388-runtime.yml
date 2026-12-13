@@ -1,0 +1,43 @@
+name: CP388 CAP0 native package adapter (Clang + LLVM)
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/runtime/**'
+      - 'create-a-pro/cap0/**'
+      - 'create-a-pro/import_gate.h'
+      - '.github/workflows/cp388-runtime.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/runtime/**'
+      - 'create-a-pro/cap0/**'
+      - 'create-a-pro/import_gate.h'
+      - '.github/workflows/cp388-runtime.yml'
+jobs:
+  cap0-native-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang C11 strict build and runtime regression
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            create-a-pro/cap0/cap0.c \
+            create-a-pro/runtime/cap0_runtime.c \
+            create-a-pro/runtime/test_cap0_runtime.c \
+            -o /tmp/cap0_runtime_test
+          /tmp/cap0_runtime_test
+      - name: LLVM IR emission
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm \
+            create-a-pro/runtime/cap0_runtime.c -o /tmp/cap0_runtime.ll
+          test -s /tmp/cap0_runtime.ll
+      - name: ASan and UBSan regression
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            create-a-pro/cap0/cap0.c \
+            create-a-pro/runtime/cap0_runtime.c \
+            create-a-pro/runtime/test_cap0_runtime.c \
+            -o /tmp/cap0_runtime_san
+          /tmp/cap0_runtime_san

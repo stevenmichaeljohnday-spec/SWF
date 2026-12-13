@@ -1,0 +1,28 @@
+name: CP426 offline diagnostic MAME dependency bundle
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cp426-mame-offline-libs.yml'
+permissions:
+  contents: read
+jobs:
+  offline-libs:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download compatible libraries for offline original frame capture
+        run: |
+          sudo apt-get update -qq
+          mkdir -p "$RUNNER_TEMP/cp426-deps"
+          cd "$RUNNER_TEMP/cp426-deps"
+          apt-get download libpugixml1v5 libjpeg-turbo8 liblua5.3-0 libflac8 libutf8proc2 libportmidi0 libsdl2-ttf-2.0-0
+          ls -lh *.deb
+          for d in *.deb; do dpkg-deb -x "$d" extracted; done
+          find extracted -name '*.so*' -type f | sort | tee cp426-library-inventory.txt
+          tar -czf "$RUNNER_TEMP/CP426_MAME_offline_libraries.tar.gz" extracted cp426-library-inventory.txt
+          sha256sum "$RUNNER_TEMP/CP426_MAME_offline_libraries.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CP426-original-frame-offline-libraries
+          path: ${{ runner.temp }}/CP426_MAME_offline_libraries.tar.gz
+          if-no-files-found: error

@@ -1,0 +1,37 @@
+name: CP414 independent native move bridge
+on:
+  push:
+    paths:
+      - 'tools/wf2012/actor_moves.*'
+      - 'tools/wf2012/wf_move_library.*'
+      - 'tools/wf2012/wf2012_native_bridge.*'
+      - 'tools/wf2012/test_native_bridge_synthetic.c'
+      - '.github/workflows/cp414-native-bridge.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/actor_moves.*'
+      - 'tools/wf2012/wf_move_library.*'
+      - 'tools/wf2012/wf2012_native_bridge.*'
+      - 'tools/wf2012/test_native_bridge_synthetic.c'
+      - '.github/workflows/cp414-native-bridge.yml'
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build strict synthetic route tests with Clang
+        run: |
+          cd tools/wf2012
+          clang -std=c11 -O1 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/wf2012-native-bridge-test test_native_bridge_synthetic.c wf2012_native_bridge.c actor_moves.c wf_move_library.c
+          /tmp/wf2012-native-bridge-test
+      - name: Emit LLVM IR for native bridge
+        run: |
+          cd tools/wf2012
+          clang -std=c11 -O1 -S -emit-llvm wf2012_native_bridge.c -o /tmp/wf2012-native-bridge.ll
+          grep -q 'define.*@wf2012_native_select' /tmp/wf2012-native-bridge.ll
+          grep -q 'define.*@wf2012_bind_routes' /tmp/wf2012-native-bridge.ll
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp414-source-only-llvm
+          path: /tmp/wf2012-native-bridge.ll

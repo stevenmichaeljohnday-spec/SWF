@@ -1,0 +1,88 @@
+{
+  "schema": "swf_wf1989_reconstruction_review_v1",
+  "source": "1989 Technos WWF Superstars embedded in user-provided BasicFun firmware",
+  "native_status": "NOT_INTEGRATED",
+  "notes": "No actor-to-ROM-tile composition, genuine palette or avatar/HUD completed at CP422. No provisional native slots assigned.",
+  "actors": [
+    {
+      "name": "Hulk Hogan",
+      "source_actor_id": 0,
+      "native_slot": null,
+      "body_class": "standard",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    },
+    {
+      "name": "Randy Savage",
+      "source_actor_id": 1,
+      "native_slot": null,
+      "body_class": "standard",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    },
+    {
+      "name": "Ultimate Warrior",
+      "source_actor_id": 2,
+      "native_slot": null,
+      "body_class": "standard",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    },
+    {
+      "name": "Big Boss Man",
+      "source_actor_id": 3,
+      "native_slot": null,
+      "body_class": "standard",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    },
+    {
+      "name": "Hacksaw Jim Duggan",
+      "source_actor_id": 4,
+      "native_slot": null,
+      "body_class": "standard",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    },
+    {
+      "name": "Honky Tonk Man",
+      "source_actor_id": 5,
+      "native_slot": null,
+      "body_class": "standard",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    },
+    {
+      "name": "Ted DiBiase",
+      "source_actor_id": 6,
+      "native_slot": null,
+      "body_class": "standard",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    },
+    {
+      "name": "Andre the Giant",
+      "source_actor_id": 7,
+      "native_slot": null,
+      "body_class": "giant",
+      "source_composition_verified": false,
+      "palette_verified": false,
+      "native_geometry_verified": false,
+      "assets": {}
+    }
+  ]
+}

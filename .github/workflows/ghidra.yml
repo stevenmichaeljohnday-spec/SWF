@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/ghidra.yml'
       - 'tools/ghidra/**'
+      - 'tools/wf2012/**'
 permissions:
   contents: read
 jobs:
@@ -33,10 +34,17 @@ jobs:
           test -n "$headless"
           bash "$headless" "$RUNNER_TEMP/ghidra-project" SWFSmoke -import "$RUNNER_TEMP/swf-smoke" -scriptPath "$GITHUB_WORKSPACE/tools/ghidra" -postScript VerifySmoke.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-smoke.log"
           grep -q 'SWF_GHIDRA_SMOKE_PASS' "$RUNNER_TEMP/ghidra-smoke.log"
+      - name: Ghidra inspect Clang-compiled 2012 bridge
+        run: |
+          clang -g -O0 -fno-inline tools/wf2012/wf2012_anim.c tools/wf2012/test_anim.c -o "$RUNNER_TEMP/wf2012-bridge"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" WF2012Bridge -import "$RUNNER_TEMP/wf2012-bridge" -scriptPath "$GITHUB_WORKSPACE/tools/wf2012" -postScript Verify2012Bridge.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-wf2012.log"
+          grep -q 'SWF_2012_BRIDGE_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-wf2012.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ghidra-smoke-evidence
           path: |
             ${{ runner.temp }}/ghidra-smoke.log
+            ${{ runner.temp }}/ghidra-wf2012.log
             ${{ runner.temp }}/swf-smoke.ll

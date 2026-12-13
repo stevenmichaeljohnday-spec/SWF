@@ -18,6 +18,10 @@ with tempfile.TemporaryDirectory() as td:
     header, pixels=contents.split(b'ENDHDR\n',1)
     assert b'WIDTH 2\nHEIGHT 2' in header
     assert pixels==bytes.fromhex('ff0000ff 00ff00ff 0000ffff 00000000'),pixels.hex()
+    alt=binary[:6]+bytes.fromhex('6800')+binary[8:]
+    source.write_bytes(alt)
+    subprocess.run([decoder,str(source),str(output)],check=True)
+    assert output.read_bytes().split(b'ENDHDR\\n',1)[1]==pixels
     source.write_bytes(binary[:-1])
     assert subprocess.run([decoder,str(source),str(output)],capture_output=True).returncode!=0
     source.write_bytes(binary[:16]+bytes([0xff,0xff])+binary[18:])

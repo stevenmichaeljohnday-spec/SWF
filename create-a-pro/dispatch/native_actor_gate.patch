@@ -8,7 +8,7 @@
 +extern void swf_pose_gate_native_observe(unsigned actor,int active,int engine_wrestler, unsigned pose_word,int sx,int sy,unsigned list,int partner);
 +#endif
  /* one object's body: the calibration context is his move/frame (state 5) */
- /* the weapon type \`o\` is carrying, -1 none: eng_wpn_cells swaps an image
+ /* the weapon type `o` is carrying, -1 none: eng_wpn_cells swaps an image
     type's cells onto the shared box poses (2026-08-27) */
 @@ -692,6 +695,10 @@
  #ifdef SWF_CP407_NATIVE_OBSERVER

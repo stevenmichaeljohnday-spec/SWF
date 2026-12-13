@@ -1,0 +1,36 @@
+name: CP416 experimental native combat route bridge
+on:
+  push:
+    paths:
+      - 'tools/wf2012/**'
+      - '.github/workflows/cp416-routes.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/**'
+      - '.github/workflows/cp416-routes.yml'
+permissions:
+  contents: read
+jobs:
+  source-neutral:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang strict ASan UBSan route validator
+        run: |
+          cd tools/wf2012
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/lab_test test_lab_routes_synthetic.c wf2012_lab_routes.c wf2012_native_bridge.c actor_moves.c wf_move_library.c
+          sh test_lab_routes.sh /tmp/lab_test
+      - name: LLVM IR for on-demand verified route registration
+        run: |
+          cd tools/wf2012
+          clang -std=c11 -O1 -S -emit-llvm wf2012_lab_routes.c -o /tmp/cp416_lab_routes.ll
+          grep -q 'define.*@wf2012_lab_init' /tmp/cp416_lab_routes.ll
+      - name: Synthetic reciprocal paired-animation coverage check
+        run: |
+          python tools/wf2012/test_paired_animation_readiness.py
+          python -m compileall -q tools/wf2012/paired_animation_readiness.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp416-lab-source-llvm
+          path: /tmp/cp416_lab_routes.ll

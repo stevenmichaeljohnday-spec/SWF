@@ -14,12 +14,14 @@ int main(void){
  assert(cap0_match_resolve(&s,0,0)==4096);
  assert(cap0_match_get(&s,a)->performer_id==UINT64_C(0x100000001));
  assert(cap0_match_get(&s,a)->config_id==8502);
- assert(cap0_match_bind(&s,2,2,8502,4096,&b)==CAP0_MATCH_OK);
+ assert(cap0_match_bind(&s,2,UINT64_C(0x100000001),8502,4096,&b)==CAP0_MATCH_OK);
+ assert(cap0_match_bind(&s,6,2,8502,4096,NULL)==CAP0_MATCH_ALIAS);
+ assert(cap0_match_bind(&s,6,UINT64_C(0x100000001),8502,300,NULL)==CAP0_MATCH_ALIAS);
  assert(cap0_match_bind(&s,3,3,8503,4096,NULL)==CAP0_MATCH_ALIAS);
  assert(cap0_match_bind(&s,3,3,8503,4097,&b)==CAP0_MATCH_OK);
  assert(cap0_match_bind(&s,3,3,8503,5000,NULL)==CAP0_MATCH_OCCUPIED);
  assert(cap0_match_bind(&s,12,3,8503,5000,NULL)==CAP0_MATCH_RANGE);
- assert(cap0_match_bind(&s,4,3,8503,INT_MAX,NULL)==CAP0_MATCH_OK);
+ assert(cap0_match_bind(&s,4,3,8504,INT_MAX,NULL)==CAP0_MATCH_OK);
  assert(cap0_match_bind(&s,5,3,8503,0,NULL)==CAP0_MATCH_INVALID);
  assert(cap0_match_bind(&s,5,3,0,300,NULL)==CAP0_MATCH_INVALID);
  assert(cap0_match_bind(&s,5,UINT64_MAX,8503,300,NULL)==CAP0_MATCH_INVALID);
@@ -39,7 +41,7 @@ int main(void){
  assert(cap0_match_resolve(&s,0,0)==100);
  for(unsigned i=0;i<10000;i++){
   assert(cap0_match_unbind(&s,renewal)==CAP0_MATCH_OK);
-  assert(cap0_match_bind(&s,0,42,(uint32_t)(i+12),100,&renewal)==CAP0_MATCH_OK);
+  assert(cap0_match_bind(&s,0,42,(uint32_t)(i+20000),100,&renewal)==CAP0_MATCH_OK);
  }
  assert(cap0_match_resolve(&s,0,0)==100);
  cap0_match_end(&s);

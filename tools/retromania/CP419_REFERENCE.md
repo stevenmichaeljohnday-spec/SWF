@@ -35,6 +35,20 @@ Baseline: CP418 native paired-action laboratory; overall project completion rema
 
 These are **symbol-name evidence only**, not proof of frame timing, control windows, collision, damage, AI or game-mode behaviour.
 
+## Compiled GameMaker CODE cross-reference
+Read-only CODE traversal found **6,022** indexed compiled code records and bounded bytecode for all selected state symbols (the source bytecode remains local and is never checked into Git). Examples of actual nonzero compiled block lengths:
+- kick-out: **1,476 bytes**
+- normal pin: **4,844 bytes**
+- sunset-flip pin: **11,308 bytes**
+- WrestleFest dogpile pin: **2,264 bytes**
+- Irish-whip reversal: **13,720 bytes**
+- climb cage: **2,908 bytes**
+- cage slam: **4,264 bytes**
+- pin breakout points helper: **220 bytes**
+- knockdown recovery helper: **388 bytes**
+
+These are compiled bytecode sizes, **not** animation frames or move durations. The resource and CODE cross-reference shows named implementations, but no direct dynamic play verification.
+
 ## Cross-library engineering direction
 1. **Wrestler Factory:** source-agnostic independent actor registration, image atlas, sprite roles, stable IDs, move namespace, capability flags.
 2. **Universal Move Library:** classify GRAPPLE, PIN, KICKOUT, REVERSAL, CAGE, RECOVERY without confusing GameMaker state symbols and native 1991 move IDs.

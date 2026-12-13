@@ -1,0 +1,42 @@
+--- a/native/src/sprite.c
++++ b/native/src/sprite.c
+@@ -673,4 +673,7 @@
+  * ROM's rope-lean action drops a wrestler to list 2 — BETWEEN the rope
+  * halves — which is when the near tiers cover him (0x18382). That state
+  * arrives with the lean/whip machines. */
++#ifdef SWF_CP407_NATIVE_OBSERVER
++extern void swf_pose_engine_observe(unsigned actor, unsigned pose_word, int sx, int sy, unsigned list, int partner);
++#endif
+ /* one object's body: the calibration context is his move/frame (state 5) */
+@@ -686,6 +689,10 @@
+     { int k = eng_calib_key(o); eng_compose_ctx(k >= 0 ? eng_ws_body_class(o->wrestler) : -1, k, (int)(o->frame & 0xFFu)); }
+     emit_top = -0x7FFF; emit_x0 = 0x7FFF; emit_x1 = -0x7FFF;
+     eng_sprite_emit_pose(eng_sprite_row(o->wrestler), o->spr, o->sx, o->sy, -1, slot);
++#ifdef SWF_CP407_NATIVE_OBSERVER
++    swf_pose_engine_observe((unsigned)(o-cur_objs), o->spr, o->sx, o->sy,
++        o->apron ? 4u : o->list, o->partner);
++#endif
+     eng_compose_ctx(-1, -1, -1);
+     if (emit_top > -0x7FFF) {           /* the badge anchor of a list-4 / list-2 man (apron, rope-lean) */
+         int i = (int)(o - cur_objs);
+@@ -772,6 +779,9 @@
+             eng_sprite_emit_pose(eng_sprite_row(o->wrestler), o->spr, o->sx, o->sy,
+                                  o->partner >= 0 ? (int)eng_sprite_row(st->obj[o->partner].wrestler) : -1, &slot);
+             eng_compose_ctx(-1, -1, -1);
++#ifdef SWF_CP407_NATIVE_OBSERVER
++            swf_pose_engine_observe((unsigned)(o-st->obj),o->spr,o->sx,o->sy,1u,o->partner);
++#endif
+             rope_w = o->x >> 16;
+         }
+         if (st->ref.active) {
+@@ -873,6 +883,10 @@
+             emit_top = -0x7FFF; emit_x0 = 0x7FFF; emit_x1 = -0x7FFF;
+             eng_sprite_emit_pose(e[i].row, e[i].spr, e[i].sx, e[i].sy,
+                                  e[i].prow, &slot);
++#ifdef SWF_CP407_NATIVE_OBSERVER
++            if (e[i].oi >= 0) swf_pose_engine_observe((unsigned)e[i].oi,
++                e[i].spr,e[i].sx,e[i].sy,0u,st->obj[e[i].oi].partner);
++#endif
+             if (e[i].oi >= 0 && emit_top > -0x7FFF) { obj_top[e[i].oi] = emit_top; obj_drawn[e[i].oi] = 1;   /* the man's head: where a chip floats */
+                 if (e[i].prow < 0) obj_cx[e[i].oi] = (emit_x0 + emit_x1) / 2;   /* alone: the picture's centre; in a two-man composite each keeps his own x */
+                 if (e[i].prow >= 0 && st->obj[e[i].oi].partner >= 0) {   /* the HIDDEN half of a pair is inside this composite */

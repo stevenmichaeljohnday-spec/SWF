@@ -98,6 +98,12 @@ jobs:
           headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
           bash "$headless" "$RUNNER_TEMP/ghidra-project" WF1989CP423 -import "$RUNNER_TEMP/wf1989-cp423" -scriptPath "$GITHUB_WORKSPACE/tools/wf1989" -postScript VerifyCP423Video.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp423.log"
           grep -q 'SWF_CP423_TECHNOS_VIDEO_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp423.log"
+      - name: Ghidra CP425 original source-to-native art and giant geometry binary
+        run: |
+          clang -g -O0 -fno-inline -fPIC -shared tools/wf1989/wf89_video.c tools/wf1989/wf1989_batch.c -o "$RUNNER_TEMP/wf1989-cp425.so"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" WF1989CP425 -import "$RUNNER_TEMP/wf1989-cp425.so" -scriptPath "$GITHUB_WORKSPACE/tools/wf1989" -postScript VerifyCP425NativeArt.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/ghidra-cp425.log"
+          grep -q 'SWF_CP425_NATIVE_ART_GEOMETRY_GHIDRA_PASS' "$RUNNER_TEMP/ghidra-cp425.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -114,4 +120,5 @@ jobs:
             ${{ runner.temp }}/ghidra-cp421.log
             ${{ runner.temp }}/ghidra-cp422.log
             ${{ runner.temp }}/ghidra-cp423.log
+            ${{ runner.temp }}/ghidra-cp425.log
             ${{ runner.temp }}/swf-smoke.ll

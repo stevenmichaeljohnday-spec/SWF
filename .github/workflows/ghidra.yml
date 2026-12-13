@@ -18,6 +18,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Install bzip2 development headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libbz2-dev
       - name: Install verified official Ghidra
         run: |
           curl --fail --location --retry 3 'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip' -o "$RUNNER_TEMP/ghidra.zip"

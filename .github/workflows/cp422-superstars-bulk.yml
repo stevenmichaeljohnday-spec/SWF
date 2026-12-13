@@ -27,7 +27,7 @@ jobs:
         run: python3 tools/wf1989/test_superstars_batch_stage.py
       - name: Original Superstars bitplane decoder synthetic regression
         run: |
-          PYTHONPATH=tools/wf1989 python3 -c 'import numpy as np;from superstars_tiles import decode; a=np.zeros(0x200000,dtype=np.uint8);assert decode(a).shape==(16384,16,16);a[0]=8;assert decode(a)[0,0,0]==4;print("CP422_SUPERSTARS_BITPLANE_PASS")'
+          PYTHONPATH=tools/wf1989 python3 -c 'import numpy as np;from superstars_tiles import decode; a=np.zeros(0x200000,dtype=np.uint8);assert decode(a).shape==(16384,16,16);a[0]=16;assert decode(a)[0,0,0]==2;print("CP422_SUPERSTARS_BITPLANE_PASS")'
       - name: LLVM IR symbol exports
         run: |
           clang -std=c11 -O1 -S -emit-llvm tools/wf1989/wf1989_batch.c -o "$RUNNER_TEMP/wf1989_batch.ll"

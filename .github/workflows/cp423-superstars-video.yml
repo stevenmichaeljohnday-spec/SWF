@@ -7,6 +7,8 @@ on:
       - 'tools/wf1989/wf89_capture_render.py'
       - 'tools/wf1989/test_wf89_capture_render.py'
       - 'tools/wf1989/CP423_TECHNOS_VIDEO.md'
+      - 'tools/wf1989/firmware_sqfs_recover.py'
+      - 'tools/wf1989/test_firmware_sqfs_recover.py'
       - '.github/workflows/cp423-superstars-video.yml'
   pull_request:
     paths:
@@ -36,6 +38,9 @@ jobs:
       - name: Python RAM-to-RGBA synthetic trace regression
         run: |
           python3 tools/wf1989/test_wf89_capture_render.py "$RUNNER_TEMP/libwf89_video.so"
+      - name: Full SquashFS 14 member synthetic ROM recovery
+        run: |
+          python3 tools/wf1989/test_firmware_sqfs_recover.py
       - name: LLVM IR required renderer symbols
         run: |
           clang -std=c11 -O1 -S -emit-llvm tools/wf1989/wf89_video.c -o "$RUNNER_TEMP/cp423-video.ll"
@@ -43,7 +48,7 @@ jobs:
           grep -q 'define.*@wf89_render_sprites' "$RUNNER_TEMP/cp423-video.ll"
       - name: Package CP423 auditable source checkpoint
         run: |
-          zip -q "$RUNNER_TEMP/SWF_CP423_Source_Checkpoint.zip" tools/wf1989/wf89_video.c tools/wf1989/wf89_video.h tools/wf1989/test_wf89_video.c tools/wf1989/wf89_capture_render.py tools/wf1989/test_wf89_capture_render.py tools/wf1989/VerifyCP423Video.java tools/wf1989/CP423_TECHNOS_VIDEO.md
+          zip -q "$RUNNER_TEMP/SWF_CP423_Source_Checkpoint.zip" tools/wf1989/wf89_video.c tools/wf1989/wf89_video.h tools/wf1989/test_wf89_video.c tools/wf1989/wf89_capture_render.py tools/wf1989/test_wf89_capture_render.py tools/wf1989/VerifyCP423Video.java tools/wf1989/CP423_TECHNOS_VIDEO.md tools/wf1989/firmware_sqfs_recover.py tools/wf1989/test_firmware_sqfs_recover.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

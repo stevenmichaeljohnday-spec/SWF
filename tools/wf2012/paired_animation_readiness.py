@@ -22,6 +22,8 @@ def audit(animation_path,manifest_path,stages_dir):
             if not partner or partner['opposing_anim']!=a['id'] or a['id']>partner['id']:
                 continue
             att=a['frame_sprite_ids'];vic=partner['frame_sprite_ids']
+            placeholder_a=sum("none_sprite" in str(x).lower() for x in a.get("frame_files",[]))
+            placeholder_b=sum("none_sprite" in str(x).lower() for x in partner.get("frame_files",[]))
             matched_a=sum(x in source_pose for x in att)
             matched_b=sum(x in source_pose for x in vic)
             results.append(dict(slot=slot,source_character=actor['source_character'],
@@ -32,6 +34,8 @@ def audit(animation_path,manifest_path,stages_dir):
                 attacker_missing_sprite_ids=sorted(set(att)-set(source_pose)),
                 victim_missing_sprite_ids=sorted(set(vic)-set(source_pose)),
                 both_complete=(matched_a==len(att) and matched_b==len(vic)),
+                contains_source_placeholder=bool(placeholder_a or placeholder_b),
+                attacker_placeholder_frames=placeholder_a,victim_placeholder_frames=placeholder_b,
                 actual_timing_verified=False,
                 source_move_to_animation_link_verified=False,gameplay_certified=False))
     return results
@@ -46,6 +50,7 @@ if __name__=='__main__':
     totals={'actor_pair_checks':len(rows),
         'complete_pair_checks':sum(r['both_complete'] for r in rows),
         'unique_pairs':len({r['attacker_anim_id'] for r in rows}),
+        'pairs_with_source_placeholder':len({r['attacker_anim_id'] for r in rows if r['contains_source_placeholder']}),
         'actors':len({r['slot'] for r in rows})}
     Path(a.out).write_text(json.dumps({'counts':totals,'pairs':rows},indent=2)+'\n')
     print(json.dumps(totals))

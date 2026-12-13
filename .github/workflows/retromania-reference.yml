@@ -13,6 +13,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Install bzip2 development headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libbz2-dev
       - name: Clang and LLVM toolchain
         run: |
           clang --version

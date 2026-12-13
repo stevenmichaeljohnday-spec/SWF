@@ -25,6 +25,14 @@ Baseline: CP418 native paired-action laboratory; overall project completion rema
 - gml_Script_state_wrestler_performing_cage_slam
 - gml_Script_state_wrestler_grapple_cobra_clutch
 
+## Further named mechanic distinctions
+- **27** STRG names match KickOutOfPin, including source sprites for Macho Man and other wrestlers.
+- **27** STRG names match KickOutOfSunsetPin, a distinct named animation category.
+- **51** source strings contain dogpile, including AI eligibility/permission checks and dogpile target positioning names.
+- Named pin-breakout mechanism: pinBreakoutPoints, scr_returnStartingPinBreakoutPoints.
+- The string _gameFramesPerAnim exists but its values and runtime scheduling remain unmeasured.
+- No ladder-specific STRG name was recovered by a simple case-insensitive search for 'ladder'; **absence of the word is not proof the game cannot support ladders**.
+
 These are **symbol-name evidence only**, not proof of frame timing, control windows, collision, damage, AI or game-mode behaviour.
 
 ## Cross-library engineering direction

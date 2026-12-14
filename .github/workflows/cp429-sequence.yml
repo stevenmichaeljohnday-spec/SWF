@@ -1,0 +1,81 @@
+name: CP429 original Superstars sequence capture audit
+on:
+  push:
+    paths:
+      - 'tools/wf1989/wf89_source_capture.lua'
+      - 'tools/wf1989/wf89_capture_sequence.py'
+      - 'tools/wf1989/test_wf89_capture_sequence.py'
+      - 'tools/wf1989/wf89_packet_sequence.c'
+      - 'tools/wf1989/test_wf89_packet_sequence.py'
+      - 'tools/wf1989/VerifyCP429Capture.java'
+      - '.github/workflows/cp429-sequence.yml'
+  pull_request:
+    paths:
+      - 'tools/wf1989/wf89_source_capture.lua'
+      - 'tools/wf1989/wf89_capture_sequence.py'
+      - 'tools/wf1989/test_wf89_capture_sequence.py'
+      - 'tools/wf1989/wf89_packet_sequence.c'
+      - 'tools/wf1989/test_wf89_packet_sequence.py'
+      - 'tools/wf1989/VerifyCP429Capture.java'
+      - '.github/workflows/cp429-sequence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-sequence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang strict C11 build, LLVM IR
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic tools/wf1989/wf89_video.c tools/wf1989/wf89_packet_track.c tools/wf1989/wf89_packet_sequence.c -o /tmp/wf89_sequence
+          clang -std=c11 -O2 -S -emit-llvm tools/wf1989/wf89_packet_sequence.c -o /tmp/wf89_sequence.ll
+          grep -q 'define.*@main' /tmp/wf89_sequence.ll
+      - name: Python capture integrity and native C sequence integration
+        env:
+          WF89_SEQUENCE_BINARY: /tmp/wf89_sequence
+        run: |
+          cd tools/wf1989
+          python3 -m unittest -v test_wf89_capture_sequence test_wf89_packet_sequence
+      - name: Clang address and undefined behavior sanitizers
+        env:
+          WF89_SEQUENCE_BINARY: /tmp/wf89_sequence_san
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/wf89_video.c tools/wf1989/wf89_packet_track.c tools/wf1989/wf89_packet_sequence.c -o "$WF89_SEQUENCE_BINARY"
+          cd tools/wf1989
+          python3 -m unittest -v test_wf89_packet_sequence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP429-LLVM-sequence-evidence
+          path: /tmp/wf89_sequence.ll
+          if-no-files-found: warn
+  ghidra-source-sequence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install SHA256-pinned Ghidra
+        run: |
+          curl --fail --location --retry 3 'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip' -o "$RUNNER_TEMP/ghidra.zip"
+          echo "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  $RUNNER_TEMP/ghidra.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP/ghidra"
+      - name: Ghidra decompile original-frame capture reader and tracker
+        run: |
+          clang -std=c11 -g -O0 -fno-inline tools/wf1989/wf89_video.c tools/wf1989/wf89_packet_track.c tools/wf1989/wf89_packet_sequence.c -o "$RUNNER_TEMP/cp429-sequence"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          test -n "$headless"
+          mkdir -p "$RUNNER_TEMP/ghidra-project"
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" CP429Sequence -import "$RUNNER_TEMP/cp429-sequence" -scriptPath "$GITHUB_WORKSPACE/tools/wf1989" -postScript VerifyCP429Capture.java -deleteProject 2>&1 | tee "$RUNNER_TEMP/cp429-ghidra.log"
+          grep -q 'SWF_CP429_SOURCE_SEQUENCE_GHIDRA_PASS' "$RUNNER_TEMP/cp429-ghidra.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP429-Ghidra-sequence-evidence
+          path: /tmp/cp429-ghidra.log
+          if-no-files-found: warn

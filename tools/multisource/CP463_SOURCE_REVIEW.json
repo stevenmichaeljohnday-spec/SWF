@@ -1,0 +1,24 @@
+{
+  "schema": "swf_cp463_cross_library_identity_review_v1",
+  "baseline_percent": 75,
+  "review_scope": "Original 1989 WF source registry plus established original 1991 roster membership; no 2012 guessed merges",
+  "source_library": "WWF Superstars / Basic Fun original firmware",
+  "source_library_id": 1989,
+  "master_identity_mappings_reviewed": [
+    {"master":"andre_the_giant","source_config_id":19890020,"source_performer_id":"0x1989000000000014","in_original_1991_wrestlefest":false,"existing_project_work":true},
+    {"master":"hulk_hogan","source_config_id":19890021,"source_performer_id":"0x1989000000000015","in_original_1991_wrestlefest":true},
+    {"master":"randy_savage","source_config_id":19890022,"source_performer_id":"0x1989000000000016","in_original_1991_wrestlefest":false,"existing_2012_work":true},
+    {"master":"ultimate_warrior","source_config_id":19890023,"source_performer_id":"0x1989000000000017","in_original_1991_wrestlefest":true},
+    {"master":"big_boss_man","source_config_id":19890024,"source_performer_id":"0x1989000000000018","in_original_1991_wrestlefest":true},
+    {"master":"hacksaw_jim_duggan","source_config_id":19890025,"source_performer_id":"0x1989000000000019","in_original_1991_wrestlefest":false,"priority":"new character"},
+    {"master":"honky_tonk_man","source_config_id":19890026,"source_performer_id":"0x198900000000001a","in_original_1991_wrestlefest":false,"priority":"new character"},
+    {"master":"ted_dibiase","source_config_id":19890027,"source_performer_id":"0x198900000000001b","in_original_1991_wrestlefest":true}
+  ],
+  "source_art_banks_owned_by_other_wrestlers": "No automated transfer",
+  "move_reuse": "Only after reviewed semantic identity; unchanged mechanism, optional artwork override",
+  "new_native_playable_wrestlers": 0,
+  "original_protected_sources_modified": false,
+  "2012_actual_roster_reconciled": false,
+  "retromania_actual_roster_reconciled": false,
+  "ghidra_real_binary_analysed": false
+}

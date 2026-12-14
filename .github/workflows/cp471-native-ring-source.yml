@@ -1,0 +1,69 @@
+name: CP471 native ring source-art diagnostic Clang LLVM
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp471_*'
+      - 'tools/multisource/test_cp471_*'
+      - '.github/workflows/cp471-native-ring-source.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp471_*'
+      - 'tools/multisource/test_cp471_*'
+      - '.github/workflows/cp471-native-ring-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cp471-art-preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSSL headers
+        run: sudo apt-get update -qq && sudo apt-get install -y libssl-dev
+      - name: Clang 17 strict C11 calibrated ring preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/cp471_ring_source_probe.c \
+            tools/multisource/test_cp471_ring_source_probe.c \
+            -o /tmp/cp471-preview
+          /tmp/cp471-preview
+      - name: Clang 17 strict original-source SHA256 gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/cp471_ring_source_probe.c \
+            tools/multisource/cp471_native_capture.c \
+            tools/multisource/test_cp471_capture_gate.c \
+            -lcrypto -o /tmp/cp471-source-gate
+          /tmp/cp471-source-gate
+      - name: ASan and UBSan both gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for TEST in test_cp471_ring_source_probe test_cp471_capture_gate; do
+            clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+              tools/multisource/cp448_geometry.c \
+              tools/multisource/cp468_universal_geometry.c \
+              tools/multisource/cp471_ring_source_probe.c \
+              tools/multisource/cp471_native_capture.c \
+              tools/multisource/${TEST}.c -lcrypto -o /tmp/${TEST}
+            /tmp/${TEST}
+          done
+      - name: LLVM IR actor geometry and raster-source path
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp471_ring_source_probe.c -o /tmp/swf471.ll
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp471_native_capture.c -o /tmp/swf471-capture.ll
+          grep -q '@swf471_preview_source_on_native_ring(' /tmp/swf471.ll
+          grep -q '@swf471_native_savage_capture(' /tmp/swf471-capture.ll
+          grep -q '@SHA256(' /tmp/swf471-capture.ll

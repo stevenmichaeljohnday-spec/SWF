@@ -1,0 +1,68 @@
+name: CP467 atomic source paired frame compositor Clang LLVM
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp467_*'
+      - 'tools/multisource/test_cp467_pair_composite.c'
+      - '.github/workflows/cp467-pair-composite.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp467_*'
+      - 'tools/multisource/test_cp467_pair_composite.c'
+      - '.github/workflows/cp467-pair-composite.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  authentic-compositor-native:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build source-neutral deterministic PNG fixture
+        run: |
+          python3 tools/multisource/cp467_make_test_png.py /tmp/cp467-fixture
+          file /tmp/cp467-fixture/0123456789abcdef.png
+      - name: Compile authentic CP443 animation and CP444 libpng compositor
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/cp467_pair_composite.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/wf_source_compositor.c \
+            tools/multisource/test_cp467_pair_composite.c \
+            -lpng -lm -o /tmp/cp467-test
+          /tmp/cp467-test /tmp/cp467-fixture /tmp/cp467-real-compositor-synthetic-art.ppm
+      - name: Real compositor AddressSanitizer and UBSan
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/cp467_pair_composite.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/wf_source_compositor.c \
+            tools/multisource/test_cp467_pair_composite.c \
+            -lpng -lm -o /tmp/cp467-sanitized
+          /tmp/cp467-sanitized /tmp/cp467-fixture
+      - name: LLVM optimized native source pairing symbol
+        run: |
+          clang -std=c11 -O2 -emit-llvm -S tools/multisource/cp467_pair_composite.c -o /tmp/cp467.ll
+          grep -q '@swf467_composite_pair(' /tmp/cp467.ll
+      - name: Preserve genuine compositor output from synthetic unlicensed art
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp467-real-compositor-synthetic-art
+          path: /tmp/cp467-real-compositor-synthetic-art.ppm
+          if-no-files-found: ignore
+          retention-days: 14

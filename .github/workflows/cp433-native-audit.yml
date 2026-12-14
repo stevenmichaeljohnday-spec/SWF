@@ -43,6 +43,26 @@ jobs:
         run: |
           clang -std=c11 -O2 -S -emit-llvm -Itools/wf2012/test_fixtures -Itools/wf2012 tools/wf2012/wf_native_pair_audit.c -o /tmp/cp433-native-audit.ll
           grep -q 'define.*@wf_native_pair_scan' /tmp/cp433-native-audit.ll
+      - name: Record exact CP433 reviewed source hashes
+        run: |
+          sha256sum tools/wf2012/wf_native_pair_audit.c tools/wf2012/wf_native_pair_audit.h tools/wf2012/test_native_pair_audit.c tools/wf2012/cp433_attach_native_probe.py tools/wf2012/cp433_compare_native.py tools/wf2012/test_cp433_native_evidence.py tools/wf2012/VerifyCP433NativeAudit.java tools/wf2012/CP433_REAL_NATIVE_EVIDENCE.md > /tmp/cp433-source-sha256.txt
+          printf 'source_commit=%s\n' "$GITHUB_SHA" >> /tmp/cp433-source-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP433-exact-reviewed-GitHub-source
+          path: |
+            tools/wf2012/wf_native_pair_audit.c
+            tools/wf2012/wf_native_pair_audit.h
+            tools/wf2012/test_native_pair_audit.c
+            tools/wf2012/cp433_attach_native_probe.py
+            tools/wf2012/cp433_compare_native.py
+            tools/wf2012/test_cp433_native_evidence.py
+            tools/wf2012/VerifyCP433NativeAudit.java
+            tools/wf2012/CP433_REAL_NATIVE_EVIDENCE.md
+            .github/workflows/cp433-native-audit.yml
+            /tmp/cp433-source-sha256.txt
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

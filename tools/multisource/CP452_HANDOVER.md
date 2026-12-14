@@ -10,6 +10,10 @@ Date: 14 December 2026. Base: CP451, PR #37 (`cp381-create-a-pro`), overall proj
 4. **Native visual review**: `cp452_native_pose_preview.c`, compiled by Clang 17/libpng, placed actual approved 54×106 Hogan and 56×118 André Treatment D pixel sprites on the same foot-baseline in a 320×240 staging canvas. This is **diagnostic presentation only**, not an in-ring engine gameplay or move verification. Optimized and sanitized PNG byte-identical (SHA256 `e7efd2bfaade07c11c464f9d13fcc8deb322039e1402e67919d53c1356512edd`). Output is `evidence/CP452_superstars_native_pose.png`.
 5. **Actual source coverage unchanged**: eight WWF Superstars 1989 candidate registrations; only Hogan and André have source-authenticated standing artwork. Six named candidates have no recovered authentic sprites. **Zero full Superstars animation sequences** have been recovered/converted; CP452 synthetic variable-pose test is *not* real animation. Coverage JSON included.
 
+## Additional original-source palette audit
+
+The original CP444 1989 PNGs were checked directly against CP451 palette-only converter. André's 49×102 original source contains zero unmapped opaque colours and stages at 56×118 (unapproved palette-only pilot). It **does not** reproduce the later approved D reference: 3,273 RGBA pixels differ, including 1,525 alpha pixels. Hogan's original 44×87 source contains **nine unmapped colours**; converter refuses to guess them, and its batch stage correctly rolls back. This distinguishes existing exact CP447 A→D standing reference capability from original 1989 multi-palette bulk conversion. See CP452_SOURCE_ART_AUDIT.md.
+
 ## Verification
 
 - Clang 17 strict C11 optimized tests PASS.

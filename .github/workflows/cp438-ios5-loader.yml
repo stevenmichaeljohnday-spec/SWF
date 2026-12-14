@@ -21,6 +21,7 @@ jobs:
           git clone https://github.com/touchHLE/touchHLE.git /tmp/touchhle-cp438
           cd /tmp/touchhle-cp438
           git checkout ca1de89c578e79746f33c1332e28efd106c334ba
+          git submodule update --init --recursive --jobs 4 --depth 1
       - name: Apply native dependency patch
         run: |
           python3 tools/wf2012/compat/patch_touchhle_loader.py /tmp/touchhle-cp438/src/environment.rs

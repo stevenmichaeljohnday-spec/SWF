@@ -1,0 +1,13 @@
+--- a/native/src/main.c
++++ b/native/src/main.c
+@@ -5,6 +5,7 @@
+ #include <stdlib.h>
+ #include "engine.h"
++#include "../../cp472_native_trace.h"
+@@ -1139,6 +1140,11 @@
+             trace_frame(&st, i);
++            /* CP472: optional read-only native actor observability. */
++            if (swf472_optional_native_trace(&st)<0) {
++                fprintf(stderr, "CP472 optional trace write failed\n");
++                return 1;
++            }

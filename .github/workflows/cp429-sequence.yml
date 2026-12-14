@@ -77,5 +77,5 @@ jobs:
         if: always()
         with:
           name: CP429-Ghidra-sequence-evidence
-          path: /tmp/cp429-ghidra.log
+          path: ${{ runner.temp }}/cp429-ghidra.log
           if-no-files-found: warn

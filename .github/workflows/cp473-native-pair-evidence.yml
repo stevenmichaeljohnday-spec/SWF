@@ -1,0 +1,63 @@
+name: CP473 native paired timeline and source bank Clang LLVM
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp473_*'
+      - 'tools/multisource/test_cp473_*'
+      - '.github/workflows/cp473-native-pair-evidence.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp473_*'
+      - 'tools/multisource/test_cp473_*'
+      - '.github/workflows/cp473-native-pair-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cp473-isolated-pair-evidence:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C11 actual native-telemetry schema
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp473_native_pair_timeline.c \
+            tools/multisource/test_cp473_native_pair_timeline.c \
+            -o /tmp/cp473-native
+          /tmp/cp473-native
+      - name: Strict C11 actual source animation bank runtime
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp473_source_pair_inventory.c \
+            tools/multisource/test_cp473_source_pair_inventory.c \
+            -lm -o /tmp/cp473-source-pairs
+          /tmp/cp473-source-pairs
+      - name: ASan UBSan schema and genuine animation library
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp473_native_pair_timeline.c \
+            tools/multisource/test_cp473_native_pair_timeline.c \
+            -o /tmp/cp473-native-san
+          /tmp/cp473-native-san
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp473_source_pair_inventory.c \
+            tools/multisource/test_cp473_source_pair_inventory.c \
+            -lm -o /tmp/cp473-source-pairs-san
+          /tmp/cp473-source-pairs-san
+      - name: LLVM IR cross-system evidence functions
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp473_native_pair_timeline.c \
+            -o /tmp/cp473-native.ll
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp473_source_pair_inventory.c \
+            -o /tmp/cp473-source.ll
+          grep -q '@swf473_analyse_native_csv(' /tmp/cp473-native.ll
+          grep -q '@swf473_inventory_source_pair(' /tmp/cp473-source.ll
+          grep -q '@wf_sa_pair_at(' /tmp/cp473-source.ll

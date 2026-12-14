@@ -31,7 +31,7 @@ jobs:
             -I tools/multisource \
             tools/multisource/wf1989_rom_tiles.c \
             tools/multisource/wf1989_sprite_assembly.c \
-            tools/multisource/test_cp454_sprite_assembly.c \
+            tools/multisource/test_cp454_assembly.c \
             -o /tmp/cp461-assembly
           /tmp/cp461-assembly
       - name: LLVM IR of original renderer

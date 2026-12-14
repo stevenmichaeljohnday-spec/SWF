@@ -46,6 +46,8 @@ jobs:
           grep -q 'define.*@wf_sub_pool_begin' "$RUNNER_TEMP/cp440-pool.ll"
           grep -q 'define.*@wf_sub_pool_cancel_actor' "$RUNNER_TEMP/cp440-pool.ll"
           grep -q 'define.*@wf_ref_native_ready' "$RUNNER_TEMP/cp440-gate.ll"
+          cp "$RUNNER_TEMP/cp440-pool.ll" /tmp/cp440-pool.ll
+          cp "$RUNNER_TEMP/cp440-gate.ll" /tmp/cp440-gate.ll
       - uses: actions/upload-artifact@v4
         if: always()
         with:

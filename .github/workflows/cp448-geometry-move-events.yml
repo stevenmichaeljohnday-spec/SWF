@@ -1,0 +1,38 @@
+name: CP448 geometry and move-event library
+on:
+  pull_request:
+    paths:
+      - 'tools/multisource/cp448_*'
+      - 'tools/multisource/test_cp448*'
+      - '.github/workflows/cp448-geometry-move-events.yml'
+  push:
+    paths:
+      - 'tools/multisource/cp448_*'
+      - 'tools/multisource/test_cp448*'
+      - '.github/workflows/cp448-geometry-move-events.yml'
+jobs:
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang optimized geometry and events
+        run: |
+          cd tools/multisource
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 cp448_geometry.c test_cp448.c -o /tmp/cp448_geometry
+          /tmp/cp448_geometry
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 cp448_move_events.c test_cp448_moves.c -o /tmp/cp448_moves
+          /tmp/cp448_moves
+      - name: Clang ASan UBSan
+        run: |
+          cd tools/multisource
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer cp448_geometry.c test_cp448.c -o /tmp/cp448_geometry_san
+          /tmp/cp448_geometry_san
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer cp448_move_events.c test_cp448_moves.c -o /tmp/cp448_moves_san
+          /tmp/cp448_moves_san
+      - name: LLVM intermediate representation
+        run: |
+          cd tools/multisource
+          clang -std=c11 -O2 -S -emit-llvm cp448_geometry.c -o /tmp/cp448_geometry.ll
+          clang -std=c11 -O2 -S -emit-llvm cp448_move_events.c -o /tmp/cp448_moves.ll
+          grep -q 'define' /tmp/cp448_geometry.ll
+          grep -q 'define' /tmp/cp448_moves.ll

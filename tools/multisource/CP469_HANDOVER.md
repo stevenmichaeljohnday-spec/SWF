@@ -16,3 +16,9 @@
 
 ## Protected baseline
 CP125 Golden Master, CP380 Arcade Master, Royal Rumble and original original-game geometry benchmarks unchanged. No playable wrestler newly certified. Progress estimate stays 76%.
+
+## Actual remote verification (14 December 2026)
+- [CP469 Clang/LLVM run 49365061199](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49365061199) **SUCCESS**: real CP443 source-animation runtime, real extended CP444 libpng compositor, CP448 approved 1991 references, CP468 calibration, synthetic pixel test, legacy CP467 unscaled regression, sanitizers and LLVM IR.
+- [CP469 Ghidra 12.2 run 49365061196](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49365061196) **SUCCESS**: `SWF_CP469_GHIDRA_PASS`, **129 compiled native functions** recovered; not original commercial ELF.
+- Existing [CP444 source-renderer regression 49365061072](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49365061072): **BOTH JOBS SUCCESS**.
+- Final original-source-archive-free incremental CP469 consolidated Drive checkpoint: https://drive.google.com/file/d/1Na8phVg7M0gLShvpjZGZssAFPG47E21u/view, 252,477 bytes, SHA256 `739277cbd39f3a476c26252653103e5592c3d1070d0ad2311463a3e20ae85585`, MD5 `267c8b4a1035d41c808626568eeae2b8`; CP468 parent ZIP embedded (which contains private donor art evidence). The Ghidra source proof and synthetic frame do NOT constitute genuine native in-match artwork certification.

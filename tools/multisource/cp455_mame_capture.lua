@@ -9,7 +9,10 @@ local space = assert(cpu.spaces['program'], 'main CPU program address space unav
 -- Palette mapped write-only on M68000 bus: direct CPU reads could return
 -- open-bus values. Read the backing MAME palette memory share instead.
 local palette_share = assert(machine.memory and machine.memory.shares[':palette'], 'backing :palette memory share unavailable')
-assert(palette_share.size == 768, 'unexpected palette memory share size')
+-- MAME 0.242 declares a 0x1000-byte backing palette share. The game uses
+-- its first 384 x 16-bit colour words for the source renderer. Accept the
+-- earlier 0x300-byte fixture but do not reject a correctly sized share.
+assert(palette_share.size == 4096 or palette_share.size == 768, 'unsupported palette share size')
 local dir = assert(os.getenv('SWF_CAPTURE_DIR'), 'SWF_CAPTURE_DIR must be supplied')
 assert(dir:sub(1,1) == '/' and not dir:find('[\r\n]') and not dir:find('%.%.'), 'unsafe capture dir')
 local total = tonumber(os.getenv('SWF_CAPTURE_FRAMES') or '180')

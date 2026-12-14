@@ -55,8 +55,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SWF-CP441-native-pair-llvm
-          path: /tmp/cp441-observer.ll
-          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/cp441-observer.ll
+            ${{ runner.temp }}/cp441-adapter.ll
+          if-no-files-found: error
   ghidra-inspection:
     runs-on: ubuntu-latest
     timeout-minutes: 25

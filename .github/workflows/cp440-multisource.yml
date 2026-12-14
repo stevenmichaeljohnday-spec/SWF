@@ -1,0 +1,55 @@
+name: CP440 cross-source submission concurrency and provenance
+on:
+  push:
+    paths:
+      - 'tools/wf2012/wf_submission_pool.*'
+      - 'tools/wf2012/test_submission_pool.c'
+      - 'tools/wf2012/wf_reference_gate.*'
+      - 'tools/wf2012/test_reference_gate.c'
+      - 'tools/wf2012/CP440_NATIVE_MULTISOURCE.md'
+      - '.github/workflows/cp440-multisource.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/wf_submission_pool.*'
+      - 'tools/wf2012/test_submission_pool.c'
+      - 'tools/wf2012/wf_reference_gate.*'
+      - 'tools/wf2012/test_reference_gate.c'
+      - '.github/workflows/cp440-multisource.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mechanics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and exercise simultaneous native-style holds (Clang ASan UBSan)
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/wf2012/wf_submission.c \
+            tools/wf2012/wf_submission_pool.c \
+            tools/wf2012/test_submission_pool.c -o "$RUNNER_TEMP/cp440-pool"
+          "$RUNNER_TEMP/cp440-pool"
+      - name: Verify reference-source provenance gate (Clang ASan UBSan)
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/wf2012/wf_reference_gate.c \
+            tools/wf2012/test_reference_gate.c -o "$RUNNER_TEMP/cp440-gate"
+          "$RUNNER_TEMP/cp440-gate"
+      - name: Emit and verify compiled LLVM IR
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_submission_pool.c -o "$RUNNER_TEMP/cp440-pool.ll"
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_reference_gate.c -o "$RUNNER_TEMP/cp440-gate.ll"
+          grep -q 'define.*@wf_sub_pool_begin' "$RUNNER_TEMP/cp440-pool.ll"
+          grep -q 'define.*@wf_sub_pool_cancel_actor' "$RUNNER_TEMP/cp440-pool.ll"
+          grep -q 'define.*@wf_ref_native_ready' "$RUNNER_TEMP/cp440-gate.ll"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SWF-CP440-clang-llvm-evidence
+          path: |
+            /tmp/cp440-pool.ll
+            /tmp/cp440-gate.ll

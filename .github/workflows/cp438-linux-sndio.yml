@@ -1,0 +1,23 @@
+name: CP438 portable Linux audio runtime dependency
+on:
+  push:
+    paths:
+      - ".github/workflows/cp438-linux-sndio.yml"
+jobs:
+  sndio-lib:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install official Linux libsndio runtime
+        run: sudo apt-get update && sudo apt-get install -y libsndio7.0
+      - name: Stage exact runtime library from package
+        run: |
+          mkdir -p /tmp/cp438_libs
+          dpkg -L libsndio7.0 | grep -E '/libsndio\.so\.7(\.[0-9]+)*$' | while read -r f; do cp -L "$f" /tmp/cp438_libs/libsndio.so.7; done
+          test -s /tmp/cp438_libs/libsndio.so.7
+          file /tmp/cp438_libs/libsndio.so.7
+          sha256sum /tmp/cp438_libs/libsndio.so.7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cp438-genuine-sndio-linux-runtime
+          path: /tmp/cp438_libs/libsndio.so.7
+          retention-days: 7

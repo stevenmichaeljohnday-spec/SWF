@@ -13,3 +13,8 @@ Strict Clang 17 C11 -O2 / -Werror / -Wpedantic: PASS. ASan + UBSan for both unit
 
 ## Preservation and gates
 Golden Master, CP380 Arcade Master and Royal Rumble unchanged. Genuine in-match native visual verification required before character release. Zero new playable wrestlers certified by CP463. Hogan's nine Treatment D output colours unchanged. 2012 source scale remains 41% starting standard. RetroMania standard pending. CI/Ghidra jobs must be checked after GitHub push before claiming remote PASS. Baseline 75% unchanged.
+
+## Verified GitHub Actions — 14 December 2026
+- CP463 native Clang/LLVM, optimized C11, identity bridge and ASan/UBSan **PASS**, [run 49340114663](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49340114663), job 151832722500.
+- Real headless Ghidra 12.2 recovered `swf463_ingest_asset`, `swf463_link_config` and `swf463_load_superstars_registry` from our compiled CP463 ELF: **PASS**, 42 functions, [run 49340114685](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49340114685), job 151832721963.
+- This is native structure verification, **not** original private game decompilation or gameplay certification. The 75% baseline remains unchanged.

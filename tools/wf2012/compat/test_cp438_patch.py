@@ -13,6 +13,8 @@ fixture+='''        let mut dylibs = Vec::new();
 '''
 fixture+='''            let dylib_path = fs::GuestPath::new(dylib);
 '''
+fixture+='''                    fs::GuestPath::new(dylib),
+'''
 fixture+='''                dylibs.push(dylib);
             // Otherwise, look for it in our host implementations.
 '''

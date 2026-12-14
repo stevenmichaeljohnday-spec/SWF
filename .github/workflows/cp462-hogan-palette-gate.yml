@@ -1,0 +1,27 @@
+name: CP462 Hogan authentic source palette identity gate
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp462_hogan_palette_gate.py'
+      - 'tools/multisource/test_cp462_hogan_palette_gate.py'
+      - '.github/workflows/cp462-hogan-palette-gate.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp462_hogan_palette_gate.py'
+      - 'tools/multisource/test_cp462_hogan_palette_gate.py'
+      - '.github/workflows/cp462-hogan-palette-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hogan-original-palette:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Original Hogan palette identity gate - synthetic contract
+        run: |
+          python3 tools/multisource/test_cp462_hogan_palette_gate.py
+          python3 -m py_compile tools/multisource/cp462_hogan_palette_gate.py

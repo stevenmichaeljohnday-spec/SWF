@@ -80,6 +80,16 @@ def restore_direct_tiles(sheet:Image.Image,pens:list[int],records:list[dict])->I
                     p[ox+xx,oy+yy]=((w&15)*17,((w>>4)&15)*17,((w>>8)&15)*17,255)
     return result
 
+def source_select_avatar(rgba:Image.Image)->Image.Image:
+    """Temporary 80x80 SELECT cell, 1:1 original pixels; no source portrait claims."""
+    if rgba.mode!='RGBA' or rgba.size!=(49,102):
+        raise ValueError('source sprite dimensions invalid')
+    avatar=Image.new('RGBA',(80,80),(0,0,0,0))
+    avatar.paste(rgba.crop((0,6,49,86)),(15,0))
+    if avatar.crop((15,0,64,80)).tobytes()!=rgba.crop((0,6,49,86)).tobytes():
+        raise ValueError('source-derived select pixels changed')
+    return avatar
+
 def stage(source:Path,out:Path):
     if out.exists():raise ValueError('refusing existing destination')
     if not source.is_file():raise ValueError('source image missing')
@@ -103,6 +113,9 @@ def stage(source:Path,out:Path):
         'skin':'andre89_original_stance',
         'note':'ONE authentic 1989 pose; temporary Earthquake mechanics and fallback; NOT completed independent André.'
     },indent=2)+'\n')
+    select=out/'mods'/'superstars89_andre'/'select'
+    select.mkdir()
+    source_select_avatar(rgba).save(select/'20.png')
     (out/'profiles').mkdir()
     (out/'profiles'/'cp434-andre-lab.json').write_text('{"mods":["superstars89_andre"],"mode":"tag"}\n')
     report={
@@ -114,6 +127,9 @@ def stage(source:Path,out:Path):
         'source_original_pixels_only':True,'recolor':False,'interpolation':False,
         'wrestler':'Andre the Giant','slot':SLOT,'provisional_native_mechanics_base':BASE,
         'native_body_class':'giant','native_pose_count':1,'native_tile_count':len(records),
+        'select_preview_source_pixels_unchanged':True,
+        'select_preview_original_1989_portrait':False,
+        'select_preview_dimensions':[80,80],
         'independent_moves_verified':False,'full_native_playability_verified':False,
         'independent_victim_animations_verified':False,'palette_adjustment_requested':False,
         'source_canvas_offset':[x0,y0]

@@ -37,6 +37,22 @@ jobs:
           clang -std=c11 -O2 -S -emit-llvm -Itools/wf2012/test_fixtures -Itools/wf2012 tools/wf2012/wf2012_pair_live.c -o /tmp/cp432-multi-pair.ll
           grep -q 'define.*@wf2012_pair_live_observe' /tmp/cp432-multi-pair.ll
           grep -q 'define.*@wf2012_pair_live_pose' /tmp/cp432-multi-pair.ll
+      - name: Record source fingerprints for reproducible handover
+        run: |
+          sha256sum tools/wf2012/wf2012_pair_live.c tools/wf2012/test_pair_live_multi.c tools/wf2012/VerifyCP432MultiPair.java tools/wf2012/CP432_MULTI_PAIR.md > /tmp/cp432-source-sha256.txt
+          printf 'source_commit=%s\n' "$GITHUB_SHA" >> /tmp/cp432-source-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP432-reviewed-native-source
+          path: |
+            tools/wf2012/wf2012_pair_live.c
+            tools/wf2012/test_pair_live_multi.c
+            tools/wf2012/VerifyCP432MultiPair.java
+            tools/wf2012/CP432_MULTI_PAIR.md
+            .github/workflows/cp432-multi-pair.yml
+            /tmp/cp432-source-sha256.txt
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

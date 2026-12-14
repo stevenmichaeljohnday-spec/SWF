@@ -23,6 +23,13 @@ jobs:
             create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
             "$P/test_swf482_sprite_conversion.c" -lbz2 -o /tmp/swf482-test
           /tmp/swf482-test
+          clang $FLAGS -I"$P" -Icreate-a-pro/cp477 \
+            create-a-pro/cp477/swf477_yytex.c "$P/swf482_yytex_decode.c" \
+            -lbz2 -o /tmp/swf482-yytex-decode
+          clang $FLAGS -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 \
+            create-a-pro/cp479/swf479_gm_form.c create-a-pro/cp481/swf481_retro_map.c \
+            create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
+            "$P/swf482_real_probe.c" -lbz2 -o /tmp/swf482-real-probe
           clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
             -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 \
             create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \

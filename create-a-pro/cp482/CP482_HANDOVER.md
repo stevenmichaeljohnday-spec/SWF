@@ -10,3 +10,6 @@ The user directed a single extraction/indexing pass across donor sprite artwork,
 - Current limitations: RetroMania conversion treatment not approved; explicit script-to-animation-to-combat crosswalk, synchronized opponent poses and playback timing not yet certified; assembled arena geometry not exported; source is research/development and third-party rights must be resolved prior to redistributable public builds.
 - Source code and automation pushed to `stevenmichaeljohnday-spec/SWF` draft PR #37 on `cp381-create-a-pro`, and the consolidated ZIP mirrored to Google Drive. Validate the resulting CI run before declaring remote Ghidra pass.
 - No changes to CP125 Golden Master, CP380 Arcade Master, Royal Rumble or approved geometry. Completion percentage unchanged at 76%.
+
+## Self-contained recovery
+The private CP482 ZIP includes `private/data.win`, all 98 original `private/*.yytex` files, original `move_properties.json`, and the user-provided `RetroMania_manifest.json`. Re-run `bash run_tests.sh` and Python extractors from the unpacked CP482 directory without re-downloading the original eleven parts; the C code and metadata only (no commercial game bytes) are in GitHub.

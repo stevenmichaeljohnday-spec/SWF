@@ -4,14 +4,19 @@ from pathlib import Path
 from PIL import Image,ImageDraw
 import csv,subprocess,struct,zipfile,tempfile,hashlib
 BASE=Path(__file__).resolve().parents[1];P=BASE/'private';E=BASE/'evidence';PRE=BASE/'previews'
-SPR=list(csv.DictReader((BASE.parent/'swf_cp481/evidence/retromania_sprite_definitions.csv').open()))
-FRAME=list(csv.DictReader((BASE.parent/'swf_cp481/evidence/retromania_all_frames.csv').open()))
+sprite_path=(BASE.parent/'swf_cp481/evidence/retromania_sprite_definitions.csv')
+if not sprite_path.exists():sprite_path=E/'CP481_source_sprite_definitions.csv'
+SPR=list(csv.DictReader(sprite_path.open()))
+frame_path=BASE.parent/'swf_cp481/evidence/retromania_all_frames.csv'
+if not frame_path.exists():frame_path=E/'CP481_source_frame_crosswalk.csv'
+FRAME=list(csv.DictReader(frame_path.open()))
 F={(x['sprite_id'],int(x['ordinal'])):x for x in FRAME}
 T=list(csv.DictReader((E/'retro_texture_atlas_bank.csv').open()))
 texture={int(x['texture_id']):x for x in T}
 W=list(csv.DictReader((E/'retro_wrestler_groups.csv').open()))
 A=list(csv.DictReader((E/'retro_arena_library.csv').open()))
-probe=BASE.parent/'swf_cp481/evidence/swf481_decode'
+probe=BASE/'evidence/swf482_decode'
+if not probe.exists():probe=BASE.parent/'swf_cp481/evidence/swf481_decode'
 measure=[]
 with tempfile.TemporaryDirectory(prefix='cp482_') as tmp:
  tmp=Path(tmp)
@@ -58,8 +63,7 @@ with tempfile.TemporaryDirectory(prefix='cp482_') as tmp:
   d.text((x+8,y+180),'SOURCE  |  ORIGINAL',fill=(80,80,80))
  sheet.save(PRE/'retro_all_25_wrestlers_original_idle_contact.png')
  # CP475 body geometry links for three preapproved characters; preview comparison only.
- with zipfile.ZipFile(BASE.parent/'SWF_CP475_Approved_Geometry_Consolidated.zip') as z:
-  targets={x['name']:x for x in csv.DictReader(z.read('approved_geometry/geometry.csv').decode().splitlines())}
+ targets={x['name']:x for x in csv.DictReader((E/'CP475_approved_geometry.csv').open())}
  reference=[('machoman','Randy Savage'),('hawk_sprites','Hawk'),('animal_sprites','Animal')]
  with (E/'retro_cp475_conversion_calibration.csv').open('w',newline='') as f:
   w=csv.writer(f);w.writerow(['retro_group','cp475_wrestler','source_idle_body_w','source_idle_body_h','approved_target_w','approved_target_h','provisional_scale_x','provisional_scale_y','status'])

@@ -6,7 +6,8 @@ import csv, struct, json
 from collections import Counter, defaultdict
 from pathlib import Path
 BASE=Path(__file__).resolve().parents[1];ROOT=BASE.parent;E=BASE/'evidence'
-b=(ROOT/'retromania_recovered/data.win').read_bytes();u=lambda p:struct.unpack_from('<I',b,p)[0]
+db=(BASE/'private/data.win') if (BASE/'private/data.win').exists() else (ROOT/'retromania_recovered/data.win')
+b=db.read_bytes();u=lambda p:struct.unpack_from('<I',b,p)[0]
 chunks={};off=8
 while off<len(b):
  tag=b[off:off+4].decode('ascii');n=u(off+4);chunks[tag]=(off+8,n);off+=n+8
@@ -40,7 +41,7 @@ with (E/'retro_move_factory_gameplay_states.csv').open('w',newline='') as f:
  w=csv.writer(f);w.writerow(['source_script_id','state_name','source_offset','functional_family_hint','status','native_equivalent','notes'])
  for i,p,name in state:
   n=name.lower()
-  family='tag_team' if 'tag_' in n or 'team_' in n else ('pin_and_recovery' if any(t in n for t in ('pin','kickout')) else ('cage' if 'cage' in n else ('ring_transition' if any(t in n for t in ('enter_ring','exit_ring','apr on')) else ('aerial' if any(t in n for t in ('from_tb','turnbuckle','spring')) else ('submission' if any(t in n for t in ('submission','clutch','lock','hold')) else ('throw_or_grapple' if any(t in n for t in ('slam','suplex','throw','driver','buster','plex')) else ('strike' if any(t in n for t in ('kick','punch','elbow','clothesline','lariat','uppercut')) else 'other')))))))
+  family='tag_team' if 'tag_' in n or 'team_' in n else ('pin_and_recovery' if any(t in n for t in ('pin','kickout')) else ('cage' if 'cage' in n else ('ring_transition' if any(t in n for t in ('enter_ring','exit_ring','apron')) else ('aerial' if any(t in n for t in ('from_tb','turnbuckle','spring')) else ('submission' if any(t in n for t in ('submission','clutch','lock','hold')) else ('throw_or_grapple' if any(t in n for t in ('slam','suplex','throw','driver','buster','plex')) else ('strike' if any(t in n for t in ('kick','punch','elbow','clothesline','lariat','uppercut')) else 'other')))))))
   w.writerow([i,name,p,family,'reference_script_name_only','not_mapped','deprecated_or_test_candidate' if 'bad' in n or 'test' in n else ''])
 with (E/'retro_move_factory_runtime_script_directory.csv').open('w',newline='') as f:
  w=csv.writer(f);w.writerow(['script_id','script_name','source_offset','candidate_category','source_behavior_verified'])

@@ -10,28 +10,48 @@ ROOT=BASE.parent
 E=BASE/'evidence';P=BASE/'private'
 for p in (E,P):p.mkdir(parents=True,exist_ok=True)
 S=ROOT/'swf_cp481'/'evidence'
-SRC_DATA=ROOT/'retromania_recovered'/'data.win'
+SRC_DATA=(P/'data.win') if (P/'data.win').exists() else (ROOT/'retromania_recovered'/'data.win')
 assert SRC_DATA.stat().st_size==73641532
 source_sha=hashlib.sha256(SRC_DATA.read_bytes()).hexdigest()
 assert source_sha=='f88c892b6554ce27b67d964bc8d2da8b9e9d85d249c61f46620d875571fe4c10'
-manifest=json.loads((ROOT/'RetroMania_manifest.json').read_text())
+manifest_path=(P/'RetroMania_manifest.json') if (P/'RetroMania_manifest.json').exists() else (ROOT/'RetroMania_manifest.json')
+manifest=json.loads(manifest_path.read_text())
 want={x['name'].rsplit('/',1)[-1]:x for x in manifest if x['name'].lower().endswith('.yytex')}
 assert len(want)==98
 parts={};checksums={}
-for num in range(1,10):
- archive=ROOT/f'RetroMania_Part_{num:03}.zip'
- with zipfile.ZipFile(archive) as z:
-  for f in z.infolist():
-   name=f.filename.rsplit('/',1)[-1]
-   if name not in want:continue
-   if name in parts:raise ValueError('duplicate asset '+name)
-   raw=z.read(f) # zipfile checks CRC for this entry
-   assert len(raw)==want[name]['size'] and raw[:4]==b'2zoq'
-   width,height=struct.unpack_from('<HH',raw,4)
-   assert 0<width<=4096 and 0<height<=4096
-   checksums[name]={'source_part':num,'byte_length':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'width':width,'height':height}
-   (P/name).write_bytes(raw)
-   parts[name]=num
+# When the original donor sources are in this private checkpoint, verify their
+# actual bytes directly; otherwise recover from the eleven user-provided ZIPs.
+provenance={}
+prior=E/'retro_texture_atlas_bank.csv'
+if prior.exists():
+ for r in csv.DictReader(prior.open()):
+  if r['original_file']:provenance[r['original_file']]=int(r['original_part'])
+if all((P/name).is_file() for name in want):
+ for name,entry in want.items():
+  raw=(P/name).read_bytes();assert len(raw)==entry['size'] and raw[:4]==b'2zoq'
+  width,height=struct.unpack_from('<HH',raw,4)
+  assert 0<width<=4096 and 0<height<=4096
+  digest=hashlib.sha256(raw).hexdigest()
+  if prior.exists():
+   x=next((x for x in csv.DictReader(prior.open()) if x['original_file']==name),None)
+   assert x and x['sha256']==digest
+  checksums[name]={'source_part':provenance.get(name,''),'byte_length':len(raw),'sha256':digest,'width':width,'height':height}
+  parts[name]=provenance.get(name,'')
+else:
+ for num in range(1,10):
+  archive=ROOT/f'RetroMania_Part_{num:03}.zip'
+  with zipfile.ZipFile(archive) as z:
+   for f in z.infolist():
+    name=f.filename.rsplit('/',1)[-1]
+    if name not in want:continue
+    if name in parts:raise ValueError('duplicate asset '+name)
+    raw=z.read(f)  # zipfile checks CRC for this entry
+    assert len(raw)==want[name]['size'] and raw[:4]==b'2zoq'
+    width,height=struct.unpack_from('<HH',raw,4)
+    assert 0<width<=4096 and 0<height<=4096
+    checksums[name]={'source_part':num,'byte_length':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'width':width,'height':height}
+    (P/name).write_bytes(raw)
+    parts[name]=num
 assert set(parts)==set(want),(len(parts),len(want),sorted(set(want)-set(parts)))
 # Exact texture group assignment and local texture ordinal, from actual data.win TGIN.
 b=SRC_DATA.read_bytes();u=lambda off:struct.unpack_from('<I',b,off)[0]
@@ -74,7 +94,8 @@ with (E/'retro_texture_atlas_bank.csv').open('w',newline='') as h:
   w.writerow([tex,group,ord,category(group),file if meta else '',meta['source_part'] if meta else '',bool(meta),meta['width'] if meta else '',meta['height'] if meta else '',meta['byte_length'] if meta else '',meta['sha256'] if meta else '', 'source_verified' if meta else 'non_external_resource'])
 # Every frame mapped, source-aligned, with no assumed event duration.
 files_by_texture={t:(g,j) for t,(g,j) in lookup.items()}
-allrows=list(csv.DictReader((S/'retromania_all_frames.csv').open()))
+source_frames=(S/'retromania_all_frames.csv') if (S/'retromania_all_frames.csv').exists() else (E/'CP481_source_frame_crosswalk.csv')
+allrows=list(csv.DictReader(source_frames.open()))
 assert len(allrows)==145457
 # Validate every external mapped crop against the YYTEX header bounds.
 validated=Counter();missing=Counter();fails=[]
@@ -89,7 +110,8 @@ for row in allrows:
   fails.append((row['sprite_name'],row['ordinal'],f,x,y,w,h,m['width'],m['height']))
  validated[g]+=1
 assert not fails,repr(fails[:5])
-SPR=list(csv.DictReader((S/'retromania_sprite_definitions.csv').open()))
+source_sprites=(S/'retromania_sprite_definitions.csv') if (S/'retromania_sprite_definitions.csv').exists() else (E/'CP481_source_sprite_definitions.csv')
+SPR=list(csv.DictReader(source_sprites.open()))
 assert len(SPR)==18893
 # Each source SPRT definition has a stable record. Scaling is NOT approved from lexical evidence.
 with (E/'retro_wrestler_factory_index.csv').open('w',newline='') as h:
@@ -106,7 +128,8 @@ with (E/'retro_move_factory_source_sequences.csv').open('w',newline='') as h:
   role='possible_incoming' if re.search(r'in(?:pin|slam|suplex|kick|punch|throw|grapple|submission|whip|attack|reversal)',lo) else ('possible_attacker' if re.search(r'perform|out(?:pin|slam|suplex|kick|punch|throw|grapple)',lo) else 'not_inferred')
   w.writerow([row['sprite_id'],nm,row['texture_group'],row['animation_family'],row['frame_count'],role,'not_verified','unmapped','not_verified','reference_only'])
 # Source-native numeric move properties are not installed as SWF gameplay parameters.
-move_rows=list(csv.DictReader((S/'retromania_move_properties_reference.csv').open()))
+source_moves=(S/'retromania_move_properties_reference.csv') if (S/'retromania_move_properties_reference.csv').exists() else (E/'CP481_source_move_properties.csv')
+move_rows=list(csv.DictReader(source_moves.open()))
 with (E/'retro_move_factory_categories.csv').open('w',newline='') as h:
  w=csv.writer(h);w.writerow(['source_move_category','profile_row_count','unique_value_profiles','status'])
  group=defaultdict(list)

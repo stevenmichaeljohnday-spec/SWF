@@ -1,7 +1,7 @@
 """Tests real Lua code using a mock MAME host, NOT authentic game capture."""
 import ctypes,ctypes.util,json,sys,tempfile
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from cp455_validate_capture import validate
 lib=ctypes.CDLL(ctypes.util.find_library('lua5.4') or 'liblua5.4.so.0')
 lib.luaL_newstate.restype=ctypes.c_void_p
@@ -40,7 +40,7 @@ os.getenv=function(k)
  if k=='SWF_CAPTURE_FRAMES' then return '3' end
  return orig(k) end
 """)
-   path=Path(__file__).resolve().parents[1]/'src/cp455_mame_capture.lua'
+   path=Path(__file__).resolve().parent/'cp455_mame_capture.lua'
    assert lib.luaL_loadfilex(L,str(path).encode(),None)==0
    assert lib.lua_pcallk(L,0,0,0,0,None)==0,(lib.lua_tolstring(L,-1,None) or b'').decode()
    call(L,'for i=0,2 do _tick=i;_capture_frame() end')

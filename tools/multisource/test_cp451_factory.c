@@ -19,7 +19,7 @@ int main(void){
   assert(cap0_validate(&c->wrestler,true)==CAP0_ERR_NOT_READY);
   for(size_t j=0;j<CAP0_MOVE_SLOTS;j++)assert(c->wrestler.combat.input_to_move[j]==0xFF);
  }
- assert(wf1989_register_candidates(&catalog)==SWF_ERR_CAPACITY);
+ assert(wf1989_register_candidates(&catalog)==SWF_ERR_DUPLICATE);
  swf_catalog_destroy(&catalog);
  assert(swf_catalog_init(&catalog,9,9)==SWF_OK);
  assert(wf1989_register_candidates(&catalog)==SWF_OK);

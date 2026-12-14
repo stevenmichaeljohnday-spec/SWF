@@ -38,3 +38,20 @@ jobs:
           clang -std=c11 -O2 -S -emit-llvm -I tools/multisource \
             tools/multisource/cp459_verified_move_router.c -o /tmp/cp459-router.ll
           grep -q 'define' /tmp/cp459-router.ll
+
+      - name: Package source-only reproducible checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp459-checkpoint/tools/multisource /tmp/cp459-checkpoint/tools/runtime
+          cp tools/multisource/{cp448_move_events.c,cp448_move_events.h,cp459_verified_move_router.c,cp459_verified_move_router.h,test_cp459_verified_move_router.c,CP459_HANDOVER.md} /tmp/cp459-checkpoint/tools/multisource/
+          cp tools/runtime/run_cp459_local.sh /tmp/cp459-checkpoint/tools/runtime/
+          (cd /tmp/cp459-checkpoint && find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (cd /tmp/cp459-checkpoint && zip -q -r /tmp/SWF_CP459_GitHub_Source_Checkpoint.zip .)
+      - name: Publish consolidated checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWF_CP459_GitHub_Source_Checkpoint
+          path: /tmp/SWF_CP459_GitHub_Source_Checkpoint.zip
+          if-no-files-found: error
+          retention-days: 30

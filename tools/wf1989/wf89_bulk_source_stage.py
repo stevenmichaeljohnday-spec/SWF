@@ -14,6 +14,7 @@ import shutil
 import tempfile
 from pathlib import Path
 from PIL import Image
+from wf89_multibank_tiles import pose_tiles_multibank
 
 ROSTER = (
     'Hulk Hogan', 'Randy Savage', 'Ultimate Warrior', 'Big Boss Man',
@@ -174,6 +175,8 @@ def pose_tiles(crop,colors,slot,base):
         raise InvalidSource('native package changes source pixels')
     return sheet,pens,records
 
+
+
 def build(manifest_path,root,out):
     if out.exists():raise InvalidSource('destination exists; refusing overwrite')
     root=root.resolve()
@@ -198,27 +201,31 @@ def build(manifest_path,root,out):
                         original_1989_pixels_preserved=True)
             if len(colors)>15:
                 item['multibank_source_plan']=tile_palette_plan(crop)
-                item.update(status='LOSSLESS_MULTIBANK_PALETTE_REQUIRED',
-                            native_pose_staged=False,
-                            note='no quantization, no silent palette reduction')
+                sheet,palettes,records=pose_tiles_multibank(crop,actor['candidate_slot'],actor.get('temporary_mechanics_base',0),item['multibank_source_plan'])
+                item.update(status='SOURCE_POSE_STAGED_MULTIBANK_LOSSLESS',native_pose_staged=True,
+                            native_pose_count=1,native_tiles=len(records),
+                            palette_banks=len(palettes),native_multibank_visual_verified=False)
+                staged.append((actor,crop,sheet,palettes,records))
             else:
                 sheet,pens,records=pose_tiles(crop,colors,actor['candidate_slot'],actor.get('temporary_mechanics_base',0))
                 item.update(status='SOURCE_POSE_STAGED_LOSSLESS',native_pose_staged=True,
-                            native_pose_count=1,native_tiles=len(records),
+                            native_pose_count=1,native_tiles=len(records),palette_banks=1,
                             palette_pens=pens)
-                staged.append((actor,crop,sheet,pens,records))
+                staged.append((actor,crop,sheet,[pens],records))
         report.append(item)
     out.parent.mkdir(parents=True,exist_ok=True)
     tmp=Path(tempfile.mkdtemp(prefix='.cp435-bulk-',dir=out.parent))
     try:
-        for actor,crop,sheet,pens,records in staged:
+        for actor,crop,sheet,palettes,records in staged:
             folder=tmp/'mods'/'superstars89_bulk'/'wrestlers'/str(actor['candidate_slot'])
             folder.mkdir(parents=True)
             sheet.save(folder/'sheet.png')
             (folder/'tiles.json').write_text(json.dumps({'count':len(records),'tiles':[r['tile'] for r in records]})+'\n')
             flipped=[{**r,'x':-r['x'],'flipx':1} for r in records]
             (folder/'poses.json').write_text(json.dumps({'poses':{'0':{'own':records,'own_f':flipped}}},separators=(',',':'))+'\n')
-            (folder/'palette.json').write_text(json.dumps({'pens':pens})+'\n')
+            (folder/'palette.json').write_text(json.dumps({'pens':palettes[0]})+'\n')
+            if len(palettes)>1:
+                (folder/'palette2.json').write_text(json.dumps({'pens':palettes[1]})+'\n')
             (folder/'wrestler.json').write_text(json.dumps({'name':actor['name'].upper(),
                 'clone_of':actor.get('temporary_mechanics_base',0),
                 'body_class':4 if actor['body_class']=='giant' else 0,
@@ -229,7 +236,8 @@ def build(manifest_path,root,out):
         summary={'schema':'swf.wf89.cp435.stage-report.v1','roster_total':8,
                  'original_source_poses_available':sum(x['status']!='SOURCE_POSE_NOT_RECOVERED' for x in report),
                  'lossless_native_poses_staged':len(staged),
-                 'multibank_blocked':sum(x['status']=='LOSSLESS_MULTIBANK_PALETTE_REQUIRED' for x in report),
+                 'multibank_blocked':sum('MULTIBANK' in x['status'] and not x['native_pose_staged'] for x in report if 'native_pose_staged' in x),
+                 'multibank_native_poses_staged':sum(x['status']=='SOURCE_POSE_STAGED_MULTIBANK_LOSSLESS' for x in report),
                  'source_missing':sum(x['status']=='SOURCE_POSE_NOT_RECOVERED' for x in report),
                  'independent_playable_wrestlers':0,
                  'source_pixels_regenerated':0,'source_pixels_recolored':0,

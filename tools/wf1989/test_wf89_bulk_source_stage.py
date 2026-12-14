@@ -46,12 +46,19 @@ class BulkFactoryTests(unittest.TestCase):
         self.assertFalse((self.out/'mods'/'superstars89_bulk'/'select').exists())
         self.assertTrue(json.loads((a/'wrestler.json').read_text())['not_complete'])
         self.assertEqual(json.loads((a/'tiles.json').read_text())['count'],1)
-    def test_21_color_original_rejected_without_quantizing(self):
+    def test_21_color_original_staged_across_two_native_banks(self):
         self.add(0,21);self.save();r=build(self.index,self.source,self.out)
-        self.assertEqual(r['multibank_blocked'],1)
-        self.assertFalse((self.out/'mods').exists())
+        self.assertEqual(r['multibank_blocked'],0)
+        self.assertEqual(r['multibank_native_poses_staged'],1)
         self.assertTrue(r['actors'][0]['original_1989_pixels_preserved'])
-        self.assertFalse(r['actors'][0]['native_pose_staged'])
+        self.assertTrue(r['actors'][0]['native_pose_staged'])
+        art=self.out/'mods'/'superstars89_bulk'/'wrestlers'/'21'
+        primary=json.loads((art/'palette.json').read_text())['pens']
+        secondary=json.loads((art/'palette2.json').read_text())['pens']
+        self.assertEqual(len(primary),16)
+        self.assertEqual(len(secondary),16)
+        records=json.loads((art/'poses.json').read_text())['poses']['0']['own']
+        self.assertTrue(any(x['pal']>>4==1 for x in records))
     def test_greedy_multi_bank_tile_plan_never_certifies_native(self):
         source=self.add(0,21)
         plan=tile_palette_plan(source)

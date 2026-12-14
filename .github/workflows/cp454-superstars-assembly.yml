@@ -1,0 +1,52 @@
+name: CP454 WWF Superstars Sprite RAM Assembly
+on:
+  push:
+    paths:
+      - 'tools/multisource/wf1989_sprite_assembly.*'
+      - 'tools/multisource/wf1989_sprite_trace.py'
+      - 'tools/multisource/wf1989_actor_pose_bridge.*'
+      - 'tools/multisource/test_cp454_*'
+      - '.github/workflows/cp454-superstars-assembly.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/wf1989_sprite_assembly.*'
+      - 'tools/multisource/wf1989_sprite_trace.py'
+      - 'tools/multisource/wf1989_actor_pose_bridge.*'
+      - 'tools/multisource/test_cp454_*'
+      - '.github/workflows/cp454-superstars-assembly.yml'
+jobs:
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C11 sprite-RAM, palette and independent actor tests
+        run: |
+          cd tools/multisource
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 \
+            wf1989_sprite_assembly.c wf1989_rom_tiles.c test_cp454_assembly.c -o /tmp/cp454_assembly
+          /tmp/cp454_assembly
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 \
+            wf1989_actor_pose_bridge.c wf1989_registry.c test_cp454_actor.c -o /tmp/cp454_actor
+          /tmp/cp454_actor
+      - name: Clang ASan UBSan
+        run: |
+          cd tools/multisource
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined \
+            -fno-omit-frame-pointer wf1989_sprite_assembly.c wf1989_rom_tiles.c \
+            test_cp454_assembly.c -o /tmp/cp454_assembly_san
+          /tmp/cp454_assembly_san
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined \
+            -fno-omit-frame-pointer wf1989_actor_pose_bridge.c wf1989_registry.c \
+            test_cp454_actor.c -o /tmp/cp454_actor_san
+          /tmp/cp454_actor_san
+      - name: Native trace importer on synthetic only (NO donor ROM in CI)
+        run: |
+          cd tools/multisource
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 -shared -fPIC \
+            wf1989_sprite_assembly.c wf1989_rom_tiles.c -o /tmp/libwf1989assembly.so
+          python3 test_cp454_trace.py /tmp/libwf1989assembly.so
+      - name: LLVM IR and native assembly availability
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm tools/multisource/wf1989_sprite_assembly.c \
+            -o /tmp/cp454_assembly.ll
+          grep -q 'define' /tmp/cp454_assembly.ll

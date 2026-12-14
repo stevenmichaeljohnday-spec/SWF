@@ -27,11 +27,11 @@ jobs:
           python3 tools/wf2012/compat/patch_touchhle_loader.py /tmp/touchhle-cp438/src/environment.rs
           grep -Fq 'pending_dylibs.extend(dylib.dynamic_libraries.iter().cloned());' /tmp/touchhle-cp438/src/environment.rs
       - name: Install native build dependencies
-        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang libgl1-mesa-dev libx11-dev libsdl2-dev libopenal-dev libasound2-dev libpulse-dev libudev-dev
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang libgl1-mesa-dev libx11-dev libsdl2-dev libopenal-dev libasound2-dev libpulse-dev libudev-dev libboost-dev
       - name: Compile emulator with Rust and LLVM (Clang)
         run: |
           cd /tmp/touchhle-cp438
-          cargo build --release --bin touchHLE
+          CC=clang CXX=clang++ cargo build --release --bin touchHLE
       - name: Package patched Linux emulator for PRIVATE local-game testing
         uses: actions/upload-artifact@v4
         with:

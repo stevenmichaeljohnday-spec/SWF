@@ -1,0 +1,67 @@
+name: CP472 native grapple telemetry and landmark provenance Clang LLVM
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp472_*'
+      - 'tools/multisource/test_cp472_*'
+      - '.github/workflows/cp472-native-telemetry.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp472_*'
+      - 'tools/multisource/test_cp472_*'
+      - '.github/workflows/cp472-native-telemetry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cp472-geometry-and-trace:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang C11 measurement provenance and time ordering
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/cp472_landmark_audit.c \
+            tools/multisource/test_cp472_landmark_audit.c \
+            -o /tmp/cp472-measure
+          /tmp/cp472-measure
+      - name: Strict Clang C11 native telemetry isolated ABI fixture
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            -I tools/multisource/cp472_trace_fixture \
+            tools/multisource/cp472_native_trace.c \
+            tools/multisource/test_cp472_native_trace.c \
+            -o /tmp/cp472-native-observer
+          /tmp/cp472-native-observer
+      - name: Clang AddressSanitizer UndefinedBehaviorSanitizer
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/cp472_landmark_audit.c \
+            tools/multisource/test_cp472_landmark_audit.c \
+            -o /tmp/cp472-measure-san
+          /tmp/cp472-measure-san
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -I tools/multisource/cp472_trace_fixture \
+            tools/multisource/cp472_native_trace.c \
+            tools/multisource/test_cp472_native_trace.c \
+            -o /tmp/cp472-native-observer-san
+          /tmp/cp472-native-observer-san
+      - name: LLVM structural IR for paired geometry and native observation
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp472_landmark_audit.c -o /tmp/cp472-landmark.ll
+          clang -std=c11 -O2 -emit-llvm -S \
+            -I tools/multisource/cp472_trace_fixture \
+            tools/multisource/cp472_native_trace.c -o /tmp/cp472-observer.ll
+          grep -q '@swf472_audit_pair(' /tmp/cp472-landmark.ll
+          grep -q '@swf472_audit_timing(' /tmp/cp472-landmark.ll
+          grep -q '@swf472_native_trace_frame(' /tmp/cp472-observer.ll
+          grep -q '@swf472_optional_native_trace(' /tmp/cp472-observer.ll

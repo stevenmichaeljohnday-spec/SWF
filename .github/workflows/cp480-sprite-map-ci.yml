@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - 'create-a-pro/cp480/**'
-      - '.github/workflows/cp480-gm-form-ci.yml'
+      - '.github/workflows/cp480-sprite-map-ci.yml'
   workflow_dispatch:
 permissions:
   contents: read

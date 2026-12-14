@@ -1,0 +1,11 @@
+# CP438 — Original WrestleFest 2012: real guest startup and GLES2 gap
+
+**Original-game verification 14 Dec 2026.** User-owned ARMv7 v1.05 executable SHA-256 `1b3b46ef49d60342771a501b593985096ef7e7b9de719ed981ce0d3d1e5ed876`. The app binary and commercial assets remain outside GitHub.
+
+Using patched touchHLE from successful [Clang/Rust build 49253710144](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49253710144) and genuine packaged host `libsndio.so.7` staged by [CI 49254593156](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49254593156), private execution logs show actual loading of the original ARM `libgcc_s.1.dylib`, authentic sorted guest library initialisation, and ARM guest code passing the earlier `__Unwind_SjLj_Register` unresolved symbol. No fake guest-unwind stubs were used.
+
+**The next actual panic is:** `Call to unimplemented function _glEnableVertexAttribArray`, PC `0x000bedd0`; preceding original guest frames `0x0004addf`, `0x0004a965`, `0x0004959d`, `0x00064063`. The log also warns that no `EAGLContext` is set for three preceding graphics calls. No game graphics or in-ring gameplay have been certified.
+
+LLVM static original binary inspection finds **70 distinct undefined `_gl*` imports**, including programmable pipeline `glCreateShader`, `glShaderSource`, `glCompileShader`, `glCreateProgram`, `glLinkProgram`, `glUseProgram`, `glEnableVertexAttribArray`, `glVertexAttribPointer` and `glUniform*`. The inspected upstream touchHLE `src/frameworks/opengles/gles_guest.rs` exposes GLES1 APIs and does not implement or export `glEnableVertexAttribArray`; touchHLE's GLES1-on-GL2 backend is **not** equivalent to GLES2 guest API support. Upstream GLES2 enhancement request [#566](https://github.com/touchHLE/touchHLE/issues/566) remains relevant.
+
+**Next work:** design properly typed GLES2 guest ABI and context handling rather than adding no-op stubs; independently keep reconstructing wrestler and move tables from original ARM names and code. The original bundle used in the test includes the executable and Info.plist only, not its 49 `.sml` assets. Ghidra script is prepared but **the original game has not been decompiled with Ghidra yet**. No game completion percentage increase and no protected Golden Master, CP380, or Royal Rumble changes.

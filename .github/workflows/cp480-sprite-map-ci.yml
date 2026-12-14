@@ -1,0 +1,64 @@
+name: CP480 GameMaker SPRT TPAG crosswalk Clang LLVM Ghidra
+on:
+  push:
+    paths:
+      - 'create-a-pro/cp480/**'
+      - '.github/workflows/cp480-gm-form-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C11 and sanitizers
+        run: |
+          set -euo pipefail
+          P=create-a-pro/cp480
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp479 create-a-pro/cp479/swf479_gm_form.c "$P/swf480_sprite_map.c" "$P/test_swf480.c" -o /tmp/swf480-test
+          /tmp/swf480-test
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -Wall -Wextra -Werror -I"$P" -Icreate-a-pro/cp479 create-a-pro/cp479/swf479_gm_form.c "$P/swf480_sprite_map.c" "$P/test_swf480.c" -o /tmp/swf480-san
+          /tmp/swf480-san
+          clang -std=c11 -O2 -S -emit-llvm -I"$P" -Icreate-a-pro/cp479 "$P/swf480_sprite_map.c" -o /tmp/swf480_sprite_map.ll
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp479 create-a-pro/cp479/swf479_gm_form.c "$P/swf480_sprite_map.c" "$P/swf480_probe.c" -o /tmp/swf480-probe
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Download SHA256-pinned official Ghidra 12.2
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf480-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf480-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf480-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf480-ghidra/ghidra.zip -d /tmp/swf480-ghidra
+      - name: Inspect native sprite parser only
+        run: |
+          set -euo pipefail
+          P=create-a-pro/cp480
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie -I"$P" -Icreate-a-pro/cp479 create-a-pro/cp479/swf479_gm_form.c "$P/swf480_sprite_map.c" "$P/swf480_probe.c" -o /tmp/swf480-ghidra/native-parser
+          mkdir -p /tmp/swf480-ghidra/project
+          /tmp/swf480-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf480-ghidra/project CP480 \
+            -import /tmp/swf480-ghidra/native-parser \
+            -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp480" \
+            -postScript VerifyCP480SpriteMap.java \
+            2>&1 | tee /tmp/swf480-ghidra/headless.log
+          grep -q 'SWF_CP480_GHIDRA_PASS' /tmp/swf480-ghidra/headless.log
+      - name: Archive headless report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp480-ghidra-readonly-form-report
+          path: /tmp/swf480-ghidra/headless.log
+          retention-days: 14
+          if-no-files-found: ignore

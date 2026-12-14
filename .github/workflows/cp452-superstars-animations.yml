@@ -40,6 +40,10 @@ jobs:
           mkdir -p /tmp/cp452_empty_reference
           python3 tools/multisource/test_cp452_animation_stage_v2.py \
             /tmp/libwf1989.so /tmp/cp452_empty_reference
+      - name: Restore native libpng development headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpng-dev
       - name: Compile 320x240 native pixel preview and LLVM IR
         run: |
           clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 -I tools/multisource \

@@ -15,3 +15,8 @@ This is an original 1989 **one-pose** native sprite integration and real render,
 Clang 17 on the local full engine, Clang sanitizer tests for the 1989 source renderer, GitHub CI LLVM and Ghidra original-source decoder compilation operate at different verification levels. Ghidra decompiles our compiled source-reference C, not copyrighted original game binaries or the full protected native engine.
 
 Golden Master, CP380 protected archives, Royal Rumble and main branch remain untouched. Overall 70% planning. Next: original Andre 1989 action captures, packet ownership and timing, and independent native moves before certifying roster playability.
+
+
+## Actual native SELECT PLAYERS validation
+
+The CP434 native mod now includes select/20.png, a 80x80 transparent temporary avatar composed by cropping the verified 49x102 original source sprite without rescaling, recolouring or regenerating any source pixel. This is NOT represented as an authentic original 1989 selection portrait. In the real CP380 scratch native renderer, environment-controlled directional inputs navigated to clone display position 12, where the real screen showed the text ANDRE THE GIANT and his original source-derived selection image. The native log confirmed: 'cs: clone 20 select cell loaded (mods/superstars89_andre/select/20.png)'. Actual 320x240 image: CP434_Andre/andre_select_screen_nav_650.png in the private consolidated checkpoint. Both the in-ring pose and SELECT PLAYERS cell are native render observations and do not imply source animation completeness.

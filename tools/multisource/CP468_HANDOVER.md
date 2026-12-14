@@ -23,3 +23,9 @@ Date: 14 December 2026. Parent CP467. Baseline remains 76% pending genuine in-ri
 
 ## Next
 - Obtain an independently reviewed Savage historical height / width profile and a measured foot anchor from authentic 2012 source idle/stance; then visually compare Savage against 1991 Hogan, Warrior and Andre in a scratch native match, and validate stance consistency across multiple poses and grapple pair offsets. Continue source-specific mechanics review rather than building another actor or move clone.
+
+## Verified remote CI — 14 December 2026
+- GitHub Clang/LLVM [run 49363334003](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49363334003) **SUCCESS**: compiled real `cp448_geometry.c` and CP468 with strict C11, sanitizers, LLVM, CP447 geometry and synthetic native raster CLI.
+- GitHub Ghidra 12.2 [run 49363333972](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49363333972) **SUCCESS**: `SWF_CP468_GHIDRA_PASS`; 43 compiled native functions recovered (our C code, not proprietary original game ELF).
+- Private genuine Savage SST source and resized art shown in consolidated archive only. No live in-match geometry or combat certification. 76% baseline unchanged.
+- Final consolidated checkpoint: https://drive.google.com/file/d/1WcuxdnP60wyvLOvcbc8CQi9N9w1SqE5J/view ; 234,985 bytes, SHA256 `2d3ea35dc9044154378ea95d848b86c5f7f80e3f4d0258f8a271004be5442341`, MD5 `ee5dff31d3f5fe24552ea90781e0a6e8`.

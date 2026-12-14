@@ -25,3 +25,8 @@
 ## Development successor
 - Audit the candidate 30 identities against the full intended Super WrestleFest Universe roster (beyond just 1989/1991 base), resolve deliberate historic gimmick aliases and name spelling issues individually, then promote independently reviewed master identities into the Configurator without duplicating pre-existing actors.
 - After that, activate per-actor **authentic art frame references** and timing-verified animation overrides in an opt-in native session; require explicit in-match visual verification before claiming independent playability.
+
+## Verified remote CI (14 December 2026)
+- Strict Clang/LLVM CI [run 49356138319](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49356138319): **SUCCESS** (optimized C11, source-neutral 38-intake, ASan/UBSan, LLVM IR).
+- Official checksum-verified Ghidra 12.2 headless [run 49356138317](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49356138317): **SUCCESS**. `SWF_CP465_GHIDRA_PASS` and 53 recovered native functions. It analysed our compiled CP465 C binary, not the original commercial executable.
+- Verified final consolidated CP465 archive stored on Google Drive in project development folder: https://drive.google.com/file/d/14piKuzNbre2ZZJbFdxRn-0CnPcLTX0Rp/view ; 57,274 bytes, MD5 `d7f83a93e7570856c32dea8592cdbc8b`, SHA256 `c9839c0bae5c06afec65d05009203bf7779638e878a75bde958d9da396a30b27`.

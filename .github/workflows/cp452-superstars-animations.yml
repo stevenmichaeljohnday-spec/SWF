@@ -1,0 +1,49 @@
+name: CP452 verified Superstars variable-pose animation intake
+on:
+  push:
+    paths:
+      - 'tools/multisource/wf1989_timeline.*'
+      - 'tools/multisource/wf1989_animation_stage_v2.py'
+      - 'tools/multisource/test_cp452_*'
+      - 'tools/multisource/cp452_native_pose_preview.c'
+      - '.github/workflows/cp452-superstars-animations.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/wf1989_timeline.*'
+      - 'tools/multisource/wf1989_animation_stage_v2.py'
+      - 'tools/multisource/test_cp452_*'
+      - 'tools/multisource/cp452_native_pose_preview.c'
+      - '.github/workflows/cp452-superstars-animations.yml'
+jobs:
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict optimized source timeline
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 -I tools/multisource \
+            tools/multisource/wf1989_timeline.c tools/multisource/test_cp452_timeline.c \
+            -o /tmp/cp452_timeline
+          /tmp/cp452_timeline
+      - name: Clang ASan UBSan
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g \
+            -fsanitize=address,undefined -fno-omit-frame-pointer -I tools/multisource \
+            tools/multisource/wf1989_timeline.c tools/multisource/test_cp452_timeline.c \
+            -o /tmp/cp452_timeline_san
+          /tmp/cp452_timeline_san
+      - name: Native C Treatment D + synthetic variable-pose pipeline
+        run: |
+          python3 -m pip install Pillow
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 -shared -fPIC \
+            tools/multisource/wf1989_treatment_d.c -o /tmp/libwf1989.so
+          mkdir -p /tmp/cp452_empty_reference
+          python3 tools/multisource/test_cp452_animation_stage_v2.py \
+            /tmp/libwf1989.so /tmp/cp452_empty_reference
+      - name: Compile 320x240 native pixel preview and LLVM IR
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 -I tools/multisource \
+            tools/multisource/cp452_native_pose_preview.c \
+            tools/multisource/wf1989_treatment_d.c -lpng -o /tmp/cp452_pose
+          clang -std=c11 -O2 -emit-llvm -S tools/multisource/wf1989_timeline.c -o /tmp/cp452_timeline.ll
+          grep -q 'define' /tmp/cp452_timeline.ll

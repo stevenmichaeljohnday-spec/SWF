@@ -30,7 +30,7 @@ local cpu = { spaces = {program = { read_u8 = function(self, addr)
 _tick=0
 manager={machine={system={name='wwfsstaru7'}, devices={[':maincpu']=cpu},
  time={as_double=function(self) return 1+_tick/60 end},
- memory={shares={[':palette']={size=768,read_u16=function(self,o)
+ memory={shares={[':palette']={size=4096,read_u16=function(self,o)
  return ((o+_tick)*257) % 65536 end}}}}}
 emu={register_frame_done=function(fn) _capture_frame=fn end,
  print_info=function(m) end}

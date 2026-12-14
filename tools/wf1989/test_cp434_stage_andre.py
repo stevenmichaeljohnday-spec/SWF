@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from PIL import Image
-from cp434_stage_andre import stage, original_xbgr444, native_direct_tiles, restore_direct_tiles, CANVAS
+from cp434_stage_andre import stage, original_xbgr444, native_direct_tiles, restore_direct_tiles, CANVAS, source_select_avatar
 
 class AndreSourceTests(unittest.TestCase):
     def test_original_1989_xbgr444(self):
@@ -20,6 +20,14 @@ class AndreSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'original source RGBA changed'):
                 stage(fake,out)
             self.assertFalse(out.exists())
+    def test_source_unchanged_native_selection_portrait(self):
+        src=Image.new('RGBA',(49,102),(0,0,0,0))
+        src.putpixel((18,14),(255,238,153,255))
+        av=source_select_avatar(src)
+        self.assertEqual(av.size,(80,80))
+        self.assertEqual(av.getpixel((33,8)),src.getpixel((18,14)))
+        self.assertEqual(av.crop((15,0,64,80)).tobytes(),
+                         src.crop((0,6,49,86)).tobytes())
     def test_refuse_overwrite(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);(p/'exists').mkdir()

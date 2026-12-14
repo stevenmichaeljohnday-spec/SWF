@@ -1,0 +1,74 @@
+{
+  "donor": "RetroMania.Wrestling.v2025.09.12.ALL.DLC",
+  "source_data_sha256": "f88c892b6554ce27b67d964bc8d2da8b9e9d85d249c61f46620d875571fe4c10",
+  "source_bytes": 73641532,
+  "sprite_definitions": 18893,
+  "sprite_frames": 145457,
+  "texture_page_entries": 145477,
+  "texture_pages": 107,
+  "texture_groups": 66,
+  "focus": [
+    {
+      "group": "machoman",
+      "sprite_sequences": 626,
+      "referenced_frames": 5041
+    },
+    {
+      "group": "ax",
+      "sprite_sequences": 639,
+      "referenced_frames": 5189
+    },
+    {
+      "group": "smash",
+      "sprite_sequences": 640,
+      "referenced_frames": 5197
+    },
+    {
+      "group": "hawk_sprites",
+      "sprite_sequences": 634,
+      "referenced_frames": 5006
+    },
+    {
+      "group": "animal_sprites",
+      "sprite_sequences": 634,
+      "referenced_frames": 4989
+    }
+  ],
+  "move_properties_profiles": 27,
+  "move_category_records": 2671,
+  "move_profile_names": [
+    "Test Wrestler A",
+    "Test Wrestler B",
+    "Hawk",
+    "Animal",
+    "Johnny Retro",
+    "Nick Aldis",
+    "Nikita Koloff",
+    "Big Stevie Cool",
+    "Hollywood Nova",
+    "Blue Meanie",
+    "Tommy Dreamer",
+    "Jeff Cobb",
+    "Austin Idol",
+    "Colt Cabana",
+    "War Horse",
+    "Zack Sabre Jr",
+    "Brian Myers",
+    "Matt Cordona",
+    "Chris Bey",
+    "James Storm",
+    "Mr Hughes",
+    "Ricky Morton",
+    "Robert Gibson",
+    "Robert Gibson",
+    "Robert Gibson",
+    "Robert Gibson",
+    "Robert Gibson"
+  ],
+  "notes": [
+    "Sprite frame ordinal is extracted from source, not playback duration.",
+    "Texture canvas is unscaled source geometry.",
+    "No move-hitbox or move timing certified by this dataset.",
+    "Only user-source reference files were analyzed; protected baseline untouched."
+  ]
+}

@@ -1,0 +1,61 @@
+name: CP466 Ghidra 12.2 source-preview native binary verification
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp466_*'
+      - 'tools/multisource/VerifyCP466NativePreview.java'
+      - '.github/workflows/cp466-ghidra-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-preview-ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Restore official checksum-verified Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf466-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf466-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf466-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf466-ghidra/ghidra.zip -d /tmp/swf466-ghidra
+      - name: Inspect compiled CP466 source frame and canonical identity path
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/test_cp466_source_preview.c -lm \
+            -o /tmp/swf466-ghidra/source-preview-native
+          mkdir -p /tmp/swf466-ghidra/project
+          /tmp/swf466-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf466-ghidra/project CP466 \
+            -import /tmp/swf466-ghidra/source-preview-native \
+            -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/tools/multisource" \
+            -postScript VerifyCP466NativePreview.java \
+            2>&1 | tee /tmp/swf466-ghidra/headless.log
+          grep -q 'SWF_CP466_GHIDRA_PASS' /tmp/swf466-ghidra/headless.log
+      - name: Preserve actual Ghidra evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp466-real-source-runtime-ghidra
+          path: /tmp/swf466-ghidra/headless.log
+          retention-days: 14
+          if-no-files-found: ignore

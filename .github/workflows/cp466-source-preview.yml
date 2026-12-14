@@ -1,0 +1,55 @@
+name: CP466 source-authentic no-fallback paired preview (Clang LLVM)
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp466_*'
+      - 'tools/multisource/test_cp466_source_preview.c'
+      - '.github/workflows/cp466-source-preview.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp466_*'
+      - 'tools/multisource/test_cp466_source_preview.c'
+      - '.github/workflows/cp466-source-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-native-source-frame-path:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with authentic CP443 native source animation runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/test_cp466_source_preview.c \
+            -lm -o /tmp/swf466-original-runtime
+          /tmp/swf466-original-runtime
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer real runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/test_cp466_source_preview.c \
+            -lm -o /tmp/swf466-sanitized
+          /tmp/swf466-sanitized
+      - name: LLVM source preview IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm \
+            tools/multisource/cp466_source_preview.c -o /tmp/swf466-preview.ll
+          grep -q '@swf466_preview_pair(' /tmp/swf466-preview.ll

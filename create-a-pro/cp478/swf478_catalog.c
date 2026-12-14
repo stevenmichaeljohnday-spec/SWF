@@ -82,8 +82,16 @@ int swf478_validate_move_bridge(const swf478_clip *clip,const swf_move_event *mo
  int rc=swf_move_event_validate(move,require_verified);
  if(rc==-2)return SWF478_UNVERIFIED;
  if(rc)return SWF478_INVALID;
- if(require_verified&&(!clip->verified_provenance||!clip->verified_crosswalk))
-  return SWF478_UNVERIFIED;
+ if(require_verified){
+  if(!clip->verified_provenance||!clip->verified_crosswalk||!clip->frames||
+     !clip->frame_count||clip->frame_count>SWF478_MAX_FRAMES)
+   return SWF478_UNVERIFIED;
+  for(uint32_t i=0;i<clip->frame_count;i++){
+   const swf478_frame_record *f=&clip->frames[i];
+   if(!f->measured_crop||!f->measured_landmarks||!f->measured_duration)
+    return SWF478_UNVERIFIED;
+  }
+ }
  return SWF478_OK;
 }
 void swf478_release_sample(swf478_sample *s){

@@ -21,3 +21,8 @@ Parent CP465 GitHub PR #37 head `4f306e67a0d1de26eb18ecc3e4243b0d308cf0e8`. Over
 
 ## Next
 - Inspect real CP443 original animation bank and create a non-generative 41%-scale paired source frame preview for two reviewed characters. Confirm source frame offsets, correct actor ownership, frame ordering and placeholder absence. Only after independent mapping/contact/timing evidence should a source clip be eligible for an opt-in CP459 native combat route. Preserve existing mechanic reuse first.
+
+## Confirmed remote checks — 14 December 2026
+- GitHub [Clang/LLVM real-source-runtime workflow 49358683317](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49358683317): **SUCCESS**. `wf_source_anim_runtime.c` from the original CP443 SWF project was linked into the native test; no test shim used in GitHub.
+- GitHub [Ghidra 12.2 workflow 49358683392](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49358683392): **SUCCESS**. Original job log marker `SWF_CP466_GHIDRA_PASS source-frame paired-preview real runtime and catalogue compiled functions=90`. Ghidra analysed our compiled C ELF, not a commercial executable.
+- Final verified CP466 Drive ZIP https://drive.google.com/file/d/130HfCOTvLPZ2-A2K2Wz7Q1_aXNXi7kOn/view, 91,855 bytes, MD5 `6eb065926fd6768ac525c218343f508f`, SHA256 `15b521505ef3f604f968423adc0ac5f8f845274f4c55573e0ad44353f107048a`. No in-match visual verification. 76% overall baseline unchanged.

@@ -24,6 +24,10 @@ changes=[
             // There are some Free Software libraries bundled with touchHLE and"""
 ),
 (
+"                    fs::GuestPath::new(dylib),",
+"                    fs::GuestPath::new(&dylib),"
+),
+(
 "            let dylib_path = fs::GuestPath::new(dylib);",
 "            let dylib_path = fs::GuestPath::new(&dylib);"
 ),

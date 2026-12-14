@@ -1,0 +1,8 @@
+{
+  "rooms": 46,
+  "arena_room_candidates": 28,
+  "game_objects": 340,
+  "script_resources": 3913,
+  "named_wrestler_state_scripts": 403,
+  "state_name_lookup_not_code_disassembly": true
+}

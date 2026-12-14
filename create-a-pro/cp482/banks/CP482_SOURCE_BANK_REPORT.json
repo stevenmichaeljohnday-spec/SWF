@@ -1,0 +1,37 @@
+{
+  "source_sha256": "f88c892b6554ce27b67d964bc8d2da8b9e9d85d249c61f46620d875571fe4c10",
+  "source_file_bytes": 73641532,
+  "part_archives_located": 9,
+  "external_texture_pages_recovered": 98,
+  "external_texture_pages_bytes": 122058726,
+  "game_txtr_records": 107,
+  "non_external_txtr_records": 9,
+  "frame_crop_references_validated_against_external_atlas_headers": 141192,
+  "frame_crop_references_internal_or_non_external": 4265,
+  "external_referenced_frames_by_class": {
+    "wrestler": 128439,
+    "arena_environment": 3464,
+    "universe_deferred": 567,
+    "test_internal": 8722,
+    "engine_internal": 0
+  },
+  "wrestler_groups": 25,
+  "wrestler_sprite_records": 15944,
+  "wrestler_frame_records": 128439,
+  "move_source_sprite_candidates": 15944,
+  "move_property_profile_rows": 27,
+  "move_property_rows": 2671,
+  "move_category_names": 99,
+  "arena_groups": 27,
+  "universe_deferred_groups": 9,
+  "internal_missing_external_frame_groups": {
+    "default": 3144,
+    "menus": 802,
+    "all_ring_assets": 129,
+    "poundsofgold": 163,
+    "wrestlerpals": 26,
+    "__yy__0spr_dynamic_fallback_yyg_auto_gen_tex_group_name_0": 1
+  },
+  "production_status": "asset intake, source indexing, original geometry and conversion API; not gameplay-integrated or art-approved",
+  "protected_assets": "CP125 / CP380 / Royal Rumble / CP475 approval unchanged"
+}

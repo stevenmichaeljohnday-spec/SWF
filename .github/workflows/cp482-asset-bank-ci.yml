@@ -1,0 +1,74 @@
+name: CP482 Four-Library Asset Stripping Clang LLVM Ghidra
+on:
+  push:
+    paths:
+      - 'create-a-pro/cp482/**'
+      - '.github/workflows/cp482-asset-bank-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native conversion and synthetic pixel verification
+        run: |
+          set -euo pipefail
+          P=create-a-pro/cp482
+          FLAGS='-std=c11 -O2 -Wall -Wextra -Werror -pedantic'
+          clang $FLAGS -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 \
+            create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
+            "$P/test_swf482_sprite_conversion.c" -lbz2 -o /tmp/swf482-test
+          /tmp/swf482-test
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 \
+            create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
+            "$P/test_swf482_sprite_conversion.c" -lbz2 -o /tmp/swf482-san
+          /tmp/swf482-san
+          clang -O2 -S -emit-llvm -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 \
+            "$P/swf482_sprite_conversion.c" -o /tmp/swf482.ll
+          grep -q 'define.*@swf482_reconstruct_source' /tmp/swf482.ll
+      - name: Check source intake scripts parse without donor data
+        run: |
+          python3 -m py_compile create-a-pro/cp482/build_asset_banks.py create-a-pro/cp482/extract_runtime_metadata.py create-a-pro/cp482/make_source_galleries.py
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install pinned Ghidra 12.2
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf482-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf482-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf482-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf482-ghidra/ghidra.zip -d /tmp/swf482-ghidra
+      - name: Verify the actual native conversion functions in Ghidra
+        run: |
+          set -euo pipefail
+          P=create-a-pro/cp482
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 \
+            create-a-pro/cp479/swf479_gm_form.c create-a-pro/cp481/swf481_retro_map.c \
+            create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
+            "$P/swf482_real_probe.c" -lbz2 -o /tmp/swf482-ghidra/native-converter
+          mkdir -p /tmp/swf482-ghidra/project
+          /tmp/swf482-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf482-ghidra/project CP482 -import /tmp/swf482-ghidra/native-converter \
+            -analysisTimeoutPerFile 240 -scriptPath "${GITHUB_WORKSPACE}/$P" \
+            -postScript VerifyCP482AssetBank.java 2>&1 | tee /tmp/swf482-ghidra/headless.log
+          grep -q 'SWF_CP482_GHIDRA_PASS' /tmp/swf482-ghidra/headless.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp482-ghidra-report
+          path: /tmp/swf482-ghidra/headless.log
+          if-no-files-found: ignore
+          retention-days: 14

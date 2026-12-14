@@ -1,0 +1,124 @@
+{
+  "schema": "swf_cp461_factory_source_intake_v1",
+  "source_rom_sha256": "93992683cb73293f3d487fe71ef8f2b3db9dc39c4a730688ebe5d302e89960f6",
+  "source_capture_frames": 600,
+  "observed_source_groups": [
+    {
+      "group": "in_ring_group_A",
+      "palette_bank": 0,
+      "relative_state_count": 29,
+      "transitions": 36,
+      "identity": null
+    },
+    {
+      "group": "in_ring_group_B",
+      "palette_bank": 2,
+      "relative_state_count": 24,
+      "transitions": 29,
+      "identity": null
+    }
+  ],
+  "identification_method": "human-reviewed original MAME frame and corresponding source sprite group",
+  "registrations": [
+    {
+      "name": "Andre the Giant",
+      "performer_id": "0x1989000000000014",
+      "era_config_id": 19890020,
+      "standing_pose_authenticated_at_cp460": true,
+      "treatment_d_standing_approved_at_cp460": true,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    },
+    {
+      "name": "Hulk Hogan",
+      "performer_id": "0x1989000000000015",
+      "era_config_id": 19890021,
+      "standing_pose_authenticated_at_cp460": true,
+      "treatment_d_standing_approved_at_cp460": true,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    },
+    {
+      "name": "Randy Savage",
+      "performer_id": "0x1989000000000016",
+      "era_config_id": 19890022,
+      "standing_pose_authenticated_at_cp460": false,
+      "treatment_d_standing_approved_at_cp460": false,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    },
+    {
+      "name": "Ultimate Warrior",
+      "performer_id": "0x1989000000000017",
+      "era_config_id": 19890023,
+      "standing_pose_authenticated_at_cp460": false,
+      "treatment_d_standing_approved_at_cp460": false,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    },
+    {
+      "name": "Big Boss Man",
+      "performer_id": "0x1989000000000018",
+      "era_config_id": 19890024,
+      "standing_pose_authenticated_at_cp460": false,
+      "treatment_d_standing_approved_at_cp460": false,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    },
+    {
+      "name": "Hacksaw Jim Duggan",
+      "performer_id": "0x1989000000000019",
+      "era_config_id": 19890025,
+      "standing_pose_authenticated_at_cp460": false,
+      "treatment_d_standing_approved_at_cp460": false,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    },
+    {
+      "name": "Honky Tonk Man",
+      "performer_id": "0x198900000000001a",
+      "era_config_id": 19890026,
+      "standing_pose_authenticated_at_cp460": false,
+      "treatment_d_standing_approved_at_cp460": false,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    },
+    {
+      "name": "Ted DiBiase",
+      "performer_id": "0x198900000000001b",
+      "era_config_id": 19890027,
+      "standing_pose_authenticated_at_cp460": false,
+      "treatment_d_standing_approved_at_cp460": false,
+      "palette_bank_assignment": null,
+      "native_package_id": null,
+      "source_animation_sequence": null,
+      "native_combat_imported": false,
+      "requires_reviewer_source_frame_evidence": true
+    }
+  ],
+  "pose_timing_measured": true,
+  "complete_move_animations_verified": false,
+  "releasable_actors": 0,
+  "royal_rumble_modified": false
+}

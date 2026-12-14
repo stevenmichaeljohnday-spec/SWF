@@ -1,0 +1,38 @@
+--- a/native/src/render.c
++++ b/native/src/render.c
+@@ -15,6 +15,7 @@
+ #include "engine.h"
+ #include "tbl.h"
+ #include "scene.h"
++#include "../../cp471_native_capture.h"
+ 
+ wf_machine wf;
+ 
+@@ -254,6 +255,27 @@
+ {
+     static uint32_t pixels[512 * 384];   /* max view (zoom mod) */
+     eng_render_frame(st, pixels, 0);
++    /* CP471 opt-in source-art pose diagnostic on the ACTUAL native ring
++     * frame; does not touch game state, stock sprite dispatch or Rumble.
++     * Developer foot correction is provisional and cannot certify gameplay. */
++    const char *cp471_art=getenv("SWF471_DIAG_SOURCE_ARGB");
++    if (cp471_art && !eng_scene_active() && st->obj[0].active) {
++        int correction=80;
++        const char *offset=getenv("SWF471_DIAG_FOOT_DY");
++        if(offset)correction=atoi(offset);
++        int horizontal_shift=0;
++        const char *xoffset=getenv("SWF471_DIAG_X_SHIFT");
++        if(xoffset)horizontal_shift=atoi(xoffset);
++        if(horizontal_shift < -200 || horizontal_shift > 200)return -1;
++        swf471_preview_result diagnostic={0};
++        const int status=swf471_native_savage_capture(cp471_art,pixels,
++          (uint32_t)wf_view_w(),(uint32_t)wf_view_h(),
++          st->obj[0].sx+horizontal_shift,st->obj[0].sy,correction,path,&diagnostic);
++        fprintf(stderr,"CP471 native frame=%u anchor_x=%d anchor_y=%d x_shift=%d foot_dy=%d px=%u\n",
++          (unsigned)st->frame,st->obj[0].sx,st->obj[0].sy,horizontal_shift,correction,
++          diagnostic.composited_pixels);
++        return status==SWF471_OK?0:-1;
++    }
+     if (getenv("WF_VRAMDUMP")) {       /* debug: raw FG/BG tilemaps */
+         FILE *f = fopen(getenv("WF_VRAMDUMP"), "wb");
+         if (f) { fwrite(wf.fg_videoram, 1, sizeof wf.fg_videoram, f);

@@ -1,6 +1,6 @@
 # CP464 — Actual 38-Wrestler WrestleFest 2012 Roster and Animation Inheritance
 
-Date: 14 December 2026. Parent CP463 GitHub head: `906bdb29df66057087b5c2b8a4b809cff25d7f09`. Overall baseline **75% retained** pending native-playable integration.
+Date: 14 December 2026. Parent CP463 GitHub head: `906bdb29df66057087b5c2b8a4b809cff25d7f09`. Overall progress estimate **76% provisional**, recalibrated upward from the CP463 **75%** baseline for genuine source-wide 38-character intake, original animation coverage reconciliation and verifiable new native gate; **not** for new playable wrestlers.
 
 ## Complete source restoration
 
@@ -23,7 +23,11 @@ Source original shared `WrestlerAT.sml`: **269** authored animations; **2,669** 
 - Python source crawler enforces specific original five ZIP SHA256s and the shared animation-table SHA256, original ZIP and nested SST CRC, source folder correspondence and explicit bounded alias table, fail-closed.
 - Real-source private C fixture compiled and passed strict Clang C11 `-O2 -Wall -Wextra -Werror -pedantic`, `AddressSanitizer/UndefinedBehaviorSanitizer` and LLVM IR.
 - Public synthetic C fixture validates the exact aggregate contract, alias safety, absent metadata and collision gates without distributing proprietary source data or sprites.
-- GitHub CI and Ghidra 12.2 headless source-neutral analysis workflows committed for verification. **Their remote outcome is not certified until GitHub Actions readback.**
+- GitHub CI and Ghidra 12.2 headless source-neutral analysis workflows committed for verification. **Both remote CI workflows passed**, verified directly from GitHub Actions readback: Clang/LLVM run [49342915611](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49342915611) and Ghidra 12.2 headless run [49342915579](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49342915579), 48 compiled native functions recovered. Ghidra analysed project-authored C, not the original proprietary executable.
+
+## Source-shared moves review
+
+Extracted original 2012 `WrestleStyleList.sml`: **95 original source moves** with original source move IDs and names. Created private review JSON/CSV; semantic equivalence to WrestleFest 1991 has **not** been assumed, with all source-to-native crosswalks marked `REVIEW_REQUIRED`, avoiding duplication of known move mechanics.
 
 ## Protected original code
 

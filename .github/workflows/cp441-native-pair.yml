@@ -1,0 +1,92 @@
+name: CP441 native submission cue observer (Clang LLVM Ghidra)
+on:
+  push:
+    paths:
+      - 'tools/wf2012/wf_native_pair_*'
+      - 'tools/wf2012/test_native_pair_*'
+      - 'tools/wf2012/cp441_attach_native_probe.py'
+      - 'tools/wf2012/fixtures_cp441/**'
+      - 'tools/wf2012/CP441_NATIVE_PAIR_INTEGRATION.md'
+      - 'tools/ghidra/VerifyCP441NativePair.java'
+      - '.github/workflows/cp441-native-pair.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/wf_native_pair_*'
+      - 'tools/wf2012/test_native_pair_*'
+      - 'tools/wf2012/fixtures_cp441/**'
+      - 'tools/ghidra/VerifyCP441NativePair.java'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang ASan UBSan native cue regression
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/wf2012/wf_native_pair_observer.c \
+            tools/wf2012/test_native_pair_observer.c \
+            -o "$RUNNER_TEMP/cp441-observer"
+          "$RUNNER_TEMP/cp441-observer"
+          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g \
+            -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Itools/wf2012/fixtures_cp441 -Itools/wf2012 \
+            tools/wf2012/wf_native_pair_observer.c \
+            tools/wf2012/wf_native_pair_engine_adapter.c \
+            tools/wf2012/test_native_pair_engine_adapter.c \
+            -o "$RUNNER_TEMP/cp441-adapter"
+          "$RUNNER_TEMP/cp441-adapter"
+      - name: LLVM actual engine adapter symbol verification
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm \
+            tools/wf2012/wf_native_pair_observer.c -o "$RUNNER_TEMP/cp441-observer.ll"
+          clang -std=c11 -O1 -S -emit-llvm \
+            -Itools/wf2012/fixtures_cp441 -Itools/wf2012 \
+            tools/wf2012/wf_native_pair_engine_adapter.c -o "$RUNNER_TEMP/cp441-adapter.ll"
+          grep -q 'define.*@wf_native_pair_observe' "$RUNNER_TEMP/cp441-observer.ll"
+          grep -q 'define.*@wf_native_pair_engine_tick' "$RUNNER_TEMP/cp441-adapter.ll"
+      - name: Collect LLVM evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SWF-CP441-native-pair-llvm
+          path: /tmp/cp441-observer.ll
+          if-no-files-found: ignore
+  ghidra-inspection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install verified official Ghidra
+        run: |
+          curl --fail --location --retry 3 \
+            'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip' \
+            -o "$RUNNER_TEMP/ghidra.zip"
+          echo "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  $RUNNER_TEMP/ghidra.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP/ghidra"
+      - name: Analyze compiled native event observer, not donor executable
+        run: |
+          clang -D_POSIX_C_SOURCE=200809L -g -O0 -fno-inline \
+            -Itools/wf2012/fixtures_cp441 -Itools/wf2012 \
+            tools/wf2012/wf_native_pair_observer.c \
+            tools/wf2012/wf_native_pair_engine_adapter.c \
+            tools/wf2012/test_native_pair_engine_adapter.c \
+            -o "$RUNNER_TEMP/cp441-native-pair"
+          mkdir -p "$RUNNER_TEMP/ghidra-project"
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          test -n "$headless"
+          bash "$headless" "$RUNNER_TEMP/ghidra-project" CP441NativePair \
+            -import "$RUNNER_TEMP/cp441-native-pair" \
+            -scriptPath "$GITHUB_WORKSPACE/tools/ghidra" \
+            -postScript VerifyCP441NativePair.java -deleteProject 2>&1 | \
+            tee "$RUNNER_TEMP/cp441-ghidra.log"
+          grep -q SWF_CP441_NATIVE_PAIR_GHIDRA_PASS "$RUNNER_TEMP/cp441-ghidra.log"

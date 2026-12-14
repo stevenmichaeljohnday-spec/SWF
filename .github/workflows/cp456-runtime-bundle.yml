@@ -1,5 +1,9 @@
 name: CP456 runtime bundle
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cp456-runtime-bundle.yml'
 permissions:
   contents: read
 jobs:
@@ -7,54 +11,72 @@ jobs:
     runs-on: ubuntu-24.04
     container: debian:bookworm
     steps:
-      - name: Provision and preserve runtime
+      - name: Provision Debian Bookworm MAME and preserve dependencies
         shell: bash
         run: |
           set -euo pipefail
           apt-get update
-          apt-get install -y --no-install-recommends mame ca-certificates
-          mkdir -p /tmp/bundle/lib /tmp/bundle/bin
-          cp /usr/games/mame /tmp/bundle/bin/
-          ldd /usr/games/mame | tee /tmp/bundle/ldd.txt
-          ! grep -q 'not found' /tmp/bundle/ldd.txt
-          awk '/=> \/|^\s*\// {for(i=1;i<=NF;i++) if($i ~ /^\//) print $i}' /tmp/bundle/ldd.txt | while read -r lib; do cp -L "$lib" /tmp/bundle/lib/; done
-          cp -L /lib64/ld-linux-x86-64.so.2 /tmp/bundle/lib/
-          cp -a /usr/share/games/mame /tmp/bundle/data
-          dpkg-query -W > /tmp/bundle/packages.txt
-          /tmp/bundle/lib/ld-linux-x86-64.so.2 --library-path /tmp/bundle/lib /tmp/bundle/bin/mame -version
-          /tmp/bundle/lib/ld-linux-x86-64.so.2 --library-path /tmp/bundle/lib /tmp/bundle/bin/mame -listxml wwfsstaru7 > /tmp/bundle/driver.xml
-          grep -q 'name="wwfsstaru7"' /tmp/bundle/driver.xml
-          tar -C /tmp -czf /tmp/mame-runtime.tar.gz bundle
-          sha256sum /tmp/mame-runtime.tar.gz > /tmp/mame-runtime.sha256
-      - uses: actions/upload-artifact@v4
+          apt-get install -y --no-install-recommends mame ca-certificates tar
+          mkdir -p /tmp/swf-mame-runtime/{lib,bin}
+          cp /usr/games/mame /tmp/swf-mame-runtime/bin/
+          ldd /usr/games/mame | tee /tmp/swf-mame-runtime/ldd.txt
+          if grep -q 'not found' /tmp/swf-mame-runtime/ldd.txt; then exit 1; fi
+          awk '/=> \/|^[[:space:]]*\// {for(i=1;i<=NF;i++) if($i ~ /^\//) print $i}' /tmp/swf-mame-runtime/ldd.txt | sort -u | while read -r lib; do
+            cp -L "$lib" /tmp/swf-mame-runtime/lib/
+          done
+          cp -L /lib64/ld-linux-x86-64.so.2 /tmp/swf-mame-runtime/lib/
+          cp -a /usr/share/games/mame /tmp/swf-mame-runtime/data
+          dpkg-query -W > /tmp/swf-mame-runtime/packages.txt
+          /tmp/swf-mame-runtime/lib/ld-linux-x86-64.so.2 --library-path /tmp/swf-mame-runtime/lib /tmp/swf-mame-runtime/bin/mame -version | tee /tmp/swf-mame-runtime/version.txt
+          /tmp/swf-mame-runtime/lib/ld-linux-x86-64.so.2 --library-path /tmp/swf-mame-runtime/lib /tmp/swf-mame-runtime/bin/mame -listxml wwfsstaru7 > /tmp/swf-mame-runtime/driver.xml
+          grep -q 'name="wwfsstaru7"' /tmp/swf-mame-runtime/driver.xml
+          tar -C /tmp -czf /tmp/cp456-mame-runtime.tar.gz swf-mame-runtime
+          sha256sum /tmp/cp456-mame-runtime.tar.gz > /tmp/cp456-mame-runtime.sha256
+      - name: Preserve reproducible MAME bundle
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: cp456-mame-runtime
-          path: /tmp/mame-runtime.*
+          path: |
+            /tmp/cp456-mame-runtime.tar.gz
+            /tmp/cp456-mame-runtime.sha256
+            /tmp/swf-mame-runtime/ldd.txt
+            /tmp/swf-mame-runtime/version.txt
+          if-no-files-found: warn
   ghidra:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - name: Install Ghidra 12.2 supported Java 25
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-      - name: Fetch official release and test headless launcher
+          java-version: '25'
+      - name: Download pinned official Ghidra and verify checksum
+        shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest > release.json
-          url=$(jq -er '[.assets[] | select(.name | endswith(".zip"))][0].browser_download_url' release.json)
-          curl -fL --retry 3 "$url" -o ghidra.zip
-          sha256sum ghidra.zip > ghidra.sha256
+          java -version
+          curl -fL --retry 3 --retry-delay 4 --fail-with-body \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip -o ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  ghidra.zip' | sha256sum -c -
           unzip -q ghidra.zip -d /tmp/ghidra
-          launcher=$(find /tmp/ghidra -name analyzeHeadless -type f | head -1)
-          mkdir -p /tmp/project
-          printf 'int main(void){return 0;}\n' > /tmp/probe.c
-          clang /tmp/probe.c -o /tmp/probe
-          "$launcher" /tmp/project smoke -import /tmp/probe -overwrite -deleteProject > ghidra-smoke.log 2>&1
-      - uses: actions/upload-artifact@v4
+          launcher=$(find /tmp/ghidra -type f -name analyzeHeadless | head -1)
+          test -n "$launcher"
+          chmod +x "$launcher"
+          mkdir -p /tmp/swf-ghidra-project
+          printf 'int main(void){return 0;}\n' > /tmp/swf_probe.c
+          cc /tmp/swf_probe.c -o /tmp/swf_probe
+          "$launcher" /tmp/swf-ghidra-project smoke -import /tmp/swf_probe -overwrite -deleteProject > ghidra-smoke.log 2>&1
+          sha256sum ghidra.zip > ghidra.sha256
+          echo 'Ghidra 12.2 headless smoke test completed.' >> ghidra-smoke.log
+      - name: Preserve verified Ghidra bundle and test log
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: cp456-ghidra-runtime
           path: |
             ghidra.zip
             ghidra.sha256
-            release.json
             ghidra-smoke.log
+          if-no-files-found: warn

@@ -1,0 +1,60 @@
+name: CP456 runtime bundle
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  mame:
+    runs-on: ubuntu-24.04
+    container: debian:bookworm
+    steps:
+      - name: Provision and preserve runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends mame ca-certificates
+          mkdir -p /tmp/bundle/lib /tmp/bundle/bin
+          cp /usr/games/mame /tmp/bundle/bin/
+          ldd /usr/games/mame | tee /tmp/bundle/ldd.txt
+          ! grep -q 'not found' /tmp/bundle/ldd.txt
+          awk '/=> \/|^\s*\// {for(i=1;i<=NF;i++) if($i ~ /^\//) print $i}' /tmp/bundle/ldd.txt | while read -r lib; do cp -L "$lib" /tmp/bundle/lib/; done
+          cp -L /lib64/ld-linux-x86-64.so.2 /tmp/bundle/lib/
+          cp -a /usr/share/games/mame /tmp/bundle/data
+          dpkg-query -W > /tmp/bundle/packages.txt
+          /tmp/bundle/lib/ld-linux-x86-64.so.2 --library-path /tmp/bundle/lib /tmp/bundle/bin/mame -version
+          /tmp/bundle/lib/ld-linux-x86-64.so.2 --library-path /tmp/bundle/lib /tmp/bundle/bin/mame -listxml wwfsstaru7 > /tmp/bundle/driver.xml
+          grep -q 'name="wwfsstaru7"' /tmp/bundle/driver.xml
+          tar -C /tmp -czf /tmp/mame-runtime.tar.gz bundle
+          sha256sum /tmp/mame-runtime.tar.gz > /tmp/mame-runtime.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cp456-mame-runtime
+          path: /tmp/mame-runtime.*
+  ghidra:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch official release and test headless launcher
+        run: |
+          set -euo pipefail
+          curl -fsSL https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest > release.json
+          url=$(jq -er '[.assets[] | select(.name | endswith(".zip"))][0].browser_download_url' release.json)
+          curl -fL --retry 3 "$url" -o ghidra.zip
+          sha256sum ghidra.zip > ghidra.sha256
+          unzip -q ghidra.zip -d /tmp/ghidra
+          launcher=$(find /tmp/ghidra -name analyzeHeadless -type f | head -1)
+          mkdir -p /tmp/project
+          printf 'int main(void){return 0;}\n' > /tmp/probe.c
+          clang /tmp/probe.c -o /tmp/probe
+          "$launcher" /tmp/project smoke -import /tmp/probe -overwrite -deleteProject > ghidra-smoke.log 2>&1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cp456-ghidra-runtime
+          path: |
+            ghidra.zip
+            ghidra.sha256
+            release.json
+            ghidra-smoke.log

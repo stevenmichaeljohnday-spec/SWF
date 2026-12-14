@@ -20,3 +20,10 @@ The exact full original CP443 2012 `SWF43ANI` runtime bank and 23,339 derived sp
 
 ## Protections and baseline
 No changes to Golden Master CP125, CP380 Arcade Master, Royal Rumble, protected game engine or donor sprites. All public GitHub code is authored original C/Python and contains no original commercial sprite data. CP466 remains the parent checkpoint in the consolidated delivery. Overall provisional completion remains 76%; do not inflate the completion estimate for a structural sprite renderer gate.
+
+## Confirmed GitHub CI and Ghidra (14 December 2026)
+- Initial CP467 GitHub CI failed because Ubuntu's default image lacked `png.h`. Both CP467 workflows were amended to install `libpng-dev`. Do not describe the initial failed run as a PASS.
+- **Clang/LLVM SUCCESS**, [corrected run 49360381428](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49360381428): strict optimized C11, ASan/UBSan, real CP443 `wf_source_anim_runtime.c` and real CP444 `wf_source_compositor.c` against generated copyright-free PNG. Synthetic pixel-composite screenshot archived as CI artifact.
+- **Ghidra 12.2 SUCCESS**, [corrected run 49360391040](https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49360391040): native compiled source-pair/compositor ELF, log marker `SWF_CP467_GHIDRA_PASS`, **109 functions** recovered. Not original proprietary game binary reverse engineering.
+- Final consolidated Drive checkpoint: https://drive.google.com/file/d/1TiC_jETB0w4Xdl_jws1Ly-9gL1oKe50A/view ; 152,172 bytes, SHA256 `1ce06e7506c5d71c8d2b24f52f67f5f86e1b04182d759781a37720df088216d0`, MD5 `4bc3e5096cb5d70cc2f67c122ede2729`.
+- Real source Savage idle/punch poses visually inspected at 41% from user-supplied donor; **no** authenticated 2012 attacker/victim pair from actual native match verified. Original CP125/CP380/Royal Rumble unchanged. Baseline **76%**.

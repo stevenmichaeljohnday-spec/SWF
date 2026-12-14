@@ -12,21 +12,23 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Install BZip2 development headers
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libbz2-dev
       - name: Native conversion and synthetic pixel verification
         run: |
           set -euo pipefail
           P=create-a-pro/cp482
           FLAGS='-std=c11 -O2 -Wall -Wextra -Werror -pedantic'
-          clang $FLAGS -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 \
+          clang $FLAGS -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 \
             create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
             "$P/test_swf482_sprite_conversion.c" -lbz2 -o /tmp/swf482-test
           /tmp/swf482-test
           clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-            -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 \
+            -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 \
             create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
             "$P/test_swf482_sprite_conversion.c" -lbz2 -o /tmp/swf482-san
           /tmp/swf482-san
-          clang -O2 -S -emit-llvm -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 \
+          clang -O2 -S -emit-llvm -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 \
             "$P/swf482_sprite_conversion.c" -o /tmp/swf482.ll
           grep -q 'define.*@swf482_reconstruct_source' /tmp/swf482.ll
       - name: Check source intake scripts parse without donor data
@@ -41,6 +43,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Install BZip2 development headers
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libbz2-dev
       - name: Install pinned Ghidra 12.2
         run: |
           set -euo pipefail
@@ -55,7 +59,7 @@ jobs:
           set -euo pipefail
           P=create-a-pro/cp482
           clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
-            -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 \
+            -I"$P" -Icreate-a-pro/cp477 -Icreate-a-pro/cp481 -Icreate-a-pro/cp479 -Icreate-a-pro/cp479 \
             create-a-pro/cp479/swf479_gm_form.c create-a-pro/cp481/swf481_retro_map.c \
             create-a-pro/cp477/swf477_yytex.c "$P/swf482_sprite_conversion.c" \
             "$P/swf482_real_probe.c" -lbz2 -o /tmp/swf482-ghidra/native-converter

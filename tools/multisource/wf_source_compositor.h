@@ -45,4 +45,5 @@ int wf_sc_draw(const wf_sa_library *library, const char *frame_root,
                const wf_sc_draw_request *req,
                uint32_t *framebuffer,unsigned width,unsigned height,
                unsigned stride_pixels,wf_sc_draw_result *result);
+#include "cp469_header_extension.inc"
 #endif

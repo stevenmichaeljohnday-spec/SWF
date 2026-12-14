@@ -166,3 +166,6 @@ int wf_sc_draw(const wf_sa_library *lib,const char *root,
  *result=local;
  return WF_SC_OK;
 }
+
+/* Optional CP469 corrected-stature compositor, reusing CP444 libpng cache. */
+#include "cp469_compositor_extension.inc"

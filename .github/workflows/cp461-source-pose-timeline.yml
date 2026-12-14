@@ -1,0 +1,41 @@
+name: CP461 authentic source pose timeline (Clang LLVM)
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp461_source_timeline.py'
+      - 'tools/multisource/test_cp461_source_timeline.py'
+      - '.github/workflows/cp461-source-pose-timeline.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp461_source_timeline.py'
+      - 'tools/multisource/test_cp461_source_timeline.py'
+      - '.github/workflows/cp461-source-pose-timeline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pose-timeline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Source-frame analytic regression, no private ROM in CI
+        run: |
+          python3 tools/multisource/test_cp461_source_timeline.py
+          python3 -m py_compile tools/multisource/cp461_source_timeline.py
+      - name: Preserve native sprite geometry Clang strict parity
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            -I tools/multisource \
+            tools/multisource/wf1989_rom_tiles.c \
+            tools/multisource/wf1989_sprite_assembly.c \
+            tools/multisource/test_cp454_sprite_assembly.c \
+            -o /tmp/cp461-assembly
+          /tmp/cp461-assembly
+      - name: LLVM IR of original renderer
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm -I tools/multisource \
+            tools/multisource/wf1989_sprite_assembly.c -o /tmp/cp461-assembly.ll
+          grep -q 'define' /tmp/cp461-assembly.ll

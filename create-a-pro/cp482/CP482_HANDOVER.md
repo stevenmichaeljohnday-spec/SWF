@@ -13,3 +13,9 @@ The user directed a single extraction/indexing pass across donor sprite artwork,
 
 ## Self-contained recovery
 The private CP482 ZIP includes `private/data.win`, all 98 original `private/*.yytex` files, original `move_properties.json`, and the user-provided `RetroMania_manifest.json`. Re-run `bash run_tests.sh` and Python extractors from the unpacked CP482 directory without re-downloading the original eleven parts; the C code and metadata only (no commercial game bytes) are in GitHub.
+
+## Authoritative CP482 recovery locations
+- GitHub development branch: https://github.com/stevenmichaeljohnday-spec/SWF/tree/cp381-create-a-pro/create-a-pro/cp482
+- Full private source-master segments and SHA manifest: see `README.md`, durable Google Drive IDs included. Master SHA256 `b0c39b917931c23f44e253934d08bd1033d028d1012645680fcf00398d162f04`.
+- Compiled native conversion has completed Clang/LLVM + Ghidra verification. Restore utility is a pure Python offline verifier and regression-tested on synthetic splits.
+- User-approved protected baselines remain unchanged. The source master is one CP482 checkpoint, split into four transfer parts for Google Drive.

@@ -23,3 +23,16 @@
 `source/` contains the generator scripts, native converter and source-probe tool; `evidence/` contains exact data banks, resource directory indices, full source-frame crosswalk copies, provenance reports, measurement and CI build logs; `previews/` contains unaltered pixel-art idle PNGs and source texture-atlas contact sheets; `dependencies/` contains CP477/479/481 native library code; `tests/` contains the synthetic pixel-exact test. The **private Drive ZIP** includes the original 98 user-provided YYTEX texture sources, the original resource `data.win`, manifest and move-property JSON so the asset bank is self-contained. The public GitHub source tree includes none of these commercial raw bytes. Original part locations and hashes remain recorded. Existing CP481 full frame mappings are also included for one-file handover.
 
 **Protected:** CP125 Golden Master, CP380 Arcade Master, Royal Rumble, CP475 approved geometry and earlier CP481 source. PR #37 remains unmerged, development branch `cp381-create-a-pro`. This is an asset-production checkpoint, **not** acceptance of new playable characters, native hit/timing logic, or full native arenas. Project completion remains at the previously reported 76%, no arbitrary increase.
+
+## Durable private Google Drive source-master recovery
+
+The full, self-contained 186,702,963-byte source-master ZIP is split into four binary segments in the existing `SWF_RetroMania_Processing` folder. These are **parts of one ZIP**, not four checkpoints. Reassemble using the included `source/restore_cp482.py`, and the manifest at:
+
+- Parts manifest: https://drive.google.com/file/d/12UyrujCx1IhocTXkoUTWtQeaPjMH_ScF/view
+- Part 01: https://drive.google.com/file/d/1Lw1LGBBYi-QnpW-dC5SuKhg_QUG1ul8z/view
+- Part 02: https://drive.google.com/file/d/1wQo07cSIaclmudorQvA12ZAtQPVCleRG/view
+- Part 03: https://drive.google.com/file/d/1dqMsq_oQKRsvtXiNLnHmsxZp1YypV3mn/view
+- Part 04: https://drive.google.com/file/d/1qAPXouL_YjEleTEVxUMQG66vqFQQGpNA/view
+- Engineering-only consolidated zip (without commercial game assets): https://drive.google.com/file/d/17hfbMK4MCIR9dXUmb3K7Y_eVj7hJRBzH/view
+
+Master ZIP SHA256: `b0c39b917931c23f44e253934d08bd1033d028d1012645680fcf00398d162f04`. All four Drive segment sizes and SHA256 hashes were checked against the manifest. The restore utility rejects altered or missing segments and verifies the reconstructed ZIP CRC. No donor bytecode or artwork is committed to GitHub.

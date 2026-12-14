@@ -26,4 +26,5 @@ if [ -f "$DB" ] && [ -f "$P/private/ax_0.yytex" ]; then
       spr_AxIdle 0 "$E/ax_idle_native_original.rgba"
 fi
 python3 -m py_compile "$S"/*.py
+python3 "$P/tests/test_restore_cp482.py"
 printf '%s\n' 'SWF_CP482_NATIVE_BUILD_SANITIZER_LLVM_PASS'

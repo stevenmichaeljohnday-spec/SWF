@@ -40,7 +40,8 @@ jobs:
           grep -q 'define.*@swf482_reconstruct_source' /tmp/swf482.ll
       - name: Check source intake scripts parse without donor data
         run: |
-          python3 -m py_compile create-a-pro/cp482/build_asset_banks.py create-a-pro/cp482/extract_runtime_metadata.py create-a-pro/cp482/make_source_galleries.py
+          python3 -m py_compile create-a-pro/cp482/build_asset_banks.py create-a-pro/cp482/extract_runtime_metadata.py create-a-pro/cp482/make_source_galleries.py create-a-pro/cp482/restore_cp482.py
+          python3 create-a-pro/cp482/test_restore_cp482.py
   ghidra:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

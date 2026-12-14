@@ -6,13 +6,15 @@ swf_status wf1989_register_candidates(swf_catalog *catalog){
  if(!catalog||!catalog->identities||!catalog->configs)return SWF_ERR_NULL;
  if(catalog->identity_count>catalog->identity_capacity ||
     catalog->config_count>catalog->config_capacity)return SWF_ERR_ARGUMENT;
- if(catalog->identity_capacity-catalog->identity_count<8u||
-    catalog->config_capacity-catalog->config_count<8u)return SWF_ERR_CAPACITY;
+ /* Report a repeated wrestler identity as duplicate even when the catalog
+  * has less than eight free slots; capacity is checked before any writes. */
  for(size_t i=0;i<8;i++){
   const wf1989_roster_entry *e=&wf1989_roster[i];
   if(swf_find_identity(catalog,e->performer_id)||
      swf_find_config(catalog,e->era_config_id))return SWF_ERR_DUPLICATE;
  }
+ if(catalog->identity_capacity-catalog->identity_count<8u||
+    catalog->config_capacity-catalog->config_count<8u)return SWF_ERR_CAPACITY;
  cap0_registry staging;
  cap0_wrestler storage[8];
  if(cap0_registry_init(&staging,storage,8)!=CAP0_SUCCESS)return SWF_ERR_INVALID_SOURCE;

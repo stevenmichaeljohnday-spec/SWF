@@ -41,6 +41,7 @@ static void run_one(swf478_source type){
  assert(swf478_validate_move_bridge(&clip,&e,14,1)==SWF478_UNVERIFIED);
  e.verified_mapping=e.verified_attack_art=e.verified_victim_art=1;
  clip.verified_provenance=clip.verified_crosswalk=1;
+ assert(swf478_validate_move_bridge(&clip,&e,14,1)==SWF478_UNVERIFIED);
  for(int i=0;i<3;i++)frames[i].measured_crop=frames[i].measured_landmarks=frames[i].measured_duration=1;
  assert(swf478_validate_move_bridge(&clip,&e,14,1)==SWF478_OK);
  assert(swf478_sample_clip(&clip,&pin,&atlas,&p,6,1,&s)==SWF478_OK);

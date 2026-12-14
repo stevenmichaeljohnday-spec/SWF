@@ -1,0 +1,40 @@
+name: CP459 independent verified move router
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp459_verified_move_router.*'
+      - 'tools/multisource/test_cp459_verified_move_router.c'
+      - '.github/workflows/cp459-verified-move-router.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp459_verified_move_router.*'
+      - 'tools/multisource/test_cp459_verified_move_router.c'
+      - '.github/workflows/cp459-verified-move-router.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verified-move-router:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang C11 strict optimized independent routes
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I tools/multisource \
+            tools/multisource/cp448_move_events.c \
+            tools/multisource/cp459_verified_move_router.c \
+            tools/multisource/test_cp459_verified_move_router.c -o /tmp/cp459-router
+          /tmp/cp459-router
+      - name: Clang ASan and UBSan
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Wall -Wextra -Werror -pedantic -I tools/multisource \
+            tools/multisource/cp448_move_events.c \
+            tools/multisource/cp459_verified_move_router.c \
+            tools/multisource/test_cp459_verified_move_router.c -o /tmp/cp459-router-san
+          /tmp/cp459-router-san
+      - name: LLVM IR inspection
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm -I tools/multisource \
+            tools/multisource/cp459_verified_move_router.c -o /tmp/cp459-router.ll
+          grep -q 'define' /tmp/cp459-router.ll

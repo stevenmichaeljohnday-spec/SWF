@@ -53,6 +53,14 @@ class TestBulkStage(unittest.TestCase):
                 self.assertEqual(len(groups),1)
                 self.assertEqual(rows[0]['source_archive'], actor+'/wrestler.zip')
             self.assertEqual(len(list((root/'private-wf2012/frames').glob('*.png'))),2)
+            with zipfile.ZipFile(root/'test-all.zip','w') as output:
+                for actor in ('00_Randy Savage','03_Hawk'):
+                    buf=io.BytesIO()
+                    with zipfile.ZipFile(buf,'w') as nested: nested.writestr('idle.sst',sst)
+                    mod.stage_2012(buf.getvalue(),actor,root,False,actor+'/wrestler.zip',output)
+            with zipfile.ZipFile(root/'test-all.zip') as bundle:
+                self.assertEqual(len(bundle.namelist()),2)
+                self.assertIsNone(bundle.testzip())
 
     def test_retro_gamemaker_strg_bounded(self):
         import struct
@@ -76,7 +84,7 @@ class TestBulkStage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             t=Path(t)
             args=type('Args',(),dict(wf2012=[source],actor=['Randy Savage'],part=[],wf1989=superstars,
-                private=t/'private',output=t/'metadata',retro_data_win=None,emit_frames=True))()
+                private=t/'private',output=t/'metadata',retro_data_win=None,emit_frames=True,emit_zip=False))()
             data=mod.build(args)
             self.assertEqual(data['source_2012']['source_frames_decoded'],608)
             self.assertEqual(data['source_1989']['verified_native_pack_files'],2)

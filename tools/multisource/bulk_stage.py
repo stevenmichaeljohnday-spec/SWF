@@ -107,7 +107,8 @@ def validate_archive_name(name: str) -> None:
 
 
 def stage_2012(source_zip: Path | bytes, actor: str, private_out: Path,
-               emit_frames: bool, source_label: str | None = None):
+               emit_frames: bool, source_label: str | None = None,
+               bundle: zipfile.ZipFile | None = None):
     rows, groups, errors, previews = [], defaultdict(list), [], []
     with zipfile.ZipFile(io.BytesIO(source_zip) if isinstance(source_zip,bytes) else source_zip) as z:
         for member in sorted(z.infolist(), key=lambda m: m.filename.casefold()):
@@ -135,15 +136,21 @@ def stage_2012(source_zip: Path | bytes, actor: str, private_out: Path,
                    "evidence": "decoded_source_pixels", "native_move_id": None,
                    "native_playable": False, "timing_certified": False,
                    "actor": actor, "source_archive": source_label or source_zip.name,
-                   "private_frame_path": relative if emit_frames else None}
+                   "private_frame_path": relative if (emit_frames or bundle) else None,
+                   "private_frame_bundle": Path(bundle.filename).name if bundle else None}
             rows.append(row)
             groups[g].append(member.filename)
-            if emit_frames:
-                # Source-preserving nearest-neighbour resize for development sprites.
+            if emit_frames or bundle:
+                # Nearest-neighbour source pixels, never AI or interpolated pixels.
                 staged = source_image.resize((scale41(width), scale41(height)), Image.Resampling.NEAREST)
-                target = private_out / relative
-                target.parent.mkdir(parents=True, exist_ok=True)
-                staged.save(target, "PNG", optimize=True)
+                if emit_frames:
+                    target = private_out / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    staged.save(target, "PNG", optimize=True)
+                if bundle:
+                    png = io.BytesIO()
+                    staged.save(png, "PNG", optimize=False)
+                    bundle.writestr(relative, png.getvalue(), compress_type=zipfile.ZIP_STORED)
                 if len(previews) < 40 and (len(rows) == 1 or len(rows) % 12 == 0):
                     previews.append((member.filename, staged.copy()))
     if errors:
@@ -297,10 +304,12 @@ def build(args):
     if len(args.wf2012)!=len(args.actor):
         raise ValueError("one explicit actor name required for each direct 2012 archive")
     frames=[]; groups={}; samples=[]; archive_refs=[]
+    bundle_path=args.private/"CP442_2012_41percent_all_38.zip"
+    bundle=zipfile.ZipFile(bundle_path,"w",allowZip64=True) if getattr(args,"emit_zip",False) else None
     def add_archive(source_zip,actor,source_label,source_hash):
         if not actor or any(x["actor"]==actor for x in archive_refs):
             raise ValueError("invalid/duplicate source actor label")
-        these,by_name,sampled=stage_2012(source_zip,actor,args.private,args.emit_frames,source_label)
+        these,by_name,sampled=stage_2012(source_zip,actor,args.private,args.emit_frames,source_label,bundle)
         frames.extend(these)
         groups[actor]={name: members for name,members in sorted(by_name.items())}
         samples.extend(sampled[:max(0,40-len(samples))])
@@ -321,11 +330,17 @@ def build(args):
                 actor=re.sub(r"^\d{2}_", "", parent)
                 payload=outer.read(member)
                 add_archive(payload,actor,part.name+":"+member.filename,digest(payload))
+    if bundle:
+        bundle.close()
+        if len(frames)!=len(zipfile.ZipFile(bundle_path).namelist()):
+            raise ValueError("incomplete private frame bundle")
     superstars, packs, crops = stage_1989(args.wf1989, args.private)
     retro,retro_detail = retro_evidence(args.retro_data_win)
     summary = {
         "schema": "swf.cp442.wholesale.v1", "mode": "source_provenance_only_not_native_gameplay",
         "source_2012": {"archives":archive_refs,"source_frames_decoded":len(frames),
+                        "source_frames_bundled":len(frames) if bundle else 0,
+                        "source_frame_bundle":bundle_path.name if bundle else None,
                         "sequence_groups":sum(len(v) for v in groups.values()),
                         "family_counts":dict(sorted(Counter(x["candidate_family"] for x in frames).items())),
                         "source_scale_percent":41},
@@ -353,7 +368,7 @@ def build(args):
         "1989_art":superstars,"2012_animation_assets":frames,"retromania_symbolic_states":retro,
         "note":"Capability categories are search groupings only. Native gameplay requires independently verified mappings."
     },indent=2)+"\n")
-    if args.emit_frames:
+    if args.emit_frames or bundle:
         make_sheet(args.private, samples, crops)
     print(json.dumps(summary,indent=2))
     return summary
@@ -367,6 +382,7 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--private",type=Path,required=True)
     p.add_argument("--emit-frames",action="store_true")
+    p.add_argument("--emit-zip",action="store_true",help="bundle all 41% sprite PNGs into one private ZIP; avoids 23339 filesystem writes")
     p.add_argument("--retro-data-win",type=Path,help="optional original RetroMania data.win for 403-state STRG scan")
     p.add_argument("--part",type=Path,action="append",default=[],help="repeat original 2012 extracted app ZIP parts for all wrestler subarchives")
     build(p.parse_args())

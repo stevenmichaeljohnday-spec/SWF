@@ -1,0 +1,84 @@
+name: CP500 landmark native scene adapter Clang LLVM SDL2 Ghidra
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/cp500/**'
+      - '.github/workflows/cp500-native-scene-ghidra.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-engine-boundary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install Clang and SDL2 development headers
+        run: sudo apt-get update -qq && sudo apt-get install -y clang libsdl2-dev
+      - name: Strict Clang build and native unit tests
+        run: |
+          set -euo pipefail
+          SRC=create-a-pro/cp500/src
+          TEST=create-a-pro/cp500/tests
+          mkdir -p /tmp/swf500
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I"$SRC" \
+            "$SRC/swf500_scene.c" "$TEST/test_scene.c" -o /tmp/swf500/test-scene
+          /tmp/swf500/test-scene
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I"$SRC" \
+            "$SRC/swf500_scene.c" "$SRC/swf500_engine_bridge.c" "$TEST/test_engine_bridge.c" \
+            -o /tmp/swf500/test-boundary
+          /tmp/swf500/test-boundary
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I"$SRC" -I/usr/include/SDL2 \
+            "$SRC/swf500_scene.c" "$SRC/swf500_native_host.c" -lSDL2 -o /tmp/swf500/host
+          python3 "$TEST/test_ci_host.py" /tmp/swf500/host
+          clang -std=c11 -O2 -S -emit-llvm -I"$SRC" "$SRC/swf500_scene.c" -o /tmp/swf500/scene.ll
+          clang -std=c11 -O2 -S -emit-llvm -I"$SRC" "$SRC/swf500_engine_bridge.c" -o /tmp/swf500/bridge.ll
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer tests
+        run: |
+          set -euo pipefail
+          SRC=create-a-pro/cp500/src
+          TEST=create-a-pro/cp500/tests
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer -I"$SRC" \
+            "$SRC/swf500_scene.c" "$TEST/test_scene.c" -o /tmp/swf500/test-sanitized
+          ASAN_OPTIONS=detect_leaks=1 /tmp/swf500/test-sanitized
+      - name: Build native bridge ELF for Ghidra
+        run: |
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie -Icreate-a-pro/cp500/src \
+            create-a-pro/cp500/src/swf500_scene.c create-a-pro/cp500/src/swf500_engine_bridge.c \
+            create-a-pro/cp500/tests/test_engine_bridge.c -o /tmp/swf500/native-debug-elf
+      - name: Download SHA256-pinned Ghidra 12.2
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf500/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf500/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf500/ghidra.zip -d /tmp/swf500
+      - name: Ghidra headless native bridge structural verification
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf500/project
+          /tmp/swf500/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf500/project CP500_NATIVE \
+            -import /tmp/swf500/native-debug-elf -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp500/src" \
+            -postScript VerifyCP500SceneBridge.java \
+            2>&1 | tee /tmp/swf500/ghidra.log
+          grep -q SWF_CP500_GHIDRA_SCENE_BRIDGE_PASS /tmp/swf500/ghidra.log
+      - name: Archive Clang LLVM and Ghidra evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp500-landmark-native-bridge-ghidra-llvm
+          path: |
+            /tmp/swf500/ghidra.log
+            /tmp/swf500/scene.ll
+            /tmp/swf500/bridge.ll
+          retention-days: 30
+          if-no-files-found: ignore

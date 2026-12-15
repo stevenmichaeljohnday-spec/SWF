@@ -33,6 +33,10 @@ jobs:
             "$SRC/swf500_scene.c" "$SRC/swf500_engine_bridge.c" "$TEST/test_engine_bridge.c" \
             -o /tmp/swf500/test-boundary
           /tmp/swf500/test-boundary
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I"$SRC" \
+            "$SRC/swf500_scene.c" "$SRC/swf500_engine_bridge.c" "$TEST/test_engine_weak.c" \
+            -o /tmp/swf500/test-weak
+          /tmp/swf500/test-weak
           clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -I"$SRC" -I/usr/include/SDL2 \
             "$SRC/swf500_scene.c" "$SRC/swf500_native_host.c" -lSDL2 -o /tmp/swf500/host
           python3 "$TEST/test_ci_host.py" /tmp/swf500/host

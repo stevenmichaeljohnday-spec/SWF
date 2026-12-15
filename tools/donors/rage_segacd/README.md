@@ -54,3 +54,17 @@ Dependencies for Python image diagnostics: `Pillow`. The original palette is not
 - Added `rage_iso9660_verify.py`: enumerates the original Sega CD raw Mode-1/2352 ISO9660 file records and checks each extracted character file against the corresponding original disc extent. **42/42 original .CHR/.TAB files byte-identical; 0 missing, 0 mismatches.**
 - Rebuilt the C tile decoder with **Clang AddressSanitizer and UndefinedBehaviorSanitizer** and processed all 21 character assets without sanitizer errors.
 - The local research bundle includes the 21-character UNVERIFIED pose-zero diagnostic sheet, individual geometry probes, edge-continuity scores, and the original-ISO comparison manifest. **There is still no visually approved standing-wrestler sprite.**
+
+## New finding: 14-bit CHR tile references (2026-12-15)
+
+**Supersedes 13-bit pose-rendering hypothesis only.** The native CHR decompressor remains correct.
+
+A controlled, same-sequence/same-valid-pair comparison establishes that retaining `0x2000` as part of the CHR tile address produces dramatically more matching opaque edge pixels in every one of the **20 wrestlers** tested. For example, Bret Hart rises from 10.95% to 31.51%; Randy Savage 8.59% to 26.11%; Yokozuna 10.10% to 37.59%. See `rage_tile_address_test.py` for the reproducible across-roster test. The reference mask candidate is `word & 0x3fff` instead of `word & 0x1fff`.
+
+The referee has a substantially smaller decoded dictionary (919 tiles) and many words reference beyond it; the test excludes out-of-bounds comparisons and makes no claim about referee graphics.
+
+**Important additional observation:** Pose zero is identical across all 20 wrestlers, referencing graphics streams 16, 17 and 8, positioned at signed coordinate pairs (-32,-98), (-28,-66), and (-29,-21). This strongly suggests a reusable standing-pose geometry specification. Stream 8 contains foot/shadow graphics; first-frame structure is now reproducible for the entire roster. It does **not** establish proper column breaks, flip flags or original game colour mapping.
+
+A 14-bit vertical-column geometry experiment produces more coherent body fragments, but some are still visibly out of place, and the output is marked DIAGNOSTIC, not a verified standing sprite.
+
+The `0x4E00` 68000 executable match remains a candidate and has **not been verified** as the relevant renderer.

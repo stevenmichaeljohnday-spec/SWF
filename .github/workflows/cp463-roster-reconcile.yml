@@ -1,0 +1,57 @@
+name: CP463 cross-source Wrestler Factory reconciliation (Clang LLVM)
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp463_*'
+      - '.github/workflows/cp463-roster-reconcile.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp463_*'
+      - '.github/workflows/cp463-roster-reconcile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cross-source-native-reconciliation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang C11, eight identity imports and 38 synthetic assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/test_cp463_roster_reconcile.c -o /tmp/cp463-test
+          /tmp/cp463-test
+      - name: Verify authentic 1989 registry bridge and native release gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/test_cp463_superstars_bridge.c -o /tmp/cp463-bridge
+          /tmp/cp463-bridge
+      - name: Clang AddressSanitizer and UndefinedBehaviorSanitizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/test_cp463_roster_reconcile.c -o /tmp/cp463-sanitized
+          /tmp/cp463-sanitized
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/test_cp463_superstars_bridge.c -o /tmp/cp463-bridge-sanitized
+          /tmp/cp463-bridge-sanitized
+      - name: LLVM IR compile verification
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm \
+            tools/multisource/cp463_roster_reconcile.c -o /tmp/cp463-reconcile.ll
+          grep -q '@swf463_ingest_asset(' /tmp/cp463-reconcile.ll
+          grep -q '@swf463_link_config(' /tmp/cp463-reconcile.ll

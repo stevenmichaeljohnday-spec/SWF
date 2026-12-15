@@ -1,0 +1,31 @@
+name: CP394 original-frame numerical contour bridge
+on:
+  push:
+    paths:
+      - 'create-a-pro/geometry/**'
+      - '.github/workflows/cp394-frame-measure.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/geometry/**'
+      - '.github/workflows/cp394-frame-measure.yml'
+jobs:
+  strict-c11:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang C11 strict unit tests
+        run: |
+          cd create-a-pro/geometry
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic geometry.c contact_audit.c frame_measure.c test_frame_measure.c -o cp394_test
+          ./cp394_test
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic geometry.c contact_audit.c frame_measure.c frame_measure_cli.c -o cp394_probe
+      - name: Clang ASan and UBSan
+        run: |
+          cd create-a-pro/geometry
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer geometry.c contact_audit.c frame_measure.c test_frame_measure.c -o cp394_san
+          ./cp394_san
+      - name: LLVM IR emission
+        run: |
+          cd create-a-pro/geometry
+          clang -std=c11 -O2 -S -emit-llvm frame_measure.c -o /tmp/frame_measure.ll
+          grep -q 'define' /tmp/frame_measure.ll

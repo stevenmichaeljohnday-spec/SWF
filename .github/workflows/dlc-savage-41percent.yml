@@ -1,0 +1,38 @@
+name: CP399 Savage 41 percent donor geometry
+on:
+  push:
+    paths:
+      - 'tools/dlc/**'
+      - '.github/workflows/dlc-savage-41percent.yml'
+  pull_request:
+    paths:
+      - 'tools/dlc/**'
+      - '.github/workflows/dlc-savage-41percent.yml'
+  workflow_dispatch:
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang strict compile and test
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -o /tmp/test_scale41 tools/dlc/test_scale41.c
+          /tmp/test_scale41
+          clang -std=c11 -O2 -Wall -Wextra -Werror -o /tmp/sst_geometry tools/dlc/sst_geometry.c
+      - name: LLVM IR generation
+        run: clang -std=c11 -O2 -S -emit-llvm tools/dlc/sst_geometry.c -o /tmp/sst_geometry.ll
+      - name: Synthetic geometry validation and corrupt rejection
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          Path('/tmp/good.sst').write_bytes(bytes.fromhex('0074737301006d4bf00000004d00000043000000')+bytes(16))
+          Path('/tmp/bad.sst').write_bytes(b'not an SST')
+          PY
+          test "$(/tmp/sst_geometry /tmp/good.sst | cut -d, -f1-4)" = '240,77,98,32'
+          if /tmp/sst_geometry /tmp/bad.sst; then echo 'bad data accepted'; exit 1; fi
+      - name: Clang ASan and UBSan regression
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/test_scale41_asan tools/dlc/test_scale41.c
+          /tmp/test_scale41_asan
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/sst_geometry_asan tools/dlc/sst_geometry.c
+          /tmp/sst_geometry_asan /tmp/good.sst

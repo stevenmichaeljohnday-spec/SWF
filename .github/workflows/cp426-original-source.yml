@@ -1,0 +1,49 @@
+name: CP426 original 1989 Superstars source reconstruction
+on:
+  push:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp426-original-source.yml'
+  pull_request:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp426-original-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python source test prerequisites
+        run: python3 -m pip install numpy pillow
+      - name: Genuine Technos MSB bitplane correction regression
+        run: python3 tools/wf1989/test_cp426_bitplanes.py
+      - name: Hogan Andre original source SHA and independent crop regression
+        run: python3 tools/wf1989/test_wf89_actor_crop.py
+      - name: Strict Clang ASan UBSan real sprite compositor and review ROI
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/wf89_video.c tools/wf1989/test_wf89_video.c -o "$RUNNER_TEMP/wf89-video"
+          "$RUNNER_TEMP/wf89-video"
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/wf89_sprite_bounds.c tools/wf1989/test_wf89_sprite_bounds.c -o "$RUNNER_TEMP/wf89-bounds"
+          "$RUNNER_TEMP/wf89-bounds"
+      - name: LLVM original compositor and bounds contract
+        run: |
+          clang -O1 -S -emit-llvm tools/wf1989/wf89_video.c -o "$RUNNER_TEMP/wf89_video.ll"
+          clang -O1 -S -emit-llvm tools/wf1989/wf89_sprite_bounds.c -o "$RUNNER_TEMP/wf89_sprite_bounds.ll"
+          grep -q 'define.*@wf89_render_sprites' "$RUNNER_TEMP/wf89_video.ll"
+          grep -q 'define.*@wf89_visible_bounds' "$RUNNER_TEMP/wf89_sprite_bounds.ll"
+      - name: Reproducible corrected source checkpoint
+        run: |
+          zip -q "$RUNNER_TEMP/SWF_CP426_Superstars_Corrected_Source.zip" tools/wf1989/superstars_tiles.py tools/wf1989/test_cp426_bitplanes.py tools/wf1989/wf89_actor_crop.py tools/wf1989/test_wf89_actor_crop.py tools/wf1989/wf89_sprite_bounds.h tools/wf1989/wf89_sprite_bounds.c tools/wf1989/test_wf89_sprite_bounds.c tools/wf1989/wf89_source_capture.lua tools/wf1989/CP426_SOURCE_VISUAL_README.md tools/wf1989/VerifyCP426OriginalPixels.java
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP426-source-clang-llvm-contract
+          path: |
+            ${{ runner.temp }}/wf89_video.ll
+            ${{ runner.temp }}/wf89_sprite_bounds.ll
+            ${{ runner.temp }}/SWF_CP426_Superstars_Corrected_Source.zip
+          if-no-files-found: error

@@ -1,0 +1,38 @@
+name: CP453 Superstars verified ROM tile library
+on:
+  pull_request:
+    paths:
+      - 'tools/multisource/wf1989_rom_tiles.*'
+      - 'tools/multisource/wf1989_rom_stage.py'
+      - 'tools/multisource/test_cp453_*'
+      - '.github/workflows/cp453-superstars-tiles.yml'
+  push:
+    paths:
+      - 'tools/multisource/wf1989_rom_tiles.*'
+      - 'tools/multisource/wf1989_rom_stage.py'
+      - 'tools/multisource/test_cp453_*'
+      - '.github/workflows/cp453-superstars-tiles.yml'
+jobs:
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict optimized tile test
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -Itools/multisource \
+            tools/multisource/wf1989_rom_tiles.c tools/multisource/test_cp453_rom_tiles.c -o /tmp/cp453_tile
+          /tmp/cp453_tile
+      - name: Sanitized tile tests
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer -Itools/multisource \
+            tools/multisource/wf1989_rom_tiles.c tools/multisource/test_cp453_rom_tiles.c -o /tmp/cp453_tile_san
+          /tmp/cp453_tile_san
+      - name: Independent source hash rejection test
+        run: |
+          python3 -m pip install Pillow
+          python3 tools/multisource/test_cp453_rom_stage_failclosed.py
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm tools/multisource/wf1989_rom_tiles.c -o /tmp/cp453_tile.ll
+          grep -q 'define' /tmp/cp453_tile.ll

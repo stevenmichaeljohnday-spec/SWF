@@ -1,0 +1,102 @@
+name: CP495 Native Golden Master Opt-In Hook Clang LLVM Ghidra
+on:
+  push:
+    paths:
+      - 'create-a-pro/retromania/native/swfrm_host_tick.*'
+      - 'create-a-pro/retromania/native/swfrm_host_live_adapter.*'
+      - 'create-a-pro/retromania/native/test_swfrm_host_tick.c'
+      - 'create-a-pro/retromania/native/test_swfrm_host_live_adapter.c'
+      - 'create-a-pro/retromania/native/cp495_apply_host.py'
+      - 'create-a-pro/retromania/native/test_cp495_apply_host.py'
+      - 'create-a-pro/retromania/native/VerifyCP495NativeHook.java'
+      - '.github/workflows/cp495-native-host-hook.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libpng-dev
+      - name: Strict Clang/ASan/UBSan and public ABI projection
+        run: |
+          set -euo pipefail
+          P=create-a-pro/retromania/native
+          mkdir -p /tmp/swf-cp495-frames
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$P/fixtures_cp494" \
+            "$P/swfrm_host_tick.c" "$P/test_swfrm_host_tick.c" -o /tmp/swf-cp495-host
+          /tmp/swf-cp495-host
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Werror -pedantic -I"$P/fixtures_cp494" \
+            "$P/swfrm_host_tick.c" "$P/test_swfrm_host_tick.c" -o /tmp/swf-cp495-host-san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/swf-cp495-host-san
+          SOURCES="$P/swfrm_native.c $P/swfrm_clip.c $P/swfrm_pair.c $P/swfrm_geometry.c $P/swfrm_stage.c $P/swfrm_pair_session.c $P/swfrm_match_coordinator.c $P/swfrm_effect_dispatch.c $P/swfrm_engine_clock.c $P/swfrm_live_engine_bridge.c $P/swfrm_host_tick.c $P/swfrm_host_live_adapter.c"
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$P/fixtures_cp494" -I"$P" \
+            $SOURCES "$P/test_swfrm_host_live_adapter.c" -lpng -lz -o /tmp/swf-cp495-live
+          /tmp/swf-cp495-live /tmp/swf-cp495-frames
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Werror -pedantic -I"$P/fixtures_cp494" -I"$P" \
+            $SOURCES "$P/test_swfrm_host_live_adapter.c" -lpng -lz -o /tmp/swf-cp495-live-san
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 /tmp/swf-cp495-live-san /tmp/swf-cp495-frames
+          clang -std=c11 -O2 -S -emit-llvm -I"$P/fixtures_cp494" \
+            "$P/swfrm_host_tick.c" -o /tmp/swf-cp495-host.ll
+          clang -std=c11 -O2 -S -emit-llvm -I"$P/fixtures_cp494" -I"$P" \
+            "$P/swfrm_host_live_adapter.c" -o /tmp/swf-cp495-adapter.ll
+          grep -q 'define.*@swfrm_host_tick' /tmp/swf-cp495-host.ll
+          grep -q 'define.*@swfrm_host_live_attach' /tmp/swf-cp495-adapter.ll
+          python3 "$P/test_cp495_apply_host.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp495-synthetic-source-sidecar-frames
+          path: /tmp/swf-cp495-frames/
+          if-no-files-found: ignore
+          retention-days: 14
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install native dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libpng-dev
+      - name: Fetch checksum-pinned Ghidra 12.2
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf-cp495-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf-cp495-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf-cp495-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf-cp495-ghidra/ghidra.zip -d /tmp/swf-cp495-ghidra
+      - name: Inspect Clang-built host + source-sidecar ELF
+        run: |
+          set -euo pipefail
+          P=create-a-pro/retromania/native
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            -I"$P/fixtures_cp494" -I"$P" \
+            "$P/swfrm_native.c" "$P/swfrm_clip.c" "$P/swfrm_pair.c" \
+            "$P/swfrm_geometry.c" "$P/swfrm_stage.c" "$P/swfrm_pair_session.c" \
+            "$P/swfrm_match_coordinator.c" "$P/swfrm_effect_dispatch.c" \
+            "$P/swfrm_engine_clock.c" "$P/swfrm_live_engine_bridge.c" \
+            "$P/swfrm_host_tick.c" "$P/swfrm_host_live_adapter.c" \
+            "$P/test_swfrm_host_live_adapter.c" -lpng -lz -o /tmp/swf-cp495-ghidra/host-live
+          mkdir -p /tmp/swf-cp495-ghidra/project
+          /tmp/swf-cp495-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf-cp495-ghidra/project SWFCP495 \
+            -import /tmp/swf-cp495-ghidra/host-live \
+            -analysisTimeoutPerFile 240 -scriptPath "$GITHUB_WORKSPACE/$P" \
+            -postScript VerifyCP495NativeHook.java 2>&1 | tee /tmp/swf-cp495-ghidra/ghidra.log
+          grep -q 'SWFRM_CP495_GHIDRA_PASS' /tmp/swf-cp495-ghidra/ghidra.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp495-ghidra-host-live-report
+          path: /tmp/swf-cp495-ghidra/ghidra.log
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,4 @@
+#include "wf2012_anim.h"
+#include <assert.h>
+#include <stdio.h>
+int main(void){wf2012_anim a[]={ {.id=0,.frame_count=1,.frames={0},.opposing_anim=-1}, {.id=5,.frame_count=3,.frames={14,14,14},.opposing_anim=7,.xoffset_2012=166,.upper_priority=1}, {.id=189,.frame_count=2,.frames={0,0},.opposing_anim=1001}};assert(wf2012_validate(a,3,1093)==WF2012_OK);int16_t sprite=-1;const wf2012_anim *found=0;assert(wf2012_sprite_get(a,3,5,2,&sprite)==WF2012_OK&&sprite==14);assert(wf2012_sprite_get(a,3,5,3,&sprite)==WF2012_BAD_FRAME);assert(wf2012_sprite_get(a,3,7,0,&sprite)==WF2012_NO_ANIM);assert(wf2012_anim_get(a,3,189,&found)==WF2012_OK&&found->opposing_anim==1001);a[2].frames[0]=2000;assert(wf2012_validate(a,3,1093)==WF2012_BAD_TABLE);a[2].frames[0]=0;a[2].id=5;assert(wf2012_validate(a,3,1093)==WF2012_BAD_TABLE);puts("WF2012_NATIVE_BRIDGE_PASS");return 0;}

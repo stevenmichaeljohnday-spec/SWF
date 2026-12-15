@@ -1,0 +1,40 @@
+name: CP438 2012 guest-dylib dependency repair
+on:
+  push:
+    paths:
+      - "tools/wf2012/compat/**"
+      - ".github/workflows/cp438-ios5-loader.yml"
+  pull_request:
+    paths:
+      - "tools/wf2012/compat/**"
+      - ".github/workflows/cp438-ios5-loader.yml"
+jobs:
+  touchhle-upstream-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fixture validation
+        run: python3 tools/wf2012/compat/test_cp438_patch.py
+      - name: Clone pinned touchHLE source
+        run: |
+          git clone https://github.com/touchHLE/touchHLE.git /tmp/touchhle-cp438
+          cd /tmp/touchhle-cp438
+          git checkout ca1de89c578e79746f33c1332e28efd106c334ba
+          git submodule update --init --recursive --jobs 4 --depth 1
+      - name: Apply native dependency patch
+        run: |
+          python3 tools/wf2012/compat/patch_touchhle_loader.py /tmp/touchhle-cp438/src/environment.rs
+          grep -Fq 'pending_dylibs.extend(dylib.dynamic_libraries.iter().cloned());' /tmp/touchhle-cp438/src/environment.rs
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build clang libgl1-mesa-dev libx11-dev libsdl2-dev libopenal-dev libasound2-dev libpulse-dev libudev-dev libboost-dev
+      - name: Compile emulator with Rust and LLVM (Clang)
+        run: |
+          cd /tmp/touchhle-cp438
+          CC=clang CXX=clang++ cargo build --release --bin touchHLE
+      - name: Package patched Linux emulator for PRIVATE local-game testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp438-patched-touchhle-linux
+          path: /tmp/touchhle-cp438/target/release/touchHLE
+          retention-days: 7

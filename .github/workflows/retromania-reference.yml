@@ -1,0 +1,34 @@
+name: CP419 RetroMania read-only reference tools
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/retromania-reference.yml'
+      - 'tools/retromania/**'
+permissions:
+  contents: read
+jobs:
+  static-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bzip2 development headers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libbz2-dev
+      - name: Clang and LLVM toolchain
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic tools/retromania/texture_probe.c -lbz2 -o "$RUNNER_TEMP/texture_probe"
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic tools/retromania/yytex_rgba.c -lbz2 -o "$RUNNER_TEMP/yytex_rgba"
+          clang -std=c11 -O2 -emit-llvm -S tools/retromania/yytex_rgba.c -o "$RUNNER_TEMP/yytex_rgba.ll"
+          clang -std=c11 -O2 -emit-llvm -S tools/retromania/texture_probe.c -o "$RUNNER_TEMP/texture_probe.ll"
+      - name: Synthetic format and bounds tests
+        run: |
+          python3 tools/retromania/test_reference_audit.py
+          python3 -m py_compile tools/retromania/reference_audit.py tools/retromania/code_index.py
+      - name: CLI rejects invalid inputs
+        run: |
+          ! "$RUNNER_TEMP/texture_probe" /dev/null
+          ! "$RUNNER_TEMP/yytex_rgba" /dev/null "$RUNNER_TEMP/rejected.rgba"

@@ -1,0 +1,25 @@
+name: CP437 original-game reference input harness
+on:
+  push:
+    paths:
+      - "tools/runtime/**"
+      - ".github/workflows/cp437-runtime-lab.yml"
+  pull_request:
+    paths:
+      - "tools/runtime/**"
+      - ".github/workflows/cp437-runtime-lab.yml"
+jobs:
+  clang-llvm-x11:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build and virtual display dependencies
+        run: sudo apt-get update && sudo apt-get install -y clang llvm libx11-dev libxtst-dev xvfb
+      - name: Strict Clang build
+        run: clang -std=c11 -Wall -Wextra -Werror -O2 tools/runtime/x11_input.c -o /tmp/cp437_x11_input -lX11 -lXtst
+      - name: LLVM IR and symbol check
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -O2 -S -emit-llvm tools/runtime/x11_input.c -o /tmp/cp437_x11_input.ll
+          grep -q 'XTestFakeKeyEvent' /tmp/cp437_x11_input.ll
+      - name: Xvfb input validity and keypress smoke
+        run: bash tools/runtime/test_x11_input_smoke.sh /tmp/cp437_x11_input

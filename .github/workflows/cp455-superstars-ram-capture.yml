@@ -1,0 +1,47 @@
+name: CP455 Superstars genuine-memory-capture laboratory
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp455_*'
+      - '.github/workflows/cp455-superstars-ram-capture.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp455_*'
+      - '.github/workflows/cp455-superstars-ram-capture.yml'
+jobs:
+  source-only-capture-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native Clang delta and AddressSanitizer checks
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I tools/multisource \
+            tools/multisource/cp455_frame_delta.c tools/multisource/test_cp455_frame_delta.c -o /tmp/swf455delta
+          /tmp/swf455delta
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer -I tools/multisource \
+            tools/multisource/cp455_frame_delta.c tools/multisource/test_cp455_frame_delta.c -o /tmp/swf455delta-san
+          /tmp/swf455delta-san
+          clang -std=c11 -O2 -fPIC -shared -I tools/multisource \
+            tools/multisource/cp455_frame_delta.c -o /tmp/libswf455delta.so
+      - name: Original indexed renderer build (no donor ROM in public CI)
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -fPIC -shared -I tools/multisource \
+            tools/multisource/wf1989_rom_tiles.c tools/multisource/wf1989_sprite_assembly.c \
+            -o /tmp/libwf1989assembly.so
+      - name: Python MAME data integrity, native transition checks and Lua VM contract
+        env:
+          SWF_CP455_DELTA_LIB: /tmp/libswf455delta.so
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq liblua5.4-0 python3-pil
+          python3 tools/multisource/test_cp455_validate_capture.py
+          python3 tools/multisource/test_cp455_lua_capture.py
+          python3 tools/multisource/test_cp455_summary.py
+          python3 tools/multisource/test_cp455_render_fixture.py
+          bash -n tools/multisource/cp455_run_mame_capture.sh
+      - name: LLVM intermediate representation
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm -I tools/multisource \
+            tools/multisource/cp455_frame_delta.c -o /tmp/cp455_frame_delta.ll
+          grep -q 'define' /tmp/cp455_frame_delta.ll

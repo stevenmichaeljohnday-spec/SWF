@@ -1,0 +1,99 @@
+name: CP469 source-calibrated pair native Clang LLVM and legacy compositor
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp469_*'
+      - 'tools/multisource/test_cp469_calibrated_pair.c'
+      - 'tools/multisource/wf_source_compositor.c'
+      - 'tools/multisource/wf_source_compositor.h'
+      - '.github/workflows/cp469-calibrated-native.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp469_*'
+      - 'tools/multisource/test_cp469_calibrated_pair.c'
+      - 'tools/multisource/wf_source_compositor.c'
+      - 'tools/multisource/wf_source_compositor.h'
+      - '.github/workflows/cp469-calibrated-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-calibrated-pair:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install exact PNG build dependency
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libpng-dev
+      - name: Create legally synthetic input PNG from original CP467 test generator
+        run: python3 tools/multisource/cp467_make_test_png.py /tmp/swf469-fixture
+      - name: Strict Clang original 2012 runtime + new scaled pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp469_calibrated_pair.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/wf_source_compositor.c \
+            tools/multisource/test_cp469_calibrated_pair.c \
+            -lpng -lm -o /tmp/cp469-native
+          /tmp/cp469-native /tmp/swf469-fixture /tmp/cp469-paired-synthetic-evidence.ppm
+      - name: Existing CP467 unscaled compositor non-regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/cp467_pair_composite.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/wf_source_compositor.c \
+            tools/multisource/test_cp467_pair_composite.c \
+            -lpng -lm -o /tmp/cp469-legacy
+          /tmp/cp469-legacy /tmp/swf469-fixture
+      - name: ASan/UBSan calibrated pairs and reference identity checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/cp466_source_preview.c \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/cp469_calibrated_pair.c \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/wf_source_compositor.c \
+            tools/multisource/test_cp469_calibrated_pair.c \
+            -lpng -lm -o /tmp/cp469-asan
+          /tmp/cp469-asan /tmp/swf469-fixture
+      - name: LLVM IR symbols for actor stature and aligned pair drawing
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -emit-llvm -S tools/multisource/cp469_calibrated_pair.c -o /tmp/swf469.ll
+          grep -q '@swf469_render_calibrated_pair(' /tmp/swf469.ll
+          grep -q '@swf468_calibrate(' /tmp/swf469.ll
+      - name: Preserve actual compositor synthetic frame artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp469-real-renderer-synthetic-geometry
+          path: /tmp/cp469-paired-synthetic-evidence.ppm
+          if-no-files-found: ignore
+          retention-days: 14

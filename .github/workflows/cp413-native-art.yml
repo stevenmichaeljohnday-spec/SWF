@@ -1,0 +1,29 @@
+name: CP413 native roster source-only regression
+on:
+  push:
+    paths:
+      - 'tools/wf2012/**'
+      - '.github/workflows/cp413-native-art.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/**'
+      - '.github/workflows/cp413-native-art.yml'
+jobs:
+  source-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install synthetic image-test dependency
+        run: python3 -m pip install --break-system-packages Pillow
+      - name: Verify 38-actor slot mapping and pixel-safe stage with artificial textures
+        run: python3 tools/wf2012/test_native_art_stage.py
+      - name: Strict Clang and LLVM native-bank checks
+        run: |
+          clang -std=c11 -O1 -Wall -Wextra -Werror -pedantic tools/wf2012/test_palette_allocator.c -o /tmp/cp413_palette
+          /tmp/cp413_palette
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/test_palette_allocator.c -o /tmp/cp413_palette.ll
+          test -s /tmp/cp413_palette.ll
+      - name: ASan / UBSan source-only tests
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf2012/test_palette_allocator.c -o /tmp/cp413_palette_san
+          /tmp/cp413_palette_san

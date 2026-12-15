@@ -1,0 +1,28 @@
+name: CP400 Savage source animation catalogue
+on:
+  push:
+    paths:
+      - 'create-a-pro/savage2012/**'
+      - '.github/workflows/cp400-savage.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/savage2012/**'
+      - '.github/workflows/cp400-savage.yml'
+jobs:
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: C11 strict optimized
+        run: |
+          cd create-a-pro/savage2012
+          clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror savage_anim.c test_savage_anim.c -o /tmp/test_savage
+          /tmp/test_savage
+      - name: Sanitizers
+        run: |
+          cd create-a-pro/savage2012
+          clang -std=c11 -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror savage_anim.c test_savage_anim.c -o /tmp/test_savage_asan
+          ASAN_OPTIONS=detect_leaks=1 /tmp/test_savage_asan
+      - name: Emit LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm create-a-pro/savage2012/savage_anim.c -o /tmp/savage_anim.ll

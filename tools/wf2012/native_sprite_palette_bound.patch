@@ -1,0 +1,10 @@
+--- a/native/src/sprite.c
++++ b/native/src/sprite.c
+@@ -105,7 +105,7 @@
+      * 12-man battle royale, user 2026-09-05: every bank is in play there) */
+     if (cur_objs) for (int i = 0; i < ENG_MAX_OBJS && !taken; i++)
+         if (cur_objs[i].active && cur_objs[i].wrestler < ENG_WS_EXT_MAX && eng_ws_base(cur_objs[i].wrestler) == b) taken = 1;
+-    for (int k = 0; k < 32 && !taken; k++) if (clone_bank[k] == b) taken = 1;
++    for (int k = 0; k < ENG_WS_EXT_MAX - ENG_WS_MAX && !taken; k++) if (clone_bank[k] == b) taken = 1;
+     for (int k = 0; k < WPN_BANKS && !taken; k++) if (wpn_bank[k] == b) taken = 1;
+     return taken;

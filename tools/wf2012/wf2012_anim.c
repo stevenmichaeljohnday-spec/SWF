@@ -1,0 +1,5 @@
+#include "wf2012_anim.h"
+#include <limits.h>
+wf2012_status wf2012_anim_get(const wf2012_anim *rows,size_t count,uint16_t id,const wf2012_anim **out){if(!rows||!out)return WF2012_BAD_TABLE;*out=0;for(size_t i=0;i<count;i++)if(rows[i].id==id){*out=&rows[i];return WF2012_OK;}return WF2012_NO_ANIM;}
+wf2012_status wf2012_sprite_get(const wf2012_anim *rows,size_t count,uint16_t id,unsigned ordinal,int16_t *sprite){const wf2012_anim *track=0;if(!sprite)return WF2012_BAD_TABLE;wf2012_status s=wf2012_anim_get(rows,count,id,&track);if(s!=WF2012_OK)return s;if(ordinal>=track->frame_count)return WF2012_BAD_FRAME;*sprite=track->frames[ordinal];return WF2012_OK;}
+wf2012_status wf2012_validate(const wf2012_anim *rows,size_t count,unsigned sprite_count){if(!rows||!count||!sprite_count||sprite_count>INT16_MAX)return WF2012_BAD_TABLE;for(size_t i=0;i<count;i++){const wf2012_anim *a=&rows[i];if(a->frame_count>WF2012_MAX_FRAMES)return WF2012_BAD_TABLE;for(unsigned j=0;j<a->frame_count;j++)if(a->frames[j]<0||(unsigned)a->frames[j]>=sprite_count)return WF2012_BAD_TABLE;for(size_t j=0;j<i;j++)if(a->id==rows[j].id)return WF2012_BAD_TABLE;}return WF2012_OK;}

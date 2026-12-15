@@ -1,0 +1,58 @@
+name: CP464 verified 2012 roster intake (Clang LLVM)
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp464_*'
+      - 'tools/multisource/test_cp464_synthetic.c'
+      - '.github/workflows/cp464-real-2012-intake.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp464_*'
+      - 'tools/multisource/test_cp464_synthetic.c'
+      - '.github/workflows/cp464-real-2012-intake.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  actual-sources-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python input validation (original commercial source archives remain private)
+        run: |
+          python3 -m py_compile tools/multisource/cp464_real_2012_roster.py tools/multisource/cp464_animation_coverage.py tools/multisource/cp464_move_review.py
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, 'tools/multisource')
+          from cp464_real_2012_roster import canonical_candidate, EXISTING_MASTERS
+          assert canonical_candidate('00_John Cena') == 'john_cena'
+          assert EXISTING_MASTERS['05_Million Dollar Man'][0] == 'ted_dibiase'
+          assert len(EXISTING_MASTERS)==8
+          from cp464_move_review import EXPECTED_WRESTLE_STYLE_SHA256
+          assert len(EXPECTED_WRESTLE_STYLE_SHA256)==64
+          PY
+      - name: Optimized Clang C11 source-scoped import test
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/test_cp464_synthetic.c \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c -o /tmp/cp464-native
+          /tmp/cp464-native
+      - name: Clang ASan/UBSan 38-source fixture
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/test_cp464_synthetic.c \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c -o /tmp/cp464-sanitized
+          /tmp/cp464-sanitized
+      - name: LLVM optimized native intake IR
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -emit-llvm -S tools/multisource/cp464_2012_intake.c -o /tmp/cp464-native.ll
+          grep -q '@swf464_validate_original_intake(' /tmp/cp464-native.ll

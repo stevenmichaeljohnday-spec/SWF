@@ -1,0 +1,48 @@
+name: CP437 Wine portable runtime acquisition
+on:
+  push:
+    paths:
+      - .github/workflows/cp437-wine-runtime.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wine-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Fetch pinned Wine AppImage release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p wine-runtime
+          curl -fL --retry 3 --connect-timeout 20 \
+            'https://github.com/pkgforge-dev/wine-AppImage/releases/download/11.23-1%402026-12-06_1796575338/wine-11.23-1-anylinux-x86_64.AppImage' \
+            -o wine-runtime/wine-11.23-1-anylinux-x86_64.AppImage
+          test "$(stat -c %s wine-runtime/wine-11.23-1-anylinux-x86_64.AppImage)" -eq 157141088
+          sha256sum wine-runtime/*.AppImage | tee wine-runtime/SHA256SUMS.txt
+          file wine-runtime/*.AppImage | tee wine-runtime/file-type.txt
+          chmod +x wine-runtime/*.AppImage
+      - name: Wine CLI smoke test in headless X display
+        shell: bash
+        run: |
+          set -uo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb
+          cd wine-runtime
+          timeout 60s xvfb-run -a ./wine-11.23-1-anylinux-x86_64.AppImage --version > wine-version.log 2>&1
+          status=$?
+          cat wine-version.log
+          echo "wine_version_exit=$status" | tee wine-smoke-status.txt
+          exit "$status"
+      - name: Upload verified Wine runtime for CP437
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp437-wine-portable-runtime
+          path: wine-runtime/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

@@ -1,0 +1,45 @@
+{
+  "schema": "swf.cp444.native-multisource-renderer.v1",
+  "baseline": "CP443 commit 90e1baa5e7af99c857bfc8018fe486f44c81fb71",
+  "2012_source_actor_count": 38,
+  "2012_original_png_frame_count": 23339,
+  "2012_source_animations": 269,
+  "2012_source_frame_positions": 101422,
+  "2012_rendered_source_actor_smoke": 38,
+  "2012_verified_cross_actor_source_pair_smoke": 10,
+  "2012_placeholder_actor_rejections_tested": 38,
+  "1989_original_single_pose_actor_rendered": 2,
+  "1989_source_art_rgba_hashes": {
+    "Hulk Hogan": "5b19db3e9aa75ae0e101a60b11333c70346e1e69ae6df977adc558e5666d3b40",
+    "Andre the Giant": "3d3cde1ff5d7d2dbc3db822378bdd9ab70cb8b7b5222e4673699a2edf770072d"
+  },
+  "2012_visual_replacement_example": [
+    "Randy Savage",
+    "Jake the Snake"
+  ],
+  "1989_visual_replacement_example": [
+    "Hulk Hogan",
+    "Andre the Giant"
+  ],
+  "native_full_engine_clang_rebuilt": true,
+  "native_1200_frame_digest": "74c7ed06cbd31352",
+  "royal_rumble_source_sha256": "1e2ac845407f8e4fc599606718e10604d57b3181bb251ef8e9352d5c02a7f91f",
+  "native_match_frame": 600,
+  "frame_capture_dimensions": [
+    320,
+    240
+  ],
+  "native_baseline_frame_sha256": "316a10355b4f586c2ecfeb7fbaae662ed9acea4cc02938ddd52029ec41617615",
+  "native_mixed_frame_sha256": "289c0e84fc6e67b213da7e176be17dff2598d861eacd49e4a2ff1945e98b7921",
+  "native_changed_rgb_pixels": 14856,
+  "native_match_sprite_art_41_percent_original_source": true,
+  "native_superstars_original_art_100_percent": true,
+  "2021_retromania_original_atlas_source_locally_loaded": false,
+  "native_2012_animation_timing_measured": false,
+  "native_full_character_combat_independence_certified": false,
+  "native_move_crosswalk_certified": false,
+  "visual_wrestler_identity_is_independent_natively": false,
+  "golden_master_or_cp380_original_modified": false,
+  "project_completion_pct_provisional": 70,
+  "clang_elf_sha256": "d2c05a9c9d213f970ed92931f5e55180c0bb0542381ce9daf9e9c1d11b73f2c7"
+}

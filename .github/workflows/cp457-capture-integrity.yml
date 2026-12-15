@@ -1,0 +1,41 @@
+name: CP457 original-source capture audit
+on:
+  push:
+    paths:
+      - 'tools/runtime/cp457_capture_certifier.py'
+      - 'tools/runtime/test_cp457_capture_certifier.py'
+      - '.github/workflows/cp457-capture-integrity.yml'
+  pull_request:
+    paths:
+      - 'tools/runtime/cp457_capture_certifier.py'
+      - 'tools/runtime/test_cp457_capture_certifier.py'
+      - '.github/workflows/cp457-capture-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exact source/fixture validator — no private ROM required
+        run: python3 tools/runtime/test_cp457_capture_certifier.py
+      - name: Native frame diff with Clang optimizer
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I tools/multisource \
+            tools/multisource/cp455_frame_delta.c tools/multisource/test_cp455_frame_delta.c -o /tmp/cp457_delta
+          /tmp/cp457_delta
+      - name: Native frame diff ASan UBSan
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Wall -Wextra -Werror -pedantic -I tools/multisource \
+            tools/multisource/cp455_frame_delta.c tools/multisource/test_cp455_frame_delta.c -o /tmp/cp457_delta_san
+          /tmp/cp457_delta_san
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm -I tools/multisource \
+            tools/multisource/cp455_frame_delta.c -o /tmp/cp457_delta.ll
+          grep -q 'define' /tmp/cp457_delta.ll

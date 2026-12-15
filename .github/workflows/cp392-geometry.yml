@@ -1,0 +1,26 @@
+name: CP392 original-geometry contract
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/geometry/**'
+      - '.github/workflows/cp392-geometry.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/geometry/**'
+      - '.github/workflows/cp392-geometry.yml'
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang optimized strict C11 and unit tests
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic create-a-pro/geometry/geometry.c create-a-pro/geometry/test_geometry.c -o /tmp/cp392-geometry
+          /tmp/cp392-geometry
+      - name: LLVM IR generation
+        run: clang -std=c11 -O2 -S -emit-llvm create-a-pro/geometry/geometry.c -o /tmp/cp392-geometry.ll
+      - name: Address and undefined behavior sanitizer
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -pedantic create-a-pro/geometry/geometry.c create-a-pro/geometry/test_geometry.c -o /tmp/cp392-sanitized
+          /tmp/cp392-sanitized

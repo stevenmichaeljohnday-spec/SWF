@@ -1,0 +1,32 @@
+name: CP417 authentic paired animation preview
+on:
+  push:
+    paths:
+      - 'tools/wf2012/wf2012_pair_*'
+      - 'tools/wf2012/test_pair_preview.c'
+      - '.github/workflows/cp417-pairs.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/wf2012_pair_*'
+      - 'tools/wf2012/test_pair_preview.c'
+      - '.github/workflows/cp417-pairs.yml'
+permissions:
+  contents: read
+jobs:
+  clang-llvm-pair-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute strict ASan / UBSan tests
+        run: |
+          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -o /tmp/cp417_test tools/wf2012/test_pair_preview.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c
+          /tmp/cp417_test
+      - name: Verify LLVM IR
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf2012_pair_preview.c -o /tmp/cp417_preview.ll
+          grep -q 'define.*@wf2012_pair_preview_pose' /tmp/cp417_preview.ll
+          grep -q 'define.*@wf2012_pair_victim_index' /tmp/cp417_preview.ll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cp417-llvm-pair-preview
+          path: /tmp/cp417_preview.ll

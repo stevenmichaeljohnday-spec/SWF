@@ -1,0 +1,168 @@
+--- a/src/engine.h
++++ b/src/engine.h
+@@ -618,6 +618,7 @@
+ typedef struct { int16_t x, y; uint32_t tile; uint8_t flipx, flipy, chain, pal; } eng_pkg_rec;   /* tile > 0xFFFF = clone-art arena (video.c marker bytes) */
+ int  eng_pkg_has_poses(unsigned id);
+ const uint16_t *eng_pkg_palette(unsigned id);
++const uint16_t *eng_pkg_palette_extra(unsigned id);  /* CP436 optional 1989 second original palette */
+ int  eng_pkg_stat(unsigned id, const char *name, int fallback);
+ uint16_t *eng_pkg_pens_mut(unsigned id);                       /* editor: live palette */
+ int  eng_pkg_pose(unsigned id, unsigned pose, int flip, int prow, const eng_pkg_rec **out);
+--- a/src/package.c
++++ b/src/package.c
+@@ -20,7 +20,7 @@
+ typedef struct { pkg_rec *r; int n; } pkg_list;
+ typedef struct { pkg_list own, own_f, part[12], part_f[12]; int present; } pkg_pose;
+ typedef struct { uint16_t pose; uint8_t row; pkg_list own, own_f; } pkg_vict;
+-typedef struct { int loaded; pkg_pose pose[0x400]; uint16_t pens[16]; int has_pal;
++typedef struct { int loaded; pkg_pose pose[0x400]; uint16_t pens[16]; int has_pal; uint16_t pens_extra[16]; int has_pal_extra;
+     pkg_vict *vict; int nvict;
+     uint8_t *ovl[0x400]; int ovl_loaded;   /* overlay tags per own record: ENG_OVL_* */
+     uint16_t (*cellpal)[16]; uint16_t *cellpose; int ncell;   /* portrait surfaces' own palettes */
+@@ -263,6 +263,11 @@
+     if ((sec = pak_section(pk, "palette", &len)) && len >= 32) {
+         for (int k = 0; k < 16; k++) w->pens[k] = (uint16_t)rd16(sec + k * 2);
+         w->has_pal = 1;
++    }
++    /* CP436: optional SECOND exact source palette; never replace existing body palette. */
++    if ((sec = pak_section(pk, "palette2", &len)) && len == 32) {
++        for (int k = 0; k < 16; k++) w->pens_extra[k] = (uint16_t)rd16(sec + k * 2);
++        w->has_pal_extra = 1;
+     }
+     if ((sec = pak_section(pk, "stats", &len)) && len >= 6) {
+         w->hp = (int)rd16(sec); w->walk = (int)rd16(sec + 2); w->run = (int)rd16(sec + 4);
+@@ -811,6 +816,13 @@
+     if (!pkg[id].loaded) load_one(id);
+     if (pkg[id].has_pal) return pkg[id].pens;
+     { int b = clone_delegate(id); return b >= 0 ? eng_pkg_palette((unsigned)b) : 0; }
++}
++const uint16_t *eng_pkg_palette_extra(unsigned id)
++{
++    /* No base fallback: extra source palette is never a stock palette. */
++    if (id >= ENG_WS_EXT_MAX) return NULL;
++    if (!pkg[id].loaded) load_one(id);
++    return pkg[id].has_pal_extra ? pkg[id].pens_extra : NULL;
+ }
+ uint16_t *eng_pkg_pens_mut(unsigned id)
+ {
+--- a/src/sprite.c
++++ b/src/sprite.c
+@@ -28,6 +28,7 @@
+ #include "tbl.h"
+ extern int eng_dbgsel;
+ #include "stream_decode.h"
++#include "wf89_multibank_policy.h"
+ 
+ #define TAB_META    0x38F14u
+ #define TAB_STREAM  0x38FB8u
+@@ -91,10 +92,11 @@
+ #define CLONE_TROW0 0x400u   /* virtual rows: a clone's TITLE card (pak pose 810) */
+ static uint16_t rom16(unsigned a);     /* defined below (data layer read) */
+ static int clone_bank[ENG_WS_EXT_MAX - 12];   /* borrowed bank per clone slot, -1 = none (reset fills) */
++static int clone_extra_bank[ENG_WS_EXT_MAX - 12];  /* CP436: source-owned second palette bank */
+ static uint16_t rows_busy;             /* bit b = stock id b active this frame (base ids) */
+ #define WPN_BANKS 4
+ static int wpn_bank[WPN_BANKS];        /* borrowed bank per weapon-pak palette index, -1 = none */
+-static void clone_banks_reset(void) { for (int k = 0; k < ENG_WS_EXT_MAX - 12; k++) clone_bank[k] = -1; for (int k = 0; k < WPN_BANKS; k++) wpn_bank[k] = -1; }
++static void clone_banks_reset(void) { for (int k = 0; k < ENG_WS_EXT_MAX - 12; k++) { clone_bank[k] = -1; clone_extra_bank[k] = -1; } for (int k = 0; k < WPN_BANKS; k++) wpn_bank[k] = -1; }
+ static unsigned borrowed_banks;
+ static const eng_obj *cur_objs;         /* this frame's object array (emit_obj -> index) */
+ static int bank_taken(int b)           /* a stock bank in play, or lent to a clone / weapon palette */
+@@ -189,6 +191,27 @@
+     borrowed_banks |= 1u << b;
+     for (int pen = 0; pen < 16; pen++) m68k_write_memory_16(PAL_SPRITE + (unsigned)b * 0x80u + (unsigned)pen * 2u, pens[pen]);
+     if (eng_dbgsel) fprintf(stderr, "sprite: badge palette borrows bank %d\n", b);
++    return b;
++}
++/* CP436 extra authentic 1989 colour bank: source per-tile nibble selects
++ * bank 1. Never overwrite an occupied stock wrestler or a game's reserved
++ * referee/weapon palette. Extra bank may be reclaimed by a late stock spawn;
++ * both the borrowed flag and per-clone cache are invalidated in that case. */
++static int clone_extra_bank_get(int clone, unsigned source_bank)
++{
++    int s=clone-12, b;
++    const uint16_t *pens;
++    if (source_bank != 1 || s < 0 || s >= ENG_WS_EXT_MAX-12) return -1;
++    pens=eng_pkg_palette_extra((unsigned)clone);
++    if (!pens) return -1;
++    (void)clone_bank_get(clone); /* Reserve primary original palette first. */
++    b=clone_extra_bank[s];
++    if (b>=0 && (borrowed_banks&(1u<<b))) return b;
++    clone_extra_bank[s]=-1;
++    b=eng_sprite_borrow_bank(pens);
++    if (b<0) return -1;  /* Fail closed: never falsely recolour donor art. */
++    clone_extra_bank[s]=b;
++    if (eng_dbgsel) fprintf(stderr,"sprite: CP436 1989 clone %d extra palette bank %d\n",clone,b);
+     return b;
+ }
+ static int emit_top = -0x7FFF, emit_x0 = 0x7FFF, emit_x1 = -0x7FFF;   /* the extent of the last eng_sprite_emit_pose (cells) */
+@@ -333,6 +356,7 @@
+     rows_busy |= (uint16_t)(1u << id);
+     if (borrowed_banks & (1u << id)) { borrowed_banks &= ~(1u << id); eng_badges_reset_banks(); eng_ropeart_reset_banks(); }
+     for (int k = 0; k < ENG_WS_EXT_MAX - 12; k++) if (clone_bank[k] == (int)id) clone_bank[k] = -1;
++    for (int k = 0; k < ENG_WS_EXT_MAX - 12; k++) if (clone_extra_bank[k] == (int)id) clone_extra_bank[k] = -1;
+     for (int k = 0; k < WPN_BANKS; k++) if (wpn_bank[k] == (int)id) wpn_bank[k] = -1;
+     pk = !getenv("WF_NOPKG") ? eng_pkg_palette(id) : 0;
+     { const uint16_t *alt = eng_palsel_pens((int)id); if (alt) pk = alt; }
+@@ -613,7 +637,13 @@
+                                                       clone, or a class template standing in
+                                                       for a stock man) */
+                     { int cs0 = eng_compose_slot(0) >= 0 ? eng_compose_slot(0) : clone;
+-                      bank = cs0 >= 0 && cs0 < ENG_WS_MAX ? (unsigned)cs0 : (unsigned)clone_bank_get(cs0); } break;   /* a stock man in the skin layout: his own bank */
++                      if (cs0 >= 12 && cs0 < ENG_WS_EXT_MAX && (pr[i].pal & 0xF0u)
++                          && eng_pkg_palette_extra((unsigned)cs0)) {
++                          int source_bank=wf89_source_bank_index(pr[i].pal);
++                          int b2=source_bank>=0 ? clone_extra_bank_get(cs0, (unsigned)source_bank) : -1;
++                          if (b2<0) { if (eng_dbgsel) fprintf(stderr,"sprite: CP436 cannot allocate source 1989 palette for clone %d\n",cs0); continue; }
++                          bank=(unsigned)b2;
++                      } else bank = cs0 >= 0 && cs0 < ENG_WS_MAX ? (unsigned)cs0 : (unsigned)clone_bank_get(cs0); } break;   /* original source palette index */
+                 case ENG_SRC_VICTIM_OWN:           /* the held man's own victim body */
+                     { int cs1 = eng_compose_slot(1) >= 0 ? eng_compose_slot(1) : pclone;
+                       bank = cs1 >= 0 && cs1 < ENG_WS_MAX ? (unsigned)cs1 : (unsigned)clone_bank_get(cs1); } break;
+--- a/tools/pack_wrestler.c
++++ b/tools/pack_wrestler.c
+@@ -155,6 +155,25 @@
+       for (int k = 0; k < 16; k++) put16(&b, (unsigned)json_int(json_at(pens, k), 0)); }
+     json_free(doc);
+     pak_writer_add(w, "palette", b.p, (uint32_t)b.n); b.n = 0;
++    /* CP436: second original 1989 palette is source-owned, optional and exact.
++     * Only an OWN mod path can provide it: a stock base cannot donate it. */
++    if (resolve_c(data_dir, id, base, "palette2.json", path, sizeof path) && access(path, R_OK) == 0) {
++        doc = json_parse_file(path, err, sizeof err);
++        if (!doc) { fprintf(stderr, "pack: %s: %s\n", path, err); pak_writer_free(w); return 1; }
++        const json_val *extra = json_get(doc, "pens");
++        if (!extra || extra->type != JSON_ARRAY || extra->n != 16) {
++            fprintf(stderr, "pack: %s: expected 16 exact extra pens\n", path);
++            json_free(doc); pak_writer_free(w); return 1;
++        }
++        for (int k=0;k<16;k++) {
++            long v=json_int(json_at(extra,k),-1);
++            if (v<0 || v>0xFFF) { fprintf(stderr,"pack: invalid extra palette pen\n");
++                json_free(doc);pak_writer_free(w);return 1; }
++            put16(&b,(unsigned)v);
++        }
++        json_free(doc);
++        pak_writer_add(w, "palette2", b.p, (uint32_t)b.n); b.n=0;
++    }
+ 
+     /* stats */
+     resolve_c(data_dir, id, base, "stats.json", path, sizeof path);
+--- /dev/null
++++ b/src/wf89_multibank_policy.c
+@@ -0,0 +1,6 @@
++#include "wf89_multibank_policy.h"
++int wf89_source_bank_index(unsigned char record_pal)
++{
++    unsigned source_bank = (unsigned)record_pal >> 4;
++    return source_bank <= 1u ? (int)source_bank : -1;
++}
+--- /dev/null
++++ b/src/wf89_multibank_policy.h
+@@ -0,0 +1,7 @@
++#ifndef SWF_WF89_MULTIBANK_POLICY_H
++#define SWF_WF89_MULTIBANK_POLICY_H
++/* Pure adapter for authored 1989 source sprite records: the upper nibble is
++   the original per-tile palette selector, 0 = primary, 1 = secondary.
++   Invalid bank tags are refused rather than silently remapped. */
++int wf89_source_bank_index(unsigned char record_pal);
++#endif

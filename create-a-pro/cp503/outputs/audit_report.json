@@ -1,0 +1,18 @@
+{
+  "actors": 25,
+  "adjacent_duplicate_frame_records": 149,
+  "blank_source_frame_records": 116,
+  "candidate_count": 846,
+  "candidate_pixel_summary_sha256": "c856d3e8be6670c50fceb00976b0bc9daa167879886bddb870643a2d0e80b196",
+  "input_candidates_sha256": "953e27f8c953aee8822920c6a3101acf6ed108dc9656eb8d7da7f1a6afee6195",
+  "input_crosswalk_sha256": "047228962baa56e6baf5d1b2fb340a37fdb370c7d847fe6963c58d089d8493e5",
+  "native_tsv_sha256": "08a22bf42b1c7e9a6eaae67b530ada02d01e98ed7f6d581cc146f7750bed3cbe",
+  "original_atlas_pages": 50,
+  "roles_authenticated": 0,
+  "source_frame_records": 11541,
+  "source_pixel_evidence_sha256": "c45bead605f40a0c7958d4e03c18da917e701705b6f7304b1254542e1f0937ad",
+  "source_placeholder_1x1": 116,
+  "timing_authenticated": 0,
+  "unique_cropped_canvas_sha256": 10578,
+  "verified_source_rgba_pixels": 226203600
+}

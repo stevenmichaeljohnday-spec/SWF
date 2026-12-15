@@ -1,0 +1,50 @@
+name: CP420 independent wrestler pair timeline
+on:
+  push:
+    paths:
+      - 'tools/wf2012/wf_pair_timeline.*'
+      - 'tools/wf2012/wf_source_unity.*'
+      - 'tools/wf2012/test_pair_timeline.c'
+      - 'tools/wf2012/wf2012_pair_live.c'
+      - 'tools/wf2012/CP420_TIMELINE.md'
+      - '.github/workflows/cp420-timeline.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/wf_pair_timeline.*'
+      - 'tools/wf2012/test_pair_timeline.c'
+      - 'tools/wf2012/wf2012_pair_live.c'
+      - '.github/workflows/cp420-timeline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang and sanitizers for universal actor clips
+        run: |
+          clang --version
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf2012/test_pair_timeline.c tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp420-timeline"
+          "$RUNNER_TEMP/cp420-timeline"
+      - name: Strict Clang sanitizer CP418 live bridge regression
+        run: |
+          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Itools/wf2012/test_fixtures -Itools/wf2012 tools/wf2012/test_pair_live.c tools/wf2012/wf2012_pair_live.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp420-live"
+          "$RUNNER_TEMP/cp420-live"
+      - name: LLVM IR and symbol verification
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_pair_timeline.c -o "$RUNNER_TEMP/cp420-timeline.ll"
+          grep -q 'define.*@wf_pair_find_clip' "$RUNNER_TEMP/cp420-timeline.ll"
+          grep -q 'define.*@wf_pair_sample_native' "$RUNNER_TEMP/cp420-timeline.ll"
+      - name: Package CP420 reproducible source checkpoint
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          zip -q -j "$RUNNER_TEMP/SWF_CP420_Timeline_Source_Checkpoint.zip" tools/wf2012/wf_pair_timeline.h tools/wf2012/wf_pair_timeline.c tools/wf2012/test_pair_timeline.c tools/wf2012/wf2012_pair_live.c tools/wf2012/VerifyCP420Timeline.java tools/wf2012/CP420_TIMELINE.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SWF-CP420-timeline-source-checkpoint
+          path: |
+            ${{ runner.temp }}/SWF_CP420_Timeline_Source_Checkpoint.zip
+            ${{ runner.temp }}/cp420-timeline.ll

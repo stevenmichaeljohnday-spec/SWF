@@ -1,0 +1,44 @@
+name: CP470 optional native ring framebuffer bridge Clang LLVM
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp470_*'
+      - 'tools/multisource/test_cp470_native_ring_bridge.c'
+      - '.github/workflows/cp470-native-ring-bridge.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp470_*'
+      - 'tools/multisource/test_cp470_native_ring_bridge.c'
+      - '.github/workflows/cp470-native-ring-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-ring-boundary:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang C11 preview boundary
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp470_native_ring_bridge.c \
+            tools/multisource/test_cp470_native_ring_bridge.c \
+            -o /tmp/cp470-test
+          /tmp/cp470-test
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined \
+            -fno-omit-frame-pointer \
+            tools/multisource/cp470_native_ring_bridge.c \
+            tools/multisource/test_cp470_native_ring_bridge.c \
+            -o /tmp/cp470-san
+          /tmp/cp470-san
+      - name: LLVM IR structural check
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp470_native_ring_bridge.c -o /tmp/cp470.ll
+          grep -q '@swf470_render_ring_overlay(' /tmp/cp470.ll
+          grep -q '@swf469_render_calibrated_pair(' /tmp/cp470.ll

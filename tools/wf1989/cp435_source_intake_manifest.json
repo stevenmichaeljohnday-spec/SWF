@@ -1,0 +1,80 @@
+{
+  "schema": "swf.wf89.cp435.source-intake.v1",
+  "actors": [
+    {
+      "name": "Hulk Hogan",
+      "candidate_slot": 21,
+      "body_class": "standard",
+      "source_pose": "hogan.png",
+      "source_rgba_sha256": "5b19db3e9aa75ae0e101a60b11333c70346e1e69ae6df977adc558e5666d3b40",
+      "source_reviewed": true,
+      "source_actor_id": 0,
+      "review_note": "CP426 corrected original 1989 Technos sprite compositor reviewed crop"
+    },
+    {
+      "name": "Randy Savage",
+      "candidate_slot": 22,
+      "body_class": "standard",
+      "source_pose": null,
+      "source_rgba_sha256": null,
+      "source_reviewed": false,
+      "source_actor_id": 1
+    },
+    {
+      "name": "Ultimate Warrior",
+      "candidate_slot": 23,
+      "body_class": "standard",
+      "source_pose": null,
+      "source_rgba_sha256": null,
+      "source_reviewed": false,
+      "source_actor_id": 2
+    },
+    {
+      "name": "Big Boss Man",
+      "candidate_slot": 24,
+      "body_class": "standard",
+      "source_pose": null,
+      "source_rgba_sha256": null,
+      "source_reviewed": false,
+      "source_actor_id": 3
+    },
+    {
+      "name": "Hacksaw Jim Duggan",
+      "candidate_slot": 25,
+      "body_class": "standard",
+      "source_pose": null,
+      "source_rgba_sha256": null,
+      "source_reviewed": false,
+      "source_actor_id": 4
+    },
+    {
+      "name": "Honky Tonk Man",
+      "candidate_slot": 26,
+      "body_class": "standard",
+      "source_pose": null,
+      "source_rgba_sha256": null,
+      "source_reviewed": false,
+      "source_actor_id": 5
+    },
+    {
+      "name": "Ted DiBiase",
+      "candidate_slot": 27,
+      "body_class": "standard",
+      "source_pose": null,
+      "source_rgba_sha256": null,
+      "source_reviewed": false,
+      "source_actor_id": 6
+    },
+    {
+      "name": "Andre the Giant",
+      "candidate_slot": 20,
+      "body_class": "giant",
+      "source_pose": "andre.png",
+      "source_rgba_sha256": "3d3cde1ff5d7d2dbc3db822378bdd9ab70cb8b7b5222e4673699a2edf770072d",
+      "source_reviewed": true,
+      "source_actor_id": 7,
+      "review_note": "CP426 corrected original 1989 Technos sprite compositor reviewed crop",
+      "temporary_mechanics_base": 8
+    }
+  ]
+}

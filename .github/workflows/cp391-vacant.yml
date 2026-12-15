@@ -1,0 +1,34 @@
+name: CP391 CAP0 VACANT factory — Clang LLVM
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/vacant/**'
+      - '.github/workflows/cp391-vacant.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/vacant/**'
+      - '.github/workflows/cp391-vacant.yml'
+jobs:
+  vacant-donor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang C11 build and 4096-copy test
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            create-a-pro/cap0/cap0.c create-a-pro/vacant/vacant.c \
+            create-a-pro/vacant/test_vacant.c -o /tmp/cp391
+          /tmp/cp391
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -emit-llvm -S create-a-pro/vacant/vacant.c -o /tmp/cp391.ll
+          test -s /tmp/cp391.ll
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            create-a-pro/cap0/cap0.c create-a-pro/vacant/vacant.c \
+            create-a-pro/vacant/test_vacant.c -o /tmp/cp391_san
+          /tmp/cp391_san

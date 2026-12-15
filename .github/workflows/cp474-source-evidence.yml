@@ -1,0 +1,85 @@
+name: CP474 Clang LLVM authenticated paired source evidence
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp474_*'
+      - 'tools/multisource/test_cp474_*'
+      - '.github/workflows/cp474-source-evidence.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp474_*'
+      - 'tools/multisource/test_cp474_*'
+      - '.github/workflows/cp474-source-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-source-bank-pixels:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install original PNG and OpenSSL libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y libpng-dev libssl-dev
+      - name: Original synthetic paired source and SWF43ANI binary fixtures
+        run: |
+          set -euo pipefail
+          python3 tools/multisource/cp474_make_fixture.py /tmp/swf474-source | tee /tmp/swf474-source-hashes.log
+          python3 tools/multisource/cp474_make_fixture.py /tmp/swf474-mutable > /dev/null
+      - name: Strict Clang C11 against ACTUAL CP443 animation reader
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp474_verified_pair.c \
+            tools/multisource/test_cp474_verified_pair.c \
+            -lpng -lcrypto -lm -o /tmp/swf474-test
+          /tmp/swf474-test /tmp/swf474-source /tmp/swf474-mutable
+      - name: Real CP443 SWF43ANI read followed by complete PNG source validation
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp474_verified_pair.c \
+            tools/multisource/cp474_verify_source_bank.c \
+            -lpng -lcrypto -lm -o /tmp/swf474-bank
+          /tmp/swf474-bank /tmp/swf474-source/fixture_bank.swf43ani \
+            /tmp/swf474-source /tmp/swf474-source/fixture_manifest.tsv 0 1 0 \
+            5906a49d513a91ec93735a805edd9927e44a8aa6abe817d816b86b532a6efb7b \
+            | tee /tmp/swf474-result.json
+          if /tmp/swf474-bank /tmp/swf474-source/fixture_bank.swf43ani \
+              /tmp/swf474-source /tmp/swf474-source/fixture_manifest.tsv 0 1 0 \
+              0000000000000000000000000000000000000000000000000000000000000000 ; then
+            echo 'ERROR: incorrect bank digest passed' >&2; exit 1
+          fi
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          set -euo pipefail
+          python3 tools/multisource/cp474_make_fixture.py /tmp/swf474-mutable > /dev/null
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/wf_source_anim_runtime.c \
+            tools/multisource/cp474_verified_pair.c \
+            tools/multisource/test_cp474_verified_pair.c \
+            -lpng -lcrypto -lm -o /tmp/swf474-san
+          /tmp/swf474-san /tmp/swf474-source /tmp/swf474-mutable
+      - name: LLVM source structural proof
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp474_verified_pair.c -o /tmp/cp474.ll
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp474_verify_source_bank.c -o /tmp/cp474-bank.ll
+          grep -q '@swf474_verify_paired_source(' /tmp/cp474.ll
+          grep -q '@wf_sa_pair_at(' /tmp/cp474.ll
+          grep -q '@wf_sa_load(' /tmp/cp474-bank.ll
+      - name: Preserve synthetic verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp474-source-evidence-ci
+          path: |
+            /tmp/swf474-result.json
+            /tmp/swf474-source-hashes.log
+            /tmp/cp474.ll
+            /tmp/cp474-bank.ll
+          retention-days: 14
+          if-no-files-found: ignore

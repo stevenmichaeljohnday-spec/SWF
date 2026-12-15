@@ -1,0 +1,30 @@
+name: CP403 original Savage native pixel bridge
+on:
+  push:
+    paths:
+      - 'create-a-pro/savage2012/**'
+      - '.github/workflows/cp403-savage-pixels.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/savage2012/**'
+      - '.github/workflows/cp403-savage-pixels.yml'
+jobs:
+  pixel-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang C11 optimized
+        run: |
+          cd create-a-pro/savage2012
+          clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror savage_anim.c savage_player.c savage_pixels.c test_savage_pixels.c -o /tmp/cp403_pix
+          /tmp/cp403_pix
+      - name: ASan and UBSan
+        run: |
+          cd create-a-pro/savage2012
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Wpedantic -Werror savage_anim.c savage_player.c savage_pixels.c test_savage_pixels.c -o /tmp/cp403_pix_asan
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cp403_pix_asan
+      - name: LLVM emission
+        run: |
+          cd create-a-pro/savage2012
+          clang -std=c11 -O2 -S -emit-llvm savage_pixels.c -o /tmp/cp403_pix.ll
+          test -s /tmp/cp403_pix.ll

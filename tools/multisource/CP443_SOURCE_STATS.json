@@ -1,0 +1,25 @@
+{
+  "schema": "swf.cp443.verified-source-animation-summary.v1",
+  "actors": 38,
+  "original_shared_animations": 269,
+  "authored_frames_per_actor": 2669,
+  "frame_position_bindings": 101422,
+  "non_placeholder_frame_positions": 60667,
+  "placeholder_frame_positions": 40755,
+  "actor_clip_combinations_without_placeholders": 6607,
+  "actor_clip_combinations_total": 10222,
+  "sprite_table_entries_per_actor": 1093,
+  "source_opposing_nonnegative_tokens": 191,
+  "source_opposing_inrange": 187,
+  "source_external_opponent_tokens": [
+    1000,
+    1001,
+    1002
+  ],
+  "nonnegative_hurt_timing_parameters": 18,
+  "binary_bytes": 1370280,
+  "binary_sha256": "9c0435a1a69610e26db13cf7210fdda69cbbb8d40178eb9d21bc938af10ff548",
+  "original_animation_table_sha256": "7184a16e66f5114916b054a4180dc4e5ba41914e842269ff4d7f44a3ddf88a8e",
+  "native_move_crosswalk_certified": false,
+  "real_native_visual_gameplay_signoff": false
+}

@@ -1,0 +1,83 @@
+name: CP496 Original Native Combat Event Recorder Clang LLVM Ghidra
+on:
+  push:
+    paths:
+      - 'create-a-pro/retromania/native/swfrm_native_combat_tap.*'
+      - 'create-a-pro/retromania/native/test_swfrm_native_combat_tap.c'
+      - 'create-a-pro/retromania/native/cp496_*'
+      - 'create-a-pro/retromania/native/test_cp496_verify_events.py'
+      - 'create-a-pro/retromania/native/VerifyCP496NativeCombatTap.java'
+      - 'create-a-pro/retromania/native/fixtures_cp496/engine.h'
+      - '.github/workflows/cp496-native-combat-events.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native event delta unit tests and LLVM IR
+        run: |
+          set -euo pipefail
+          P=create-a-pro/retromania/native
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$P/fixtures_cp496" \
+            "$P/swfrm_native_combat_tap.c" "$P/swfrm_host_tick.c" \
+            "$P/test_swfrm_native_combat_tap.c" -o /tmp/cp496
+          /tmp/cp496 /tmp/cp496.csv
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Werror -pedantic -I"$P/fixtures_cp496" \
+            "$P/swfrm_native_combat_tap.c" "$P/swfrm_host_tick.c" \
+            "$P/test_swfrm_native_combat_tap.c" -o /tmp/cp496-san
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 /tmp/cp496-san /tmp/cp496-san.csv
+          clang -std=c11 -O2 -S -emit-llvm -I"$P/fixtures_cp496" \
+            "$P/swfrm_native_combat_tap.c" -o /tmp/cp496.ll
+          grep -q 'define.*@swfrm_native_changes' /tmp/cp496.ll
+          grep -q 'define.*@swfrm_native_tap_observe' /tmp/cp496.ll
+          python3 "$P/test_cp496_verify_events.py"
+          python3 -m py_compile "$P/cp496_apply_event_tap.py" "$P/cp496_verify_events.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp496-synthetic-test-event-csv
+          path: /tmp/cp496*.csv
+          if-no-files-found: ignore
+          retention-days: 14
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Fetch pinned Ghidra 12.2
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp496-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/cp496-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/cp496-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/cp496-ghidra/ghidra.zip -d /tmp/cp496-ghidra
+      - name: Inspect Clang native event observer executable in Ghidra
+        run: |
+          set -euo pipefail
+          P=create-a-pro/retromania/native
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie -I"$P/fixtures_cp496" \
+            "$P/swfrm_native_combat_tap.c" "$P/swfrm_host_tick.c" \
+            "$P/test_swfrm_native_combat_tap.c" -o /tmp/cp496-ghidra/native-tap
+          mkdir -p /tmp/cp496-ghidra/project
+          /tmp/cp496-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/cp496-ghidra/project SWFCP496 -import /tmp/cp496-ghidra/native-tap \
+            -analysisTimeoutPerFile 240 -scriptPath "$GITHUB_WORKSPACE/$P" \
+            -postScript VerifyCP496NativeCombatTap.java 2>&1 | tee /tmp/cp496-ghidra/ghidra.log
+          grep -q 'SWFRM_CP496_GHIDRA_PASS' /tmp/cp496-ghidra/ghidra.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp496-ghidra-native-event-report
+          path: /tmp/cp496-ghidra/ghidra.log
+          if-no-files-found: ignore
+          retention-days: 14

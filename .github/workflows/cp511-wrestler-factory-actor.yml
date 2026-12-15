@@ -1,0 +1,17 @@
+name: CP511 Wrestler Factory actor observer and finisher slots
+on:
+  push:
+    paths:
+      - 'create-a-pro/cp511/actor/**'
+      - 'create-a-pro/cp511/rgba/**'
+      - '.github/workflows/cp511-wrestler-factory-actor.yml'
+  workflow_dispatch:
+jobs:
+  actor-observer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM Clang PNG
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang llvm libpng-dev
+      - name: Run symbolically typed movesets and actor projection tests
+        run: sh create-a-pro/cp511/actor/tests/run_repo_ci.sh

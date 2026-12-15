@@ -1,0 +1,11 @@
+{
+  "candidates": 846,
+  "input_source_frame_crosswalk_sha256": "f8275f6f0b69acc73b29e0949d692edc5395f6af7ef35c1e01e4c3cd488de34e",
+  "source_frame_1x1_rows": 116,
+  "source_frame_geometry_hash": "047228962baa56e6baf5d1b2fb340a37fdb370c7d847fe6963c58d089d8493e5",
+  "source_frame_rows": 11541,
+  "unique_source_sprites": 1692,
+  "verified_frame_timing": false,
+  "verified_paired_role_animation": false,
+  "verified_source_alpha_semantics": false
+}

@@ -1,0 +1,37 @@
+name: CP427 Superstars source packet continuity
+on:
+  push:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp427-packet-continuity.yml'
+  pull_request:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp427-packet-continuity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packet-continuity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang optimized build
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic tools/wf1989/wf89_video.c tools/wf1989/wf89_packet_track.c tools/wf1989/test_wf89_packet_track.c -o "$RUNNER_TEMP/track"
+          "$RUNNER_TEMP/track"
+      - name: Sanitizers
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/wf89_video.c tools/wf1989/wf89_packet_track.c tools/wf1989/test_wf89_packet_track.c -o "$RUNNER_TEMP/track-asan"
+          "$RUNNER_TEMP/track-asan"
+      - name: LLVM IR contract
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm tools/wf1989/wf89_packet_track.c -o "$RUNNER_TEMP/wf89_packet_track.ll"
+          grep -q 'define.*@wf89_tracker_frame' "$RUNNER_TEMP/wf89_packet_track.ll"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP427-clang-llvm-evidence
+          path: ${{ runner.temp }}/wf89_packet_track.ll
+          if-no-files-found: warn

@@ -1,0 +1,6 @@
+group,name,source_body_w,source_body_h,target_body_w,target_body_h,status,ledger
+machoman,Randy Savage,50,105,48,99,approved reference dimensions,RetroMania_geometry_review/geometry.csv
+hawk_sprites,Hawk,50,102,54,101,approved reference dimensions,RetroMania_geometry_review/geometry.csv
+animal_sprites,Animal,50,105,54,99,approved reference dimensions,RetroMania_geometry_review/geometry.csv
+smash,Smash,51,104,57,99,approved reference dimensions,RetroMania_geometry_review/geometry.csv
+matt_cordona,Matt Cardona,50,105,47,99,approved reference dimensions,RetroMania_geometry_review/geometry.csv

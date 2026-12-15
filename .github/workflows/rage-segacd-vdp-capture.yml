@@ -27,7 +27,7 @@ jobs:
       - name: Run all VDP extraction and instrumentation tests
         run: |
           cd tools/donors/rage_segacd/vdp_capture
-          python3 -m unittest -v test_vdp_capture test_vdp_groups test_gx_memory_convert test_patch_gx_capture
+          python3 -m unittest -v test_vdp_capture test_vdp_groups test_gx_memory_convert test_patch_gx_capture test_capture_end_to_end
       - name: Obtain original Genesis Plus GX source
         run: git clone --depth=1 https://github.com/libretro/Genesis-Plus-GX.git upstream-emulator
       - name: Instrument capture within isolated emulator clone

@@ -39,3 +39,30 @@ The tool cannot read a game CD image directly as if it were live VDP memory. It 
 Game sources, BIOS and protected SWF builds are deliberately not committed or modified. Research branch only.
 
 References: [SGDK sprite format](https://github.com/Stephane-D/SGDK/blob/master/inc/vdp_spr.h), [Genesis Plus GX CD support](https://docs.libretro.com/library/genesis_plus_gx/), [BlastEm VDP debugging](https://github.com/johngrimmreaper/blastem).
+
+## Emulation and automatic capture (Clang built, CI-verified)
+
+An instrumented version of **Genesis Plus GX** now builds successfully from the upstream source on GitHub Actions using Clang; the CI artifact includes the matching *complete modified source* to comply with the emulator's source-distribution licence.
+
+- No copyrighted Sega CD BIOS or WWF game files are bundled in the build.
+- `patch_gx_capture.py --file upstream-emulator/libretro/libretro.c` injects an observation-only, post-frame VDP snapshot hook in a temporary emulator source clone.
+- When an emulator frontend runs the patched core with `RAGE_VDP_CAPTURE_DIR=/existing/folder`, it writes four blocks from the same game frame: `frame_XXXXXXXX.vram-native`, `.cram-native`, `.sat-native`, `.reg` plus `.meta.json`. Defaults: first frame 0, one snapshot every 60 frames. `RAGE_VDP_INTERVAL=1` records every frame; select frame threshold with `RAGE_VDP_FIRST_FRAME=NNN`.
+- `gx_memory_convert.py` converts Genesis Plus GX's little-endian host 16-bit VRAM and packed 9-bit B/G/R CRAM into the canonical bus bytes required by `rage_vdp_capture.py`.
+
+Example: once the **real** files from a running Sega CD Rage game exist:
+
+```sh
+python3 gx_memory_convert.py --vram-native frame_00001800.vram-native --cram-native frame_00001800.cram-native --out-prefix frame_00001800
+python3 rage_vdp_capture.py --vram frame_00001800.vram --cram frame_00001800.cram --sat REAL_SATB_FROM_META --out exported
+python3 rage_vdp_groups.py --vram frame_00001800.vram --cram frame_00001800.cram --sat REAL_SATB_FROM_META --out candidates
+```
+
+The example frame and `REAL_SATB_FROM_META` are placeholders. Read the real numeric `satb` value from the same frame's `.meta.json` file. Never invent captures.
+
+### Verification
+
+- Clang builds a real upstream Genesis Plus GX shared library in CI; `retro_api_version()` returned 1 when loaded locally from the baseline build.
+- Tests cover VDP sprite decoding, native-packed palette conversion, sprite proximity clustering and source instrumentation. An end-to-end test compiles the exact native C memory-dump helper with Clang, produces native memory snapshots, converts VRAM/CRAM and verifies the exact colour and alpha in an exported PNG. **Test pixels are synthetic, not WWF Rage game pixels.**
+- **As of this handover: zero authentic full-body standing wrestlers verified.** A compatible USA Sega CD BIOS is not present in the supplied files or in the connected Drive searches, and actual game VRAM/CRAM has not been captured.
+
+No changes to the SWF Golden Master, CP380, gameplay or Royal Rumble.

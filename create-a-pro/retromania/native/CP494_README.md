@@ -57,3 +57,12 @@ real source artwork and authenticated gameplay contact and damage metadata.
 No automatic donor move certification or stock fallback occurs.
 
 Protected Golden Master / CP380 / Royal Rumble assets and code unchanged.
+
+### CP125 native ABI fingerprint (private full-header build)
+The original Golden Master header was locally inspected and compiled with
+`-DSWFRM_REQUIRE_GOLDEN_ABI=1`. Its exact native C measurements are:
+`sizeof(eng_state)=4568`, `sizeof(eng_obj)=296`,
+`offsetof(eng_state,obj)=36`, `scene=24`, `rumble_phase=4052`,
+`offsetof(eng_obj,wrestler)=4`, `hp=90`, `state=32`, `frame=36`.
+Any layout drift now causes a **compile-time failure** on private actual-engine
+builds; public CI deliberately uses a test-only fixture without this macro.

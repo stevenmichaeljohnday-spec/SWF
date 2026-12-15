@@ -4,6 +4,21 @@
 #include <stdlib.h>
 #define SWFRM_LIVE_RGBA_BYTES ((size_t)SWFRM_STAGE_W*SWFRM_STAGE_H*4u)
 
+/* Built only against the actual user-supplied CP125 native/src/engine.h.
+ * A lightweight CI projection may compile the algorithm, but MUST NOT claim
+ * the production eng_state ABI unless these original offsets all match. */
+#if defined(SWFRM_REQUIRE_GOLDEN_ABI)
+_Static_assert(sizeof(eng_state)==4568u,"CP125 eng_state layout drift");
+_Static_assert(sizeof(eng_obj)==296u,"CP125 eng_obj stride drift");
+_Static_assert(offsetof(eng_state,obj)==36u,"CP125 eng_state obj offset drift");
+_Static_assert(offsetof(eng_state,scene)==24u,"CP125 scene offset drift");
+_Static_assert(offsetof(eng_state,rumble_phase)==4052u,"CP125 rumble offset drift");
+_Static_assert(offsetof(eng_obj,wrestler)==4u,"CP125 wrestler offset drift");
+_Static_assert(offsetof(eng_obj,hp)==90u,"CP125 HP offset drift");
+_Static_assert(offsetof(eng_obj,state)==32u,"CP125 state offset drift");
+_Static_assert(offsetof(eng_obj,frame)==36u,"CP125 animation frame offset drift");
+#endif
+
 static int is_safe_ring(const eng_state *st){
  /* Scene zero is the original in-ring gameplay scene. Do not allow
   * intros, campaign scene switches, or active rumble state. */

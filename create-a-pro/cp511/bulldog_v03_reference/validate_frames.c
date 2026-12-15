@@ -1,0 +1,7 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+static uint32_t be32(const unsigned char *p){return ((uint32_t)p[0]<<24)|((uint32_t)p[1]<<16)|((uint32_t)p[2]<<8)|p[3];}
+static int png(const char *path,uint32_t w,uint32_t h){unsigned char x[33];FILE*f=fopen(path,"rb");if(!f){fprintf(stderr,"MISSING %s\n",path);return 0;}size_t n=fread(x,1,33,f);fclose(f);if(n<33||memcmp(x,"\x89PNG\r\n\x1a\n",8)||be32(x+8)!=13||memcmp(x+12,"IHDR",4)||be32(x+16)!=w||be32(x+20)!=h||x[25]!=6){fprintf(stderr,"BAD_PNG %s\n",path);return 0;}return 1;}
+int main(int argc,char**argv){if(argc!=2)return 2;char path[1024];snprintf(path,sizeof(path),"%s/approved_master_bulldog_v4.png",argv[1]);if(!png(path,52,94))return 1;snprintf(path,sizeof(path),"%s/frame_manifest.csv",argv[1]);FILE*f=fopen(path,"r");if(!f)return 1;char line[4096];if(!fgets(line,sizeof(line),f)){fclose(f);return 1;}int count=0,move[4]={0};const char *nm[]={"running_powerslam","gorilla_press","delayed_vertical_suplex","piledriver"};while(fgets(line,sizeof(line),f)){char*q=strchr(line,',');if(!q){fclose(f);return 1;}*q=0;int m=-1;for(int i=0;i<4;i++)if(strcmp(nm[i],line)==0)m=i;if(m<0){fclose(f);return 1;}move[m]++;char*p=strstr(q+1,"frames/");if(!p){fclose(f);return 1;}char*end=strchr(p,',');if(!end){fclose(f);return 1;}*end=0;snprintf(path,sizeof(path),"%s/%s",argv[1],p);if(!png(path,192,192)){fclose(f);return 1;}count++;}fclose(f);if(count!=74||move[0]!=27||move[1]!=14||move[2]!=12||move[3]!=21)return 1;printf("PASS: native PNG geometry and 74 RGBA action frames\n");return 0;}

@@ -1,0 +1,36 @@
+{
+  "stage": "V0.3 motion reference draft",
+  "master": "approved_master_bulldog_v4.png",
+  "master_sha256": "7c79c368cb2ff22d7703169baa61deb94ebbe9149bdb963dc6bf39f9fad68a83",
+  "sources": [
+    {
+      "move": "running_powerslam",
+      "source_original": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Original/SpriteSheets/0033_animal_sprites_RunningPowerslam.png",
+      "source_approved": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Approved/AnimationSheets/0033_animal_sprites_RunningPowerslam.png",
+      "performer_frames": 14,
+      "recipient_frames": 13
+    },
+    {
+      "move": "gorilla_press",
+      "source_original": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Original/SpriteSheets/0016_animal_sprites_GorillaPress.png",
+      "source_approved": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Approved/AnimationSheets/0016_animal_sprites_GorillaPress.png",
+      "performer_frames": 8,
+      "recipient_frames": 6
+    },
+    {
+      "move": "delayed_vertical_suplex",
+      "source_original": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Original/SpriteSheets/0038_animal_sprites_VerticalSuplex.png",
+      "source_approved": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Approved/AnimationSheets/0038_animal_sprites_VerticalSuplex.png",
+      "performer_frames": 6,
+      "recipient_frames": 6
+    },
+    {
+      "move": "piledriver",
+      "source_original": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Original/SpriteSheets/0076_austin_idol_TombstonePiledriver.png",
+      "source_approved": "CP510/WrestlerFactory/ReferenceLibraries/RetroMania/Approved/AnimationSheets/0076_austin_idol_TombstonePiledriver.png",
+      "performer_frames": 11,
+      "recipient_frames": 10
+    }
+  ],
+  "caveat": "Recoloured donor poses, not yet fully original Bulldog anatomical, facial, Union Jack costume, paired contact, or game-certified frames."
+}

@@ -19,6 +19,41 @@ jobs:
             tools/donors/ocean_amiga/wrestlemania_1991/wm91_unpack.c -o /tmp/wm91_decoder
           clang -std=c11 -O2 -S -emit-llvm \
             tools/donors/ocean_amiga/wrestlemania_1991/wm91_unpack.c -o /tmp/wm91_decoder.ll
+      - name: Strict Clang LLVM original sprite-part reconstruction
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_native_parts.c -o /tmp/wm91_native_parts
+          clang -std=c11 -O2 -S -emit-llvm \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_native_parts.c -o /tmp/wm91_native_parts.ll
+          python3 - <<'PY'
+          from pathlib import Path
+          blob=bytes([0]*24)+bytes(((i*73+i//19)&255) for i in range(91008))
+          assert len(blob)==91032
+          Path('/tmp/wm91_synthetic_bank.bin').write_bytes(blob)
+          PY
+          /tmp/wm91_native_parts /tmp/wm91_synthetic_bank.bin /tmp/wm91_native_parts_actual.bin | grep SWF_WM91_NATIVE_PIXEL_PARTS_PASS
+          python3 - <<'PY'
+          from pathlib import Path
+          src=Path('/tmp/wm91_synthetic_bank.bin').read_bytes()
+          expected=bytearray(158*36*32)
+          for n in range(158):
+              for y in range(36):
+                  row=src[24+(n*36+y)*16:24+(n*36+y+1)*16]
+                  for x in range(32):
+                      px=0
+                      for plane in range(4):
+                          px|=((row[plane*4+x//8]>>(7-x%8))&1)<<plane
+                      expected[(n*36+y)*32+x]=px
+          observed=Path('/tmp/wm91_native_parts_actual.bin').read_bytes()
+          assert observed==expected, 'native C sprite pixel mismatch'
+          print('SWF_WM91_PIXEL_BITS_INDEPENDENT_PASS',len(observed))
+          PY
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Werror -pedantic \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_native_parts.c -o /tmp/wm91_parts_sanitized
+          /tmp/wm91_parts_sanitized /tmp/wm91_synthetic_bank.bin /tmp/wm91_parts_sanitized_out.bin
+          cmp /tmp/wm91_native_parts_actual.bin /tmp/wm91_parts_sanitized_out.bin
       - name: Independently constructed literal stream — exact pixel byte test
         run: |
           set -euo pipefail
@@ -91,11 +126,25 @@ jobs:
             -postScript VerifyWM91NativeDecoder.java \
             2>&1 | tee /tmp/wm91_ghidra/headless.log
           grep -q SWF_WM91_GHIDRA_NATIVE_DECODER_PASS /tmp/wm91_ghidra/headless.log
+      - name: Ghidra analysis of native sprite-part decoder
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_native_parts.c \
+            -o /tmp/wm91_ghidra/native_sprite_parts
+          /tmp/wm91_ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/wm91_ghidra/project WM91PARTS \
+            -import /tmp/wm91_ghidra/native_sprite_parts \
+            -analysisTimeoutPerFile 180 \
+            -scriptPath "$GITHUB_WORKSPACE/tools/donors/ocean_amiga/wrestlemania_1991" \
+            -postScript VerifyWM91NativeSpriteParts.java \
+            2>&1 | tee /tmp/wm91_ghidra/native_parts_headless.log
+          grep -q SWF_WM91_GHIDRA_NATIVE_PARTS_PASS /tmp/wm91_ghidra/native_parts_headless.log
       - name: Archive Ghidra verification log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wm91-headless-ghidra-native-decoder
-          path: /tmp/wm91_ghidra/headless.log
+          path: /tmp/wm91_ghidra/*.log
           retention-days: 14
           if-no-files-found: ignore

@@ -15,13 +15,13 @@ AJPW,13,Dan Spivey,NO,,not yet matched (does not establish art absent),Arcade Hi
 AJPW,14,Steve Williams,NO,,not yet matched (does not establish art absent),Arcade History 1993 roster listing
 AJPW,15,The Patriot,NO,,not yet matched (does not establish art absent),Arcade History 1993 roster listing
 AJPW,16,Johnny Ace,NO,,not yet matched (does not establish art absent),Arcade History 1993 roster listing
-NJPW,1,Jushin Thunder Liger,YES,NJPW_Jushin_Thunder_Liger_in_ring_standing_BODY_ONLY.png,confirmed original VADER vs LIGER HUD -> same-frame Mesen sprite viewer 50x73 RGBA,Source NJPW 1993 ROM + Mesen source evidence CP11
-NJPW,2,Hiroshi Hase,NO,,not yet matched (does not establish art absent),GameFAQs 2025 FAQ roster selection order
-NJPW,3,The Great Muta,NO,,named introduction captured; no linked idle PNG,GameFAQs 2025 FAQ roster selection order
-NJPW,4,Riki Choshu,NO,NJPW_black_trunks_new_single_frame.png,strong attire match to named introduction; direct character-memory mapping pending,GameFAQs 2025 FAQ roster selection order
-NJPW,5,Big Van Vader,YES,NJPW_Big_Van_Vader_in_ring_standing_BODY_ONLY.png,confirmed original player select -> VADER vs LIGER match -> Mesen Sprite Viewer 50x87 RGBA; entrance armour preserved separately,Source NJPW 1993 ROM + Mesen source evidence CP11
-NJPW,6,Scott Norton,YES,NJPW_blue_singlet_standing.png,identified PNG,GameFAQs 2025 FAQ roster selection order
-NJPW,7,Tony Halme,NO,,not yet matched (does not establish art absent),GameFAQs 2025 FAQ roster selection order
-NJPW,8,Tatsumi Fujinami,NO,,named introduction captured; no linked idle PNG,GameFAQs 2025 FAQ roster selection order
-NJPW,9,Shinya Hashimoto,NO,,not yet matched (does not establish art absent),GameFAQs 2025 FAQ roster selection order
-NJPW,10,Masahiro Chono,NO,,not yet matched (does not establish art absent),GameFAQs 2025 FAQ roster selection order
+NJPW,1,Jushin Thunder Liger,YES,NJPW_Jushin_Thunder_Liger_in_ring_standing_ROM_native.png,confirmed original ROM JUSHIN THUNDER LIGER vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,2,Hiroshi Hase,YES,NJPW_Hiroshi_Hase_in_ring_standing_ROM_native.png,confirmed original ROM HIROSHI HASE vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,3,The Great Muta,YES,NJPW_The_Great_Muta_in_ring_standing_ROM_native.png,confirmed original ROM THE GREAT MUTA vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,4,Riki Choshu,YES,NJPW_Riki_Choshu_in_ring_standing_ROM_native.png,confirmed original ROM RIKI CHOSHU vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,5,Big Van Vader,YES,NJPW_Big_Van_Vader_in_ring_standing_ROM_native.png,confirmed original ROM BIG VAN VADER vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,6,Scott Norton,YES,NJPW_Scott_Norton_in_ring_standing_ROM_native.png,confirmed original ROM SCOTT NORTON vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,7,Tony Halme,YES,NJPW_Tony_Halme_in_ring_standing_ROM_native.png,confirmed original ROM TONY HALME vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,8,Tatsumi Fujinami,YES,NJPW_Tatsumi_Fujinami_in_ring_standing_ROM_native.png,confirmed original ROM TATSUMI FUJINAMI vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,9,Shinya Hashimoto,YES,NJPW_Shinya_Hashimoto_in_ring_standing_ROM_native.png,confirmed original ROM SHINYA HASHIMOTO vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12
+NJPW,10,Masahiro Chono,YES,NJPW_Masahiro_Chono_in_ring_standing_ROM_native.png,confirmed original ROM MASAHIRO CHONO vs LIGER match HUD and direct frame3600 VRAM OAM CGRAM body extraction; native original palette and transparent PNG,Source NJPW 1993 ROM original named match CP12

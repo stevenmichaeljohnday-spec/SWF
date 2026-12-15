@@ -3,7 +3,8 @@
 import json, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
-from ajpw_sprite_reconstruct import load,composite,render_obj
+from ajpw_sprite_reconstruct import load,composite,render_obj,expand5
+assert [expand5(x) for x in (0, 10, 18, 25, 31)] == [0, 82, 148, 206, 255], 'SNES 5-bit colour bit replication'
 def solid(vram,a,value):
     for row in range(8):
         for bit,off in enumerate((row*2,row*2+1,16+row*2,17+row*2)):

@@ -1,0 +1,101 @@
+name: WWF WrestleMania 1991 source decoder — Clang LLVM Ghidra
+on:
+  push:
+    paths:
+      - 'tools/donors/ocean_amiga/wrestlemania_1991/**'
+      - '.github/workflows/wm91-sprite-source-recovery-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang native decoder build and LLVM IR
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_unpack.c -o /tmp/wm91_decoder
+          clang -std=c11 -O2 -S -emit-llvm \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_unpack.c -o /tmp/wm91_decoder.ll
+      - name: Independently constructed literal stream — exact pixel byte test
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import struct
+          bits=[0,0,0,0,0]+list(map(int,'01000001'))
+          word=sum(bit<<i for i,bit in enumerate(bits))+(1<<len(bits))
+          with open('/tmp/wm91_fixture.bin','wb') as f:
+              f.write(struct.pack('>III',4,1,word)+struct.pack('>I',word))
+          with open('/tmp/wm91_expect.bin','wb') as f: f.write(b'A')
+          PY
+          /tmp/wm91_decoder /tmp/wm91_fixture.bin 0 /tmp/wm91_actual.bin | grep SWF_WM91_BLOCK_PASS
+          cmp /tmp/wm91_expect.bin /tmp/wm91_actual.bin
+          cp /tmp/wm91_fixture.bin /tmp/wm91_corrupt.bin
+          python3 - <<'PY'
+          p='/tmp/wm91_corrupt.bin'
+          with open(p,'r+b') as f:
+              f.seek(15)
+              b=f.read(1)
+              f.seek(15)
+              f.write(bytes([b[0]^1]))
+          PY
+          if /tmp/wm91_decoder /tmp/wm91_corrupt.bin 0 /tmp/wm91_no.png; then
+              echo 'ERROR: corrupt compressed block was incorrectly accepted'
+              exit 1
+          fi
+      - name: AddressSanitizer UndefinedBehaviorSanitizer
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Werror -pedantic \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_unpack.c -o /tmp/wm91_sanitized
+          /tmp/wm91_sanitized /tmp/wm91_fixture.bin 0 /tmp/wm91_actual_san.bin
+          cmp /tmp/wm91_expect.bin /tmp/wm91_actual_san.bin
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Compile debug-native decoder for Ghidra
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y clang
+          mkdir -p /tmp/wm91_ghidra
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_unpack.c \
+            -o /tmp/wm91_ghidra/native_decoder
+      - name: Download official Ghidra 12.2 (checksum pinned)
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/wm91_ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/wm91_ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/wm91_ghidra/ghidra.zip -d /tmp/wm91_ghidra
+      - name: Headless Ghidra structural validation of native decoder
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/wm91_ghidra/project
+          /tmp/wm91_ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/wm91_ghidra/project WM91 \
+            -import /tmp/wm91_ghidra/native_decoder \
+            -analysisTimeoutPerFile 180 \
+            -scriptPath "$GITHUB_WORKSPACE/tools/donors/ocean_amiga/wrestlemania_1991" \
+            -postScript VerifyWM91NativeDecoder.java \
+            2>&1 | tee /tmp/wm91_ghidra/headless.log
+          grep -q SWF_WM91_GHIDRA_NATIVE_DECODER_PASS /tmp/wm91_ghidra/headless.log
+      - name: Archive Ghidra verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wm91-headless-ghidra-native-decoder
+          path: /tmp/wm91_ghidra/headless.log
+          retention-days: 14
+          if-no-files-found: ignore

@@ -58,7 +58,7 @@ jobs:
             /tmp/swf-cp511-ghidra/project CP511 \
             -import /tmp/swf-cp511-ghidra/native-probe \
             -analysisTimeoutPerFile 240 \
-            -scriptPath "\${GITHUB_WORKSPACE}/create-a-pro/cp511" \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp511" \
             -postScript VerifyCP511RuntimeGate.java \
             2>&1 | tee /tmp/swf-cp511-ghidra/headless.log
           grep -q SWF_CP511_GHIDRA_STRUCTURE_PASS /tmp/swf-cp511-ghidra/headless.log

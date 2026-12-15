@@ -15,7 +15,7 @@ AJPW,13,Dan Spivey,NO,,not yet matched (does not establish art absent),Arcade Hi
 AJPW,14,Steve Williams,NO,,not yet matched (does not establish art absent),Arcade History 1993 roster listing
 AJPW,15,The Patriot,NO,,not yet matched (does not establish art absent),Arcade History 1993 roster listing
 AJPW,16,Johnny Ace,NO,,not yet matched (does not establish art absent),Arcade History 1993 roster listing
-NJPW,1,Jushin Thunder Liger,NO,,not yet matched (does not establish art absent),GameFAQs 2025 FAQ roster selection order
+NJPW,1,Jushin Thunder Liger,YES,NJPW_Jushin_Thunder_Liger_in_ring_standing_BODY_ONLY.png,confirmed original VADER vs LIGER HUD -> same-frame Mesen sprite viewer 50x73 RGBA,Source NJPW 1993 ROM + Mesen source evidence CP11
 NJPW,2,Hiroshi Hase,NO,,not yet matched (does not establish art absent),GameFAQs 2025 FAQ roster selection order
 NJPW,3,The Great Muta,NO,,named introduction captured; no linked idle PNG,GameFAQs 2025 FAQ roster selection order
 NJPW,4,Riki Choshu,NO,NJPW_black_trunks_new_single_frame.png,strong attire match to named introduction; direct character-memory mapping pending,GameFAQs 2025 FAQ roster selection order

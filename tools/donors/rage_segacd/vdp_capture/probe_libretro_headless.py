@@ -10,6 +10,8 @@ import ctypes as C
 import os
 import struct
 import sys
+from PIL import Image
+import numpy as np
 from pathlib import Path
 
 class GameInfo(C.Structure):
@@ -46,7 +48,7 @@ def read_input_schedule(path):
         result.append((begin,end,{BUTTONS[b] for b in names}))
     return result
 
-def run(core_path,output_dir,rom_path=None,frames=5,schedule=None):
+def run(core_path,output_dir,rom_path=None,frames=5,schedule=None,capture_interval=60,screen_interval=120,quiet=False):
     output_dir.mkdir(parents=True,exist_ok=True)
     bios_dir=output_dir/"system";bios_dir.mkdir(exist_ok=True)
     if rom_path is None:
@@ -54,16 +56,39 @@ def run(core_path,output_dir,rom_path=None,frames=5,schedule=None):
         synthetic_idle_rom(rom_path)
     os.environ["RAGE_VDP_CAPTURE_DIR"]=str(output_dir)
     os.environ["RAGE_VDP_FIRST_FRAME"]="1"
-    os.environ["RAGE_VDP_INTERVAL"]="1"
+    os.environ["RAGE_VDP_INTERVAL"]=str(capture_interval)
     lib=C.CDLL(str(core_path))
     active=set()
     schedule=schedule or []
+    frame_index=[0]
+    video_info={'pixel_format':0,'frames':0,'input_reads':0}
+    @VIDEO
+    def video_refresh(data,width,height,pitch):
+        video_info['frames']+=1
+        idx=frame_index[0]
+        if not idx or not data or not screen_interval or idx%screen_interval:
+            return
+        if width<1 or height<1 or pitch<width*2:return
+        rows=np.frombuffer(C.string_at(data,height*pitch),dtype=np.uint8).reshape(height,pitch)
+        if video_info['pixel_format']==1:
+            rgba=rows[:,:width*4].copy().view('<u4').reshape(height,width)
+            rgb=np.stack(((rgba>>16)&255,(rgba>>8)&255,rgba&255),axis=-1).astype(np.uint8)
+        else:
+            v=rows[:,:width*2].copy().view('<u2').reshape(height,width)
+            if video_info['pixel_format']==2:
+                rgb=np.stack((((v>>11)&31)*255//31,((v>>5)&63)*255//63,(v&31)*255//31),axis=-1).astype(np.uint8)
+            else:
+                rgb=np.stack((((v>>10)&31)*255//31,((v>>5)&31)*255//31,(v&31)*255//31),axis=-1).astype(np.uint8)
+        Image.fromarray(rgb,'RGB').save(output_dir/f'screen_{idx:08d}.png')
     @ENV
     def environment(cmd,data):
         if cmd in (9,31,30):
             C.cast(data,C.POINTER(C.c_char_p))[0]=str(bios_dir).encode()
             return True
-        if cmd==10:return True
+        if cmd==10:
+            video_info['pixel_format']=C.cast(data,C.POINTER(C.c_int))[0]
+            return video_info['pixel_format'] in (0,1,2)
+        if cmd==(51|0x10000):return True  # GET_INPUT_BITMASKS
         if cmd==15:return False
         if cmd==52:
             C.cast(data,C.POINTER(C.c_uint))[0]=1
@@ -75,8 +100,11 @@ def run(core_path,output_dir,rom_path=None,frames=5,schedule=None):
         return False
     @STATE
     def input_state(port,device,index,button):
-        return int(port==0 and device==1 and index==0 and button in active)
-    callbacks=(environment,VIDEO(lambda *_:None),SAMPLE(lambda *_:None),
+        if port!=0 or device!=1 or index!=0:return 0
+        if active:video_info['input_reads']+=1
+        if button==256:return sum(1<<b for b in active)
+        return int(button in active)
+    callbacks=(environment,video_refresh,SAMPLE(lambda *_:None),
                BATCH(lambda _,n:n),POLL(lambda:None),input_state)
     names=("retro_set_environment","retro_set_video_refresh",
            "retro_set_audio_sample","retro_set_audio_sample_batch",
@@ -94,12 +122,16 @@ def run(core_path,output_dir,rom_path=None,frames=5,schedule=None):
     okay=bool(lib.retro_load_game(C.byref(info)))
     print("loaded_game:",okay,flush=True)
     if okay:
+        lib.retro_set_controller_port_device.argtypes=[C.c_uint,C.c_uint]
+        lib.retro_set_controller_port_device(0,1)
         for frame in range(1,frames+1):
             active.clear()
             for begin,end,keys in schedule:
                 if begin<=frame<end:active.update(keys)
+            frame_index[0]=frame
             lib.retro_run()
-            print("frame",frame,flush=True)
+            if not quiet and (frame<=5 or frame%120==0 or frame==frames):print("frame",frame,flush=True)
+        print("active_frame_input_reads:",video_info['input_reads'],flush=True)
         lib.retro_unload_game()
     lib.retro_deinit()
     return okay
@@ -110,9 +142,12 @@ if __name__=="__main__":
     p.add_argument("rom",type=Path,nargs="?")
     p.add_argument("--frames",type=int,default=5)
     p.add_argument("--input-script",type=Path)
+    p.add_argument("--capture-every",type=int,default=60)
+    p.add_argument("--screen-every",type=int,default=120)
+    p.add_argument("--quiet",action="store_true")
     args=p.parse_args()
     if args.frames<1 or args.frames>200000:p.error("frames must be 1..200000")
     schedule=read_input_schedule(args.input_script)
     sys.exit(0 if run(args.core.resolve(),args.output.resolve(),
                       args.rom.resolve() if args.rom else None,
-                      args.frames,schedule) else 1)
+                      args.frames,schedule,args.capture_every,args.screen_every,args.quiet) else 1)

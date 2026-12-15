@@ -1,0 +1,33 @@
+name: CP497 RetroMania Donor Asset Inventory
+on:
+  push:
+    paths:
+      - 'tools/retromania/cp497_*'
+      - '.github/workflows/cp497-donor-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang C11 and source evidence tests
+        run: |
+          set -euo pipefail
+          cd tools/retromania
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic cp497_verify_inventory.c -o cp497_verify_inventory
+          python3 test_cp497_inventory.py
+      - name: AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          set -euo pipefail
+          cd tools/retromania
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Werror -pedantic cp497_verify_inventory.c -o cp497_verify_inventory
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 python3 test_cp497_inventory.py
+      - name: Generate LLVM IR
+        run: |
+          set -euo pipefail
+          cd tools/retromania
+          clang -std=c11 -O2 -S -emit-llvm cp497_verify_inventory.c -o /tmp/cp497_verify_inventory.ll
+          grep -q 'define.*@main' /tmp/cp497_verify_inventory.ll

@@ -1,0 +1,60 @@
+name: CP503 original-pixel donor audit Clang LLVM Ghidra
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/cp503/**'
+      - '.github/workflows/cp503-source-pixels-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-pixel-donor-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Strict Clang LLVM and exported source-pixel data cross-check
+        run: |
+          set -euo pipefail
+          root=create-a-pro/cp503
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic "$root/source/verify_pixel_evidence.c" -o /tmp/cp503_native_verify
+          clang -std=c11 -O2 -S -emit-llvm "$root/source/verify_pixel_evidence.c" -o /tmp/cp503_verify.ll
+          /tmp/cp503_native_verify "$root/outputs/pixel_validation_native.tsv"
+          python3 "$root/source/verify_export_consistency.py" "$root/outputs"
+          python3 "$root/source/test_native_validator.py" /tmp/cp503_native_verify "$root/outputs/pixel_validation_native.tsv"
+          python3 -m py_compile "$root/source/audit_role_pixels.py" "$root/source/make_candidate_gallery.py"
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer "$root/source/verify_pixel_evidence.c" -o /tmp/cp503_native_san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cp503_native_san "$root/outputs/pixel_validation_native.tsv"
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie "$root/source/verify_pixel_evidence.c" -o /tmp/cp503_debug_elf
+      - name: Fetch official checksum-pinned Ghidra 12.2
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/cp503_ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/cp503_ghidra.zip' | sha256sum --check
+          unzip -q /tmp/cp503_ghidra.zip -d /tmp
+      - name: Headless Ghidra native evidence validator analysis
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp503-gh-project
+          /tmp/ghidra_12.2_PUBLIC/support/analyzeHeadless /tmp/cp503-gh-project CP503_SOURCE_PIXELS \
+            -import /tmp/cp503_debug_elf -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp503/source" \
+            -postScript VerifyCP503PixelEvidence.java 2>&1 | tee /tmp/cp503-ghidra.log
+          grep -q SWF_CP503_GHIDRA_SOURCE_PIXEL_AUDIT_PASS /tmp/cp503-ghidra.log
+      - name: Retain LLVM IR and Ghidra verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp503-source-pixel-clang-llvm-ghidra
+          path: |
+            /tmp/cp503_verify.ll
+            /tmp/cp503-ghidra.log
+          retention-days: 30
+          if-no-files-found: ignore

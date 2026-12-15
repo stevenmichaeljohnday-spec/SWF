@@ -1,0 +1,39 @@
+name: AJPW source-original sprite candidate extraction
+on:
+  push:
+    paths:
+      - 'tools/donor_extractors/ajpw_memory_audit.c'
+      - 'tools/donor_extractors/test_ajpw_memory_audit.py'
+      - 'tools/donor_extractors/ajpw_sprite_reconstruct.py'
+      - 'tools/donor_extractors/test_ajpw_sprite_reconstruct.py'
+      - '.github/workflows/ajpw-sprite-extraction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-sprite-audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang python3-pil
+      - name: Strict C11 audit and synthetic sprite proof
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            tools/donor_extractors/ajpw_memory_audit.c -o /tmp/ajpw_memory_audit
+          python3 tools/donor_extractors/test_ajpw_memory_audit.py /tmp/ajpw_memory_audit
+          python3 tools/donor_extractors/test_ajpw_sprite_reconstruct.py
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm \
+            tools/donor_extractors/ajpw_memory_audit.c -o /tmp/ajpw_memory_audit.ll
+          test -s /tmp/ajpw_memory_audit.ll
+      - name: Address/undefined sanitizers
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/donor_extractors/ajpw_memory_audit.c -o /tmp/ajpw_memory_audit_san
+          python3 tools/donor_extractors/test_ajpw_memory_audit.py /tmp/ajpw_memory_audit_san

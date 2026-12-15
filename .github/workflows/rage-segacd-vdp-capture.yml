@@ -1,0 +1,44 @@
+name: Sega CD VDP capture tools (research only)
+
+on:
+  push:
+    branches: [research/rage-segacd-tile-decoder-2026-12-15]
+    paths:
+      - 'tools/donors/rage_segacd/vdp_capture/**'
+      - '.github/workflows/rage-segacd-vdp-capture.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-compile-emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Pillow
+        run: python3 -m pip install Pillow
+      - name: Run hardware-capture unit tests
+        run: |
+          cd tools/donors/rage_segacd/vdp_capture
+          python3 -m unittest -v test_vdp_capture test_vdp_groups
+      - name: Obtain Genesis Plus GX upstream source
+        run: git clone --depth=1 https://github.com/libretro/Genesis-Plus-GX.git upstream-emulator
+      - name: Compile Sega CD-capable libretro core
+        run: make -C upstream-emulator -f Makefile.libretro -j2
+      - name: Verify built artifact
+        run: |
+          file upstream-emulator/genesis_plus_gx_libretro.so
+          ldd upstream-emulator/genesis_plus_gx_libretro.so
+      - name: Archive emulator core (BIOS and game not included)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sega-cd-genesis-plus-gx-research-linux
+          path: upstream-emulator/genesis_plus_gx_libretro.so
+          if-no-files-found: error

@@ -4,6 +4,8 @@ Without a ROM path uses a self-generated tiny original test cartridge.
 No WWE graphics, BIOS or commercial ROMs are bundled.
 Usage: python3 probe_libretro_headless.py core.so output_dir [game.cue]
 """
+import argparse
+import json
 import ctypes as C
 import os
 import struct
@@ -28,7 +30,23 @@ def synthetic_idle_rom(path):
     r[0x1f0:0x1f3]=b"U  "
     r[0x200:0x202]=bytes((0x60,0xfe))
     path.write_bytes(r)
-def run(core_path,output_dir,rom_path=None,frames=5):
+BUTTONS={"B":0,"Y":1,"SELECT":2,"START":3,"UP":4,"DOWN":5,"LEFT":6,"RIGHT":7,"A":8,"X":9,"L":10,"R":11}
+
+def read_input_schedule(path):
+    if path is None:return []
+    values=json.loads(Path(path).read_text())
+    if not isinstance(values,list):raise ValueError("Expected JSON list of input events")
+    result=[]
+    for event in values:
+        begin=int(event["start"]);end=int(event["end"])
+        if begin<1 or end<=begin:raise ValueError("Input frames must be 1-based [start,end)")
+        names=event["buttons"]
+        if not isinstance(names,list) or any(b not in BUTTONS for b in names):
+            raise ValueError("Unknown controller button")
+        result.append((begin,end,{BUTTONS[b] for b in names}))
+    return result
+
+def run(core_path,output_dir,rom_path=None,frames=5,schedule=None):
     output_dir.mkdir(parents=True,exist_ok=True)
     bios_dir=output_dir/"system";bios_dir.mkdir(exist_ok=True)
     if rom_path is None:
@@ -38,6 +56,8 @@ def run(core_path,output_dir,rom_path=None,frames=5):
     os.environ["RAGE_VDP_FIRST_FRAME"]="1"
     os.environ["RAGE_VDP_INTERVAL"]="1"
     lib=C.CDLL(str(core_path))
+    active=set()
+    schedule=schedule or []
     @ENV
     def environment(cmd,data):
         if cmd in (9,31,30):
@@ -53,8 +73,11 @@ def run(core_path,output_dir,rom_path=None,frames=5):
             C.cast(data,C.POINTER(C.c_bool))[0]=False
             return True
         return False
+    @STATE
+    def input_state(port,device,index,button):
+        return int(port==0 and device==1 and index==0 and button in active)
     callbacks=(environment,VIDEO(lambda *_:None),SAMPLE(lambda *_:None),
-               BATCH(lambda _,n:n),POLL(lambda:None),STATE(lambda *_:0))
+               BATCH(lambda _,n:n),POLL(lambda:None),input_state)
     names=("retro_set_environment","retro_set_video_refresh",
            "retro_set_audio_sample","retro_set_audio_sample_batch",
            "retro_set_input_poll","retro_set_input_state")
@@ -71,14 +94,25 @@ def run(core_path,output_dir,rom_path=None,frames=5):
     okay=bool(lib.retro_load_game(C.byref(info)))
     print("loaded_game:",okay,flush=True)
     if okay:
-        for frame in range(frames):
+        for frame in range(1,frames+1):
+            active.clear()
+            for begin,end,keys in schedule:
+                if begin<=frame<end:active.update(keys)
             lib.retro_run()
-            print("frame",frame+1,flush=True)
+            print("frame",frame,flush=True)
         lib.retro_unload_game()
     lib.retro_deinit()
     return okay
 if __name__=="__main__":
-    core=Path(sys.argv[1]).resolve()
-    out=Path(sys.argv[2]).resolve()
-    rom=Path(sys.argv[3]).resolve() if len(sys.argv)>3 else None
-    sys.exit(0 if run(core,out,rom) else 1)
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("core",type=Path)
+    p.add_argument("output",type=Path)
+    p.add_argument("rom",type=Path,nargs="?")
+    p.add_argument("--frames",type=int,default=5)
+    p.add_argument("--input-script",type=Path)
+    args=p.parse_args()
+    if args.frames<1 or args.frames>200000:p.error("frames must be 1..200000")
+    schedule=read_input_schedule(args.input_script)
+    sys.exit(0 if run(args.core.resolve(),args.output.resolve(),
+                      args.rom.resolve() if args.rom else None,
+                      args.frames,schedule) else 1)

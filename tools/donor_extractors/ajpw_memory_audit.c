@@ -6,7 +6,7 @@
 static int load(const char *path, uint8_t *buf, size_t n) {
     FILE *f = fopen(path, "rb");
     if (!f) { perror(path); return 0; }
-    size_t got = fread(buf, 1, n);
+    size_t got = fread(buf, 1, n, f);
     int extra = fgetc(f);
     int err = ferror(f);
     fclose(f);

@@ -1,0 +1,80 @@
+name: Ocean Amiga verified original-colour wrestler reference retrieval
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ocean-amiga-colour-reference.yml'
+permissions:
+  contents: read
+jobs:
+  collect-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve only linked source-pixel PNGs from Codetapper Amiga graphics archive
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ocean_references
+          python3 - <<'PY'
+          from urllib.request import Request,urlopen
+          from urllib.parse import urljoin,urlparse
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from hashlib import sha256
+          import json,struct,time
+          base="https://codetapper.com/amiga/rips/wwf-european-rampage-tour/"
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  d=dict(attrs)
+                  for attr in ('href','src'):
+                      if attr in d and d[attr].lower().endswith(".png"):
+                          self.links.append(d[attr])
+          def retrieve(url):
+              req=Request(url, headers={"User-Agent":"Mozilla/5.0 SWF-Donor-Research/1.0"})
+              with urlopen(req,timeout=35) as fp:
+                  return fp.read()
+          document=retrieve(base).decode('utf8','replace')
+          parser=Links()
+          parser.feed(document)
+          directory=Path('/tmp/ocean_references')
+          records=[]
+          targets=sorted({urljoin(base,ref) for ref in parser.links
+                          if '/wrestlers/' in ref and ref.lower().endswith('.png')})
+          print("Discovered linked wrestler PNGs",len(targets))
+          for url in targets:
+              if urlparse(url).hostname!="codetapper.com":
+                  raise RuntimeError("Unexpected host "+url)
+              name=Path(urlparse(url).path).name
+              if not name.replace("_","").replace("-","").replace(".png","").isalnum():
+                  raise ValueError("Unsafe filename "+name)
+              blob=retrieve(url)
+              if len(blob)<33 or blob[:8]!=bytes.fromhex("89504e470d0a1a0a") or blob[12:16]!=b'IHDR':
+                  raise RuntimeError("Not a valid PNG header "+name)
+              width,height=struct.unpack_from(">II",blob,16)
+              if not(8<=width<=16000 and 8<=height<=16000):
+                  raise ValueError("Invalid geometry "+name)
+              (directory/name).write_bytes(blob)
+              entry={"file":name,"source_url":url,"sha256":sha256(blob).hexdigest(),
+                     "size":len(blob),"width":width,"height":height}
+              records.append(entry)
+              print(json.dumps(entry,sort_keys=True))
+          if len(records)<10:
+              raise RuntimeError("Expected at least ten genuine linked wrestler images; found "+str(len(records)))
+          (directory/"SOURCE_MANIFEST.json").write_text(json.dumps(records,indent=2)+"\n")
+          (directory/"README.txt").write_text(
+              "Research references: exact unmodified PNGs linked from Codetapper's Amiga Site.\n"+
+              "Original site: "+base+"\n"+
+              "These are pre-existing archival rips, not frames independently decoded from SWF Amiga binaries.\n"+
+              "Preserve creator attribution, original PNG bytes, names and SHA256. Not for embedding in game.\n")
+          PY
+      - name: Upload source-pixel image reference archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocean-amiga-codetapper-unaltered-pixel-reference
+          path: /tmp/ocean_references/
+          if-no-files-found: error
+          retention-days: 14

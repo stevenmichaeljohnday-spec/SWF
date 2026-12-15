@@ -31,3 +31,10 @@ Original Golden Master CP125, CP380 Arcade Master and Royal Rumble unchanged. No
 ## Next milestone
 
 CP499 next acceptance: donor visibility states and native runtime insertion, cross-room layout transitions and original layer depth under real actor movement. CP500 should only be issued for independently verified feature-complete milestone, not administrative packaging.
+
+## Mirrored artifact and independent readback (15 December 2026)
+- Google Drive CP499 eight-scene native source package: https://drive.google.com/file/d/1HjoPmLfFiuthiCEYlAiBv2xChP0UDnom/view
+- Archive: `SWF_CP499_Native_SDL2_Eight_Arena_Source_Pixel_WIP.zip`, SHA-256 `5ea13fbf646b22f002278abae7e2d896c73946a5a46258be51b993d0a3561636`, 15,583,431 bytes.
+- Original Google Drive upload was downloaded again and matched byte-for-byte by SHA256. ZIP integrity test passed. Source package includes 8 native depth-ordered RGBA sprite packets, manifest SHA256 records, eight source preview composites, and Clang/SDL2/LLVM/Ghidra implementation/test sources.
+- GitHub native SDL2/LLVM/Ghidra workflow: https://github.com/stevenmichaeljohnday-spec/SWF/actions/runs/49533142538 . Run was queued when this record was written; **do not represent it as a passed Ghidra certification until checks and raw logs confirm it**.
+- Native local pixel equivalence: 8 × 1,209,600 pixels = 9,676,800 tested pixels, 0 differing against CP499 **source-compositor** reference. Two nonexternal atlas references unresolved (TMG sprite 12762, Retro World Expo sprite 17505), so actual donor runtime equivalence remains unknown.

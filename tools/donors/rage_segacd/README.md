@@ -47,3 +47,10 @@ python3 rage_pose_probe.py --tab-dir original --decoded-dir decoded --out diagno
 ```
 
 Dependencies for Python image diagnostics: `Pillow`. The original palette is not used; colours are an explicit synthetic debugging palette.
+
+
+### Source provenance and sanitizer validation
+
+- Added `rage_iso9660_verify.py`: enumerates the original Sega CD raw Mode-1/2352 ISO9660 file records and checks each extracted character file against the corresponding original disc extent. **42/42 original .CHR/.TAB files byte-identical; 0 missing, 0 mismatches.**
+- Rebuilt the C tile decoder with **Clang AddressSanitizer and UndefinedBehaviorSanitizer** and processed all 21 character assets without sanitizer errors.
+- The local research bundle includes the 21-character UNVERIFIED pose-zero diagnostic sheet, individual geometry probes, edge-continuity scores, and the original-ISO comparison manifest. **There is still no visually approved standing-wrestler sprite.**

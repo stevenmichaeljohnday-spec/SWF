@@ -51,7 +51,29 @@ jobs:
               name=Path(urlparse(url).path).name
               if not name.replace("_","").replace("-","").replace(".png","").isalnum():
                   raise ValueError("Unsafe filename "+name)
-              blob=retrieve(url)
+              from urllib.error import HTTPError, URLError
+              part=urlparse(url).path
+              suffix=part.split('/assets/',1)[-1] if '/assets/' in part else ''
+              candidates=[url]
+              if suffix:
+                  for prefix in ('https://codetapper.com/assets/','https://codetapper.com/amiga/assets/',
+                                 'https://codetapper.com/amiga/rips/assets/',
+                                 'https://www.codetapper.com/assets/',
+                                 'https://www.codetapper.com/amiga/rips/wwf-european-rampage-tour/assets/'):
+                      candidates.append(prefix+suffix)
+              candidates.extend([url.replace('/assets/','/images/'),
+                                 url.replace('https://codetapper.com/','https://www.codetapper.com/')])
+              blob=None
+              for candidate in dict.fromkeys(candidates):
+                  try:
+                      blob=retrieve(candidate)
+                      print("Downloaded",name,"from",candidate)
+                      url=candidate
+                      break
+                  except (HTTPError,URLError) as err:
+                      print("Asset candidate failed",candidate,str(err))
+              if blob is None:
+                  raise RuntimeError("No available original source PNG at known asset paths: "+name)
               if len(blob)<33 or blob[:8]!=bytes.fromhex("89504e470d0a1a0a") or blob[12:16]!=b'IHDR':
                   raise RuntimeError("Not a valid PNG header "+name)
               width,height=struct.unpack_from(">II",blob,16)

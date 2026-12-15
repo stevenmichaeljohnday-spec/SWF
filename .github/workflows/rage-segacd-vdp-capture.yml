@@ -41,6 +41,14 @@ jobs:
           file upstream-emulator/genesis_plus_gx_libretro.so
           ldd upstream-emulator/genesis_plus_gx_libretro.so
           nm -D upstream-emulator/genesis_plus_gx_libretro.so | grep ' retro_run$'
+      - name: Prove captured native VDP memory from an executing emulator
+        run: |
+          python3 tools/donors/rage_segacd/vdp_capture/probe_libretro_headless.py "$PWD/upstream-emulator/genesis_plus_gx_libretro.so" "$RUNNER_TEMP/rage-vdp-probe"
+          test -s "$RUNNER_TEMP/rage-vdp-probe/frame_00000005.vram-native"
+          test -s "$RUNNER_TEMP/rage-vdp-probe/frame_00000005.cram-native"
+          python3 tools/donors/rage_segacd/vdp_capture/gx_memory_convert.py --vram-native "$RUNNER_TEMP/rage-vdp-probe/frame_00000005.vram-native" --cram-native "$RUNNER_TEMP/rage-vdp-probe/frame_00000005.cram-native" --out-prefix "$RUNNER_TEMP/rage-vdp-probe/frame_00000005"
+          python3 tools/donors/rage_segacd/vdp_capture/rage_vdp_capture.py --vram "$RUNNER_TEMP/rage-vdp-probe/frame_00000005.vram" --cram "$RUNNER_TEMP/rage-vdp-probe/frame_00000005.cram" --sat 0x0 --out "$RUNNER_TEMP/rage-vdp-probe/rendered"
+          test -s "$RUNNER_TEMP/rage-vdp-probe/rendered/VDP_original_sprite_layers.png"
       - name: Archive complete modified emulator source under upstream licence
         run: |
           tar --exclude=.git -czf upstream-emulator-instrumented-source.tar.gz upstream-emulator/

@@ -24,21 +24,31 @@ jobs:
           python-version: '3.12'
       - name: Install Pillow
         run: python3 -m pip install Pillow
-      - name: Run hardware-capture unit tests
+      - name: Run all VDP extraction and instrumentation tests
         run: |
           cd tools/donors/rage_segacd/vdp_capture
-          python3 -m unittest -v test_vdp_capture test_vdp_groups
-      - name: Obtain Genesis Plus GX upstream source
+          python3 -m unittest -v test_vdp_capture test_vdp_groups test_gx_memory_convert test_patch_gx_capture
+      - name: Obtain original Genesis Plus GX source
         run: git clone --depth=1 https://github.com/libretro/Genesis-Plus-GX.git upstream-emulator
-      - name: Compile Sega CD-capable libretro core
-        run: make -C upstream-emulator -f Makefile.libretro -j2
-      - name: Verify built artifact
+      - name: Instrument capture within isolated emulator clone
+        run: |
+          python3 tools/donors/rage_segacd/vdp_capture/patch_gx_capture.py --file upstream-emulator/libretro/libretro.c
+          grep -q 'swf_vdp_dump_if_requested();' upstream-emulator/libretro/libretro.c
+      - name: Compile Sega CD capable core with Clang
+        run: make -C upstream-emulator -f Makefile.libretro -j2 CC=clang
+      - name: Verify executable and exported capture mechanism
         run: |
           file upstream-emulator/genesis_plus_gx_libretro.so
           ldd upstream-emulator/genesis_plus_gx_libretro.so
-      - name: Archive emulator core (BIOS and game not included)
+          nm -D upstream-emulator/genesis_plus_gx_libretro.so | grep ' retro_run$'
+      - name: Archive complete modified emulator source under upstream licence
+        run: |
+          tar --exclude=.git -czf upstream-emulator-instrumented-source.tar.gz upstream-emulator/
+      - name: Upload instrumented emulator with corresponding source
         uses: actions/upload-artifact@v4
         with:
-          name: sega-cd-genesis-plus-gx-research-linux
-          path: upstream-emulator/genesis_plus_gx_libretro.so
+          name: sega-cd-gx-original-vdp-capture-linux
+          path: |
+            upstream-emulator/genesis_plus_gx_libretro.so
+            upstream-emulator-instrumented-source.tar.gz
           if-no-files-found: error

@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw
 
 SIZES=((8,16),(8,32),(8,64),(16,32),(16,64),(32,64),(16,32),(16,32))
 def sha(b):return hashlib.sha256(b).hexdigest()
+# Exact SNES 5-bit -> 8-bit replication, cross-matched to real 1993 AJPW screenshots.
+def expand5(value):return (value<<3)|(value>>2)
 def load(folder,frame):
     data={}
     for key,length in (("oam",544),("vram",65536),("cgram",512)):
@@ -43,7 +45,7 @@ def render_obj(e,vram,cgram,base,name_select):
                     colour=sum(((bs[k]>>bit)&1)<<k for k in range(4))
                     if not colour:continue
                     p=2*(pal+colour); word=cgram[p]|(cgram[p+1]<<8)
-                    rgba=((word&31)*255//31,((word>>5)&31)*255//31,((word>>10)&31)*255//31,255)
+                    rgba=(expand5(word&31),expand5((word>>5)&31),expand5((word>>10)&31),255)
                     x=8*tx+col;y=8*ty+row
                     if attr&0x40:x=size-1-x
                     if attr&0x80:y=size-1-y

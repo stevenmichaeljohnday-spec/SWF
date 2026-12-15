@@ -1,0 +1,181 @@
+{
+  "approval_date": "2026-12-15",
+  "count": 25,
+  "wrestlers": [
+    {
+      "group": "ax",
+      "file": "ax.png",
+      "sha256": "270e360178f89fdff8496aa8d6619c6f7c2ac6d106bc6c8701aa8cebb58a4fba",
+      "approved_width": 55,
+      "approved_height": 100
+    },
+    {
+      "group": "smash",
+      "file": "smash.png",
+      "sha256": "54e7bdad2fb30f58505a29c291f24021491b6c70b80497ff322fa4416fe58e5e",
+      "approved_width": 55,
+      "approved_height": 99
+    },
+    {
+      "group": "hawk_sprites",
+      "file": "hawk_sprites.png",
+      "sha256": "feb498fd744b796c61bd2535cbc455003e5c78c2c033beb77112928651082d21",
+      "approved_width": 54,
+      "approved_height": 101
+    },
+    {
+      "group": "animal_sprites",
+      "file": "animal_sprites.png",
+      "sha256": "71e87f5fac1e2d686f2d94d082e9c48dcfe732803bd9df5b5704f16efe0c9f00",
+      "approved_width": 54,
+      "approved_height": 99
+    },
+    {
+      "group": "machoman",
+      "file": "machoman.png",
+      "sha256": "20bf2544ba9bd2af13a71a14e3d5f3f9517bc8bd3de5dc57024ce83f64673c1d",
+      "approved_width": 49,
+      "approved_height": 99
+    },
+    {
+      "group": "austin_idol",
+      "file": "austin_idol.png",
+      "sha256": "f94b2519aca6a8af717887057a2e3b775fdc1da9591474f9911f21f3859f8457",
+      "approved_width": 49,
+      "approved_height": 98
+    },
+    {
+      "group": "magnum",
+      "file": "magnum.png",
+      "sha256": "451a52e922245fea4c5599b0090ee97c057dac80a617db1fd383386f69464097",
+      "approved_width": 51,
+      "approved_height": 98
+    },
+    {
+      "group": "nikita_koloff",
+      "file": "nikita_koloff.png",
+      "sha256": "aba3dc174c12c961a81884672fdd06dd329cabe27f1dd09d24257eabc1c4eee5",
+      "approved_width": 55,
+      "approved_height": 99
+    },
+    {
+      "group": "rickymorton",
+      "file": "rickymorton.png",
+      "sha256": "ba32fdb9128b337b1d3e8e46c232470fdaec29a3274cc18c120a8cdbea1d4fcf",
+      "approved_width": 45,
+      "approved_height": 95
+    },
+    {
+      "group": "robertgibson",
+      "file": "robertgibson.png",
+      "sha256": "a2dc5d44677bf384c4223b609f3d27bcadc753ebcf89a8e7b2a6793db8cb7907",
+      "approved_width": 47,
+      "approved_height": 95
+    },
+    {
+      "group": "mhughes",
+      "file": "mhughes.png",
+      "sha256": "525586edd187a80b1c5e91017c2843ae1cc731fa9d90955b7aa688159edadc48",
+      "approved_width": 61,
+      "approved_height": 104
+    },
+    {
+      "group": "tommy_dreamer",
+      "file": "tommy_dreamer.png",
+      "sha256": "e2175c00bff9435d1612c516c92ff7f2fb0b268bc6e1a4b3d8f15b213e231583",
+      "approved_width": 53,
+      "approved_height": 99
+    },
+    {
+      "group": "bigstevie",
+      "file": "bigstevie.png",
+      "sha256": "2af4dbcd7b715971f3d9c2c3e331f991df6f4a3ae3c103fed711dce4c22b5f0c",
+      "approved_width": 47,
+      "approved_height": 99
+    },
+    {
+      "group": "blue_meanie",
+      "file": "blue_meanie.png",
+      "sha256": "bb4cb35f0e70acfd9c1e8e3824274846c50548b033eb03be4963b75894252664",
+      "approved_width": 65,
+      "approved_height": 98
+    },
+    {
+      "group": "hollywood_nova",
+      "file": "hollywood_nova.png",
+      "sha256": "08a969cd34168ac8baf36e79e3dd18f1572749accb5f557ca36bcd86f72f4a38",
+      "approved_width": 46,
+      "approved_height": 95
+    },
+    {
+      "group": "colt_cabana",
+      "file": "colt_cabana.png",
+      "sha256": "edb67a52a70a3b15ea1dc7af7d413e70905a7cb5920068b0e7bd35a21ad084b7",
+      "approved_width": 51,
+      "approved_height": 98
+    },
+    {
+      "group": "jamesstorm",
+      "file": "jamesstorm.png",
+      "sha256": "8d258a2e046a3ac1f3cdf66bdb16628510bef298e6d2603bf552bb27a6f70dfd",
+      "approved_width": 49,
+      "approved_height": 96
+    },
+    {
+      "group": "jeff_cobb",
+      "file": "jeff_cobb.png",
+      "sha256": "b80362bc6a71440f508165f13562b40d6641318bcffc3ee0f382d73a8754ddb9",
+      "approved_width": 58,
+      "approved_height": 94
+    },
+    {
+      "group": "johnnyretro",
+      "file": "johnnyretro.png",
+      "sha256": "3240c785143583961a28af5f86d5e2bc1caa8d562b15e75dacb242848dc23529",
+      "approved_width": 48,
+      "approved_height": 98
+    },
+    {
+      "group": "nick_aldis",
+      "file": "nick_aldis.png",
+      "sha256": "dc39bafe326649e5b4072a33b3abf91fac8e834b5236d3961267d473a1ab1576",
+      "approved_width": 51,
+      "approved_height": 102
+    },
+    {
+      "group": "brian_meyers",
+      "file": "brian_meyers.png",
+      "sha256": "d44993878d25f446bcf0cdf55d2437e40e41d72b91c6e259316de746fd855e7a",
+      "approved_width": 48,
+      "approved_height": 98
+    },
+    {
+      "group": "matt_cordona",
+      "file": "matt_cordona.png",
+      "sha256": "10fb62060075abc426ea85da30421aade5d4a024ef30294d116ebe9ca7d31106",
+      "approved_width": 49,
+      "approved_height": 99
+    },
+    {
+      "group": "chris_bey",
+      "file": "chris_bey.png",
+      "sha256": "5fa0896ac96d9de1c144d46ab5becbc85bcf0fe9dde13d5758df9e10362cc7b1",
+      "approved_width": 42,
+      "approved_height": 92
+    },
+    {
+      "group": "war_horse",
+      "file": "war_horse.png",
+      "sha256": "602b8805fe37b257b6948326c34f19ecba9989a84b9600ddc735d03892910165",
+      "approved_width": 46,
+      "approved_height": 94
+    },
+    {
+      "group": "zacksabre",
+      "file": "zacksabre.png",
+      "sha256": "96d6b65dd5f3af6357cff87570377fa1686fb3b43449c6b0f82323914d697120",
+      "approved_width": 41,
+      "approved_height": 96
+    }
+  ]
+}

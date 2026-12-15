@@ -29,3 +29,21 @@ An exploratory pose-zero renderer exists locally but yields misplaced pieces and
 - Recover original palette mapping.
 - Verify a standing frame visually against the actual running game, then batch-export 21 independent standing PNGs and a labelled roster contact sheet.
 - Keep original donor assets separate from engine production assets until visually approved.
+
+
+## Research update — 2026-12-15: stream packing evidence
+
+- Independently recompiled `rage_chr_decode.c` with `clang -std=c11 -O2 -Wall -Wextra -Werror`, and compared **every byte** of its output against the separate Python decoder for 20 wrestler files and the referee. **21/21 exact byte matches**, 194,045 total 8×8 graphics tiles.
+- Added `rage_pose_probe.py`, which renders a **clearly labelled exploratory** pose-zero contact sheet from all 21 game asset pairs and `rage_stream_alignment.py`, which compares consecutive graphics-tile edge continuity.
+- The new edge test finds **vertical opaque-edge continuity is higher than horizontal for all 21 characters**. Examples: Bret 39.94% vertical vs 29.14% horizontal; Savage 31.84% vs 21.48%; Yokozuna 37.20% vs 20.67%. Deterministic shuffled vertical baselines are lower.
+- This is useful evidence of column-major packing within uninterrupted tile-word runs, **not** proof of full-body sprite assembly. New pose-zero visual probes still show mispositioned horizontal bands. In particular, the current row/column control-word meaning and palettes remain unverified. Do not promote these diagnostics into the SWF playable roster.
+- GAME.BIN contains a 68000 `cmpi.w #$8000,D0` instruction at file offset `0x4E00`; it is an executable search lead, **not yet a proven reference to the TAB stream renderer**.
+
+### Reproduce the alignment test
+
+```sh
+python3 rage_stream_alignment.py --tab-dir original --decoded-dir decoded --output scores.json
+python3 rage_pose_probe.py --tab-dir original --decoded-dir decoded --out diagnostics
+```
+
+Dependencies for Python image diagnostics: `Pillow`. The original palette is not used; colours are an explicit synthetic debugging palette.

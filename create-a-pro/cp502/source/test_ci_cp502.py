@@ -33,4 +33,37 @@ with tempfile.TemporaryDirectory() as d:
     for i,s in enumerate(mutations):
         p=Path(d)/str(i);p.write_text(s)
         assert subprocess.run([str(binary),str(p)],capture_output=True).returncode != 0,i
-print('SWF_CP502_CI_CATALOGUE_PASS pairs=846 actor_groups=25 distinct_stems=144 malformed=6')
+# Exact original texture geometry export is retained in a deterministic gzip blob.
+import gzip
+import hashlib
+import json
+from io import StringIO
+summary=json.loads((out/'frame_geometry_report.json').read_text())
+raw=gzip.decompress((out/'candidate_source_frame_geometry.csv.gz').read_bytes())
+assert hashlib.sha256(raw).hexdigest()==summary['source_frame_geometry_hash']
+with StringIO(raw.decode('utf8')) as geo:
+    reader=csv.DictReader(geo)
+    geometry_rows=0
+    one_by_one=0
+    sprite_ids=set()
+    seen=__import__('collections').defaultdict(list)
+    for fr in reader:
+        geometry_rows+=1
+        index=int(fr['candidate_index'])
+        assert 0<=index<len(rows)
+        r=rows[index]
+        key=(index,fr['role_name_hint'])
+        assert fr['actor_group']==r['actor_group']
+        assert fr['sprite_id']==r['recipient_sprite_id' if key[1]=='in' else 'performer_sprite_id']
+        sprite_ids.add(int(fr['sprite_id']))
+        seen[key].append(int(fr['ordinal']))
+        one_by_one+=(fr['potential_placeholder_1x1']=='true')
+    assert geometry_rows==summary['source_frame_rows']==11541
+    assert one_by_one==summary['source_frame_1x1_rows']==116
+    assert len(sprite_ids)==summary['unique_source_sprites']==1692
+    assert len(seen)==1692
+    for key,ords in seen.items():
+        assert ords==list(range(len(ords))),key
+assert summary['verified_frame_timing']==False
+assert summary['verified_paired_role_animation']==False
+print('SWF_CP502_CI_CATALOGUE_PASS pairs=846 groups=25 stems=144 malformed=6 geometry=11541')

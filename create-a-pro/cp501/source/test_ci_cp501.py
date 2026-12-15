@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Self-contained strict native schema tests; no proprietary data is required."""
 import csv
+import gzip
 import pathlib
 import subprocess
 import sys
@@ -24,7 +25,7 @@ with tempfile.TemporaryDirectory() as d:
     }.items():
         p=pathlib.Path(d)/(key+'.tsv');p.write_text(bad+'\n'+'\n'.join(rows[1:])+'\n')
         assert subprocess.run([str(exe),str(p)],capture_output=True).returncode != 0,key
-with (out/'overlay_pair_candidates.csv').open(newline='') as f:
+with gzip.open(out/'overlay_pair_candidates.csv.gz', 'rt', newline='') as f:
     pairs=list(csv.DictReader(f))
 assert len(pairs)==4302
 assert all(r['attacker_recipient_pairing_verified']=='false' for r in pairs)

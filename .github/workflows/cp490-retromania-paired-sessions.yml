@@ -4,6 +4,7 @@ on:
     paths:
       - 'create-a-pro/retromania/native/swfrm_pair_session.*'
       - 'create-a-pro/retromania/native/test_swfrm_pair_session.c'
+      - 'create-a-pro/retromania/native/test_swfrm_pair_stage_positive.c'
       - 'create-a-pro/retromania/native/VerifyCP490PairSession.java'
       - '.github/workflows/cp490-retromania-paired-sessions.yml'
   workflow_dispatch:
@@ -30,6 +31,23 @@ jobs:
           clang -std=c11 -O2 -S -emit-llvm -I"$P" "$P/swfrm_pair_session.c" -o /tmp/swf-cp490.ll
           grep -q 'define.*@swfrm_pair_session_advance' /tmp/swf-cp490.ll
           grep -q 'define.*@swfrm_pair_session_render_next' /tmp/swf-cp490.ll
+      - name: Native stage integration and synthetic visual frames
+        run: |
+          set -euo pipefail
+          P=create-a-pro/retromania/native
+          mkdir -p /tmp/swf-cp490-stage-frames
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$P" \
+            "$P/swfrm_native.c" "$P/swfrm_clip.c" "$P/swfrm_pair.c" \
+            "$P/swfrm_geometry.c" "$P/swfrm_stage.c" "$P/swfrm_pair_session.c" \
+            "$P/test_swfrm_pair_stage_positive.c" -lpng -lz -o /tmp/swf-cp490-stage
+          /tmp/swf-cp490-stage /tmp/swf-cp490-stage-frames
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp490-native-synthetic-stage-frames
+          path: /tmp/swf-cp490-stage-frames/
+          if-no-files-found: ignore
+          retention-days: 14
   ghidra:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

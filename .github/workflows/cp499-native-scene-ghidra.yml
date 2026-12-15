@@ -1,0 +1,74 @@
+name: CP499 native arena SDL2 pixel compositor Clang LLVM Ghidra
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/cp499/**'
+      - '.github/workflows/cp499-native-scene-ghidra.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install Clang and SDL2 development files
+        run: sudo apt-get update -qq && sudo apt-get install -y clang libsdl2-dev
+      - name: Strict native compile, LLVM and renderer fixture test
+        run: |
+          set -euo pipefail
+          SRC=create-a-pro/cp499
+          mkdir -p /tmp/swf499
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            -I/usr/include/SDL2 "$SRC/swf499_sdl_renderer.c" -lSDL2 -o /tmp/swf499/native
+          clang -std=c11 -O2 -S -emit-llvm \
+            -I/usr/include/SDL2 "$SRC/swf499_sdl_renderer.c" -o /tmp/swf499/renderer.ll
+          python3 "$SRC/test_native_scene.py" /tmp/swf499/native
+      - name: Native UBSAN and AddressSanitizer fixture checks
+        run: |
+          set -euo pipefail
+          SRC=create-a-pro/cp499
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer -I/usr/include/SDL2 \
+            "$SRC/swf499_sdl_renderer.c" -lSDL2 -o /tmp/swf499/native-san
+          ASAN_OPTIONS=detect_leaks=0 python3 "$SRC/test_native_scene.py" /tmp/swf499/native-san
+      - name: Build debug native ELF for Ghidra
+        run: |
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            -I/usr/include/SDL2 create-a-pro/cp499/swf499_sdl_renderer.c \
+            -lSDL2 -o /tmp/swf499/native-elf
+      - name: Install official Ghidra 12.2 with SHA256 verification
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf499/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf499/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf499/ghidra.zip -d /tmp/swf499
+      - name: Ghidra verify native renderer control flow symbols
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf499/project
+          /tmp/swf499/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf499/project CP499_SCENE -import /tmp/swf499/native-elf \
+            -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp499" \
+            -postScript VerifyCP499NativeScene.java \
+            2>&1 | tee /tmp/swf499/ghidra.log
+          grep -q SWF_CP499_GHIDRA_NATIVE_SCENE_PASS /tmp/swf499/ghidra.log
+      - name: Preserve LLVM and Ghidra evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp499-native-sdl2-ghidra-llvm
+          path: |
+            /tmp/swf499/ghidra.log
+            /tmp/swf499/renderer.ll
+          retention-days: 30
+          if-no-files-found: ignore

@@ -5,6 +5,8 @@ on:
       - 'create-a-pro/retromania/native/swfrm_pair_diagnostic.*'
       - 'create-a-pro/retromania/native/test_swfrm_pair_diagnostic.*'
       - 'create-a-pro/retromania/native/VerifySWFRMPairDiagnostic.java'
+      - 'create-a-pro/retromania/native/swfrm_pair_diagnostic_cli.c'
+      - 'create-a-pro/retromania/native/CP487_README.md'
       - '.github/workflows/cp487-retromania-source-evidence.yml'
   workflow_dispatch:
 permissions:

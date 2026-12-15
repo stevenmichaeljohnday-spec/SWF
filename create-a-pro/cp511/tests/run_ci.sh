@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "\${BASH_SOURCE[0]}")/../../.."
+cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
 mkdir -p /tmp/swf-cp511
 clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
   -Icreate-a-pro/cp511/src create-a-pro/cp511/src/swf511_registry.c \

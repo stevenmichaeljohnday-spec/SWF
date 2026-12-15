@@ -54,6 +54,40 @@ jobs:
             tools/donors/ocean_amiga/wrestlemania_1991/wm91_native_parts.c -o /tmp/wm91_parts_sanitized
           /tmp/wm91_parts_sanitized /tmp/wm91_synthetic_bank.bin /tmp/wm91_parts_sanitized_out.bin
           cmp /tmp/wm91_native_parts_actual.bin /tmp/wm91_parts_sanitized_out.bin
+      - name: Four full-body source-pixel standing figures — strict Clang and independent verification
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_exact_standing.c -o /tmp/wm91_exact_standing
+          clang -std=c11 -O2 -S -emit-llvm \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_exact_standing.c -o /tmp/wm91_exact_standing.ll
+          python3 - <<'PY'
+          from pathlib import Path
+          src=bytes(((i*73+i//19)&255) for i in range(91032))
+          Path('/tmp/wm91_standing_source.bin').write_bytes(src)
+          PY
+          /tmp/wm91_exact_standing /tmp/wm91_standing_source.bin /tmp/wm91_standing_native.bin | grep SWF_WM91_STANDING_SOURCE_PIXELS_PASS
+          python3 - <<'PY'
+          from pathlib import Path
+          data=Path('/tmp/wm91_standing_source.bin').read_bytes()
+          result=bytearray(2048)
+          for y in range(64):
+              row=(2521+y) if y<32 else (720+y-32)
+              for x in range(32):
+                  p=24+16*row
+                  pixel=0
+                  for plane in range(4):
+                      pixel|=((data[p+plane*4+x//8]>>(7-x%8))&1)<<plane
+                  result[y*32+x]=pixel
+          actual=Path('/tmp/wm91_standing_native.bin').read_bytes()
+          assert actual==result
+          print('SWF_WM91_STANDING_INDEPENDENT_PYTHON_EXACT_PASS',len(actual))
+          PY
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+            -Wall -Wextra -Werror -pedantic \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_exact_standing.c -o /tmp/wm91_exact_standing_san
+          /tmp/wm91_exact_standing_san /tmp/wm91_standing_source.bin /tmp/wm91_standing_san.bin
+          cmp /tmp/wm91_standing_native.bin /tmp/wm91_standing_san.bin
       - name: Independently constructed literal stream — exact pixel byte test
         run: |
           set -euo pipefail
@@ -140,6 +174,20 @@ jobs:
             -postScript VerifyWM91NativeSpriteParts.java \
             2>&1 | tee /tmp/wm91_ghidra/native_parts_headless.log
           grep -q SWF_WM91_GHIDRA_NATIVE_PARTS_PASS /tmp/wm91_ghidra/native_parts_headless.log
+      - name: Ghidra native C standing-frame code structural audit
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            tools/donors/ocean_amiga/wrestlemania_1991/wm91_exact_standing.c \
+            -o /tmp/wm91_ghidra/native_standing
+          /tmp/wm91_ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/wm91_ghidra/project WM91STANDING \
+            -import /tmp/wm91_ghidra/native_standing \
+            -analysisTimeoutPerFile 180 \
+            -scriptPath "$GITHUB_WORKSPACE/tools/donors/ocean_amiga/wrestlemania_1991" \
+            -postScript VerifyWM91StandingSource.java \
+            2>&1 | tee /tmp/wm91_ghidra/native_standing_headless.log
+          grep -q SWF_WM91_GHIDRA_STANDING_C_SOURCE_PASS /tmp/wm91_ghidra/native_standing_headless.log
       - name: Archive Ghidra verification log
         if: always()
         uses: actions/upload-artifact@v4

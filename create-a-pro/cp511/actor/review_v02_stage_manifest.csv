@@ -1,0 +1,17 @@
+move,stage_index,phase,frame_state,attacker_asset,recipient_asset,paired_timing_verified,native_execution_verified
+Piledriver,0,Tie-up,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Piledriver,1,Position,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Piledriver,2,Inversion,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Piledriver,3,Drop / release,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Gorilla Press Slam,0,Grip / lift,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Gorilla Press Slam,1,Overhead hold,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Gorilla Press Slam,2,Press release,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Gorilla Press Slam,3,Impact / recovery,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Delayed Vertical Suplex,0,Grip / hoist,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Delayed Vertical Suplex,1,Vertical hold,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Delayed Vertical Suplex,2,SUSTAIN HOLD,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Delayed Vertical Suplex,3,Fall / recovery,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Running Powerslam,0,Catch,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Running Powerslam,1,Shoulder carry,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Running Powerslam,2,Running step,blockout,bulldog_master_v4,hogan_staging_proxy,false,false
+Running Powerslam,3,Plant / impact,blockout,bulldog_master_v4,hogan_staging_proxy,false,false

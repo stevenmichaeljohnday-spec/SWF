@@ -47,7 +47,33 @@
     "still_unverified": "source role pairing, runtime image_speed overrides, live actor synchronization, live arena draw order"
   },
   "no_gameplay_or_protected_master_changes": true,
-  "cp510_archive_sha256": "8a0976833d54337d935f16378d813137fef797724d4e9f1418bf1cbc29c6907f",
+  "cp510_archive_sha256": "e3bae4f56d3632893bcc8b501413b70082279bfc845150532d60202bab173009",
   "cp510_archive_bytes": 142284365,
-  "source_library_archive": "https://drive.google.com/drive/folders/1TuYAATwQDgZ7Y5Zh7dwDQxL5uSzPp_4Q"
+  "source_library_archive": "https://drive.google.com/drive/folders/1TuYAATwQDgZ7Y5Zh7dwDQxL5uSzPp_4Q",
+  "cp510_archive_format": "single_ZIP_split_into_three_raw_contiguous_parts_for_Google_Drive",
+  "drive_part_readback_verified": true,
+  "drive_parts": [
+    {
+      "order": 1,
+      "id": "1hcccgm0ZBJLkGDkFaUtruUwLdLWlN-2a",
+      "file": "SWF_CP510_Approved_RetroMania_Archive_01_of_03.part",
+      "bytes": 50000000,
+      "sha256": "1a1b171e87659d1e8c8e006cac6e85dce8c29e236309d2a19c23c22e1e847ea8"
+    },
+    {
+      "order": 2,
+      "id": "1DV4LDaZTwULS_ZrPisY_36PtBkmhQljT",
+      "file": "SWF_CP510_Approved_RetroMania_Archive_02_of_03.part.bin",
+      "bytes": 50000000,
+      "sha256": "d849cef5b350746af2add448ef229865950b5121b5ad2b8c9024c97f9064174a"
+    },
+    {
+      "order": 3,
+      "id": "1QWGFFoogz-5rfIcxYxqfmXBLYth-th7A",
+      "file": "SWF_CP510_Approved_RetroMania_Archive_03_of_03.part.bin",
+      "bytes": 42284365,
+      "sha256": "00b66179576b39c31022faea33ded1fbabf8bd84e76c9c7e11754067be2b9976"
+    }
+  ],
+  "drive_reassembly_guide": "https://drive.google.com/file/d/1W1HWvUm7ZE7W_ZY5HvU6jyDPC4XxO7kq/view"
 }

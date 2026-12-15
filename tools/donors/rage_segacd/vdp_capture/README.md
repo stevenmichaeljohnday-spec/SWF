@@ -66,3 +66,27 @@ The example frame and `REAL_SATB_FROM_META` are placeholders. Read the real nume
 - **As of this handover: zero authentic full-body standing wrestlers verified.** A compatible USA Sega CD BIOS is not present in the supplied files or in the connected Drive searches, and actual game VRAM/CRAM has not been captured.
 
 No changes to the SWF Golden Master, CP380, gameplay or Royal Rumble.
+
+## Headless emulator control
+
+A real, Clang-compiled and modified Genesis Plus GX libretro shared library was loaded via `ctypes`. An original BIOS-free test Mega Drive cartridge executed 5 frames and generated five complete native VDP snapshots: VRAM 65,536 bytes, CRAM 128 bytes, cached SAT 1,024 bytes, VDP registers 32 bytes, and frame metadata. Conversion into canonical Sega memory format and PNG output succeeded.
+
+**Direct attempt to load the supplied Rage in the Cage CUE failed with:** `Unable to open CD BIOS: .../system/bios_CD_U.bin`. No real WrestleFest donor character has been captured from an emulator frame.
+
+For automated game menus, `probe_libretro_headless.py` now accepts a 1-indexed JSON controller schedule, e.g.:
+
+```json
+[
+  {"start": 15, "end": 19, "buttons": ["START"]},
+  {"start": 30, "end": 34, "buttons": ["A"]},
+  {"start": 40, "end": 50, "buttons": ["RIGHT"]}
+]
+```
+
+Those **example** button frames do not assert the actual Rage game menu timing. Available buttons are START, SELECT, A, B, X, Y, L, R, UP, DOWN, LEFT and RIGHT. Frames use half-open intervals.
+
+```sh
+python3 probe_libretro_headless.py /path/to/patched/genesis_plus_gx_libretro.so /path/to/capture --frames 1800 --input-script inputs.json /path/to/game.cue
+```
+
+The supplied test runner does not create a BIOS. Place compatible USA Sega CD firmware in the runner's `/path/to/capture/system/bios_CD_U.bin` folder before playing Rage in the Cage. The compiler and emulator binary now work, and the scripted-input/hardware-state capture is in place. Fifteen local tests pass, including Clang-native callback-to-PNG verification. The original game and firmware remain unmodified.

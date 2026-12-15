@@ -1,13 +1,13 @@
-# CP483 — RetroMania Source Animation / Geometry Bridge
-References private source archive: repaired RetroMania original animation sheets (25/25 actors, 128,439 indexed frames). Private RGBA/source sheets never enter GitHub.
-Clang-built source frame retrieval is carried forward from CP482 and this branch's existing native source resolver.
+# CP483 — RetroMania Source Animation / Geometry Bridge (corrected baseline)
+Private source: repaired original RetroMania sheet archive, 25 actors, 128,439 indexed frames. No donor artwork on GitHub. Existing native source-frame resolver and CP478/CP482 crosswalk remain intact.
 
-New:
-- Native fixed-point nearest-neighbour actor geometry, anchored to source idle pose actor center and foot baseline; RGBA original art only, zero inferred shading.
-- Sorted source animation clip proof through original sprite frame ordinals, rejects truncated frame sequences.
-- Gameplay route refuses absent original durations, absent native move ID or absent paired actor art evidence. **No invented native animation timing**.
-- Local private-source verification: 63 independent native/Pillow byte-identical frames spanning 18 clips (idle, walk, run, punch, hit reaction, kickout) for Savage, Hawk and Animal.
-- CP482 has exactly three measured source-to-CP475 source idle profiles; all other 22 are unchanged; no blanket artist-treatment assignment.
-- Original source pages, CP125 Golden Master, CP380 Arcade Master and Royal Rumble untouched.
+Implemented:
+- Fixed-point nearest-neighbour RGBA geometry, anchored to the source idle center and foot baseline; source palettes and source art unmodified.
+- Exact real-source frame ordinal chain verification; frame count truncation rejected.
+- Gameplay tick sampling fails closed without authentic duration, explicit native move binding and verified paired art. No invented timing or automatic move-name mapping.
+- Actual private-source visual/native C vs independent Python verification: **105 frames across 30 authentic source clips** (Idle / Walk / Run / PunchA / HitStun / KickOutOfPin) for Savage, Hawk, Animal, Smash and Matt Cardona. All native pixels byte-identical to Python proof.
+- Native source-only clip gate: **30/30 complete original source ordinal sequences**, **30/30 gameplay routes rejected** pending authentic timing and contact evidence.
+- Geometry provenance: five **approved reference dimensions** from original `RetroMania_geometry_review/geometry.csv`, not the later three-row CP482 calibration that disagrees in width. See `cp483_approved_profiles.csv`. Twenty additional ledger profiles remain **provisional**, unconverted and require approval for animation mapping.
+- Golden Master CP125, CP380, Royal Rumble and original source sheets remain untouched.
 
-This is a geometry and source sequence proof **not playable match integration**. Remaining gates: real animation timings, paired attack/victim artwork, move library certified crosswalk, artist treatment acceptance, and visually verified staged match.
+Important: These are verified raster geometry and source ordinal tests, **not** a completed artist treatment, combat timing/paired attacker-victim route, arena or native match integration. Any real visual/gameplay release requires distinct acceptance.

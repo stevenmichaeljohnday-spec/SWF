@@ -1,0 +1,60 @@
+name: CP502 source-name animation counterpart candidates Clang LLVM Ghidra
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/cp502/**'
+      - '.github/workflows/cp502-role-candidates-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cp502-source-donor-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Strict Clang C11 and LLVM source artefact verification
+        run: |
+          set -euo pipefail
+          root=create-a-pro/cp502
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic "$root/source/verify_role_counterparts.c" -o /tmp/cp502_verify
+          clang -std=c11 -O2 -S -emit-llvm "$root/source/verify_role_counterparts.c" -o /tmp/cp502_verify.ll
+          /tmp/cp502_verify "$root/outputs/role_counterparts_native.tsv"
+          python3 "$root/source/test_ci_cp502.py" /tmp/cp502_verify "$root/outputs"
+          python3 -m py_compile "$root/source/recover_role_counterparts.py" "$root/source/test_cp502.py"
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer "$root/source/verify_role_counterparts.c" -o /tmp/cp502_verify_san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cp502_verify_san "$root/outputs/role_counterparts_native.tsv"
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie "$root/source/verify_role_counterparts.c" -o /tmp/cp502_verify_debug
+      - name: Download pinned official Ghidra 12.2
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/cp502_ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/cp502_ghidra.zip' | sha256sum --check
+          unzip -q /tmp/cp502_ghidra.zip -d /tmp
+      - name: Headless Ghidra structural validation of CP502 native validator
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp502-gh-project
+          /tmp/ghidra_12.2_PUBLIC/support/analyzeHeadless /tmp/cp502-gh-project CP502_ROLE_CANDIDATES \
+            -import /tmp/cp502_verify_debug -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp502/source" \
+            -postScript VerifyCP502RoleCounterparts.java 2>&1 | tee /tmp/cp502-ghidra.log
+          grep -q SWF_CP502_GHIDRA_NAME_ROLE_VALIDATOR_PASS /tmp/cp502-ghidra.log
+      - name: Retain LLVM and Ghidra verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp502-source-name-role-clang-llvm-ghidra
+          path: |
+            /tmp/cp502_verify.ll
+            /tmp/cp502-ghidra.log
+          retention-days: 30
+          if-no-files-found: ignore

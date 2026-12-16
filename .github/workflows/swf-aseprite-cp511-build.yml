@@ -56,6 +56,11 @@ jobs:
             OUT="$RUNNER_TEMP/aseprite/swf-exports" \
             bash run_master_smoke.sh
           printf 'PASS: source-built Aseprite and approved Bulldog pixel contract\n'
+      - name: Verify CP512 editable environmental geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 create-a-pro/cp511/aseprite/cp512_geometry_roundtrip.py "$RUNNER_TEMP/aseprite/build/bin/aseprite"
       - name: Validate generated LLVM IR and no engine changes
         shell: bash
         run: |

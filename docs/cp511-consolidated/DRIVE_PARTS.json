@@ -1,0 +1,39 @@
+{
+  "archive": "SWF_CP511_Consolidated_Master_WIP_2026-12-16.zip",
+  "bytes": 197760969,
+  "sha256": "3d55fa367443010e631d3d29d10ede0ebfd13183555a03975be1c20340e81c09",
+  "folder": "https://drive.google.com/drive/folders/1oX1n4_MhU3omG29GgKc1OM1rl4Uab7vZ",
+  "parts": [
+    {
+      "name": "CP511_Master.part00",
+      "url": "https://drive.google.com/file/d/14n3tXXUiZ0R5nw1D_amT3kZPhkAMo0Nu/view",
+      "bytes": 49000000,
+      "sha256": "ce4b7237b8a92d42f90389fd3f9a7adbc2832ca6773ae4c22acd09d74c241e7c"
+    },
+    {
+      "name": "CP511_Master.part01",
+      "url": "https://drive.google.com/file/d/1dPWWbPAqy2kbkYAv7eaurxRWnpGjkQco/view",
+      "bytes": 49000000,
+      "sha256": "1e5798c4b5ff98a3dd8b91da43fff4f9af9562687651bcd6962d8dd46dabd2cd"
+    },
+    {
+      "name": "CP511_Master.part02",
+      "url": "https://drive.google.com/file/d/1xvVJ-Y5byYJ4MpPAr6EkvUP_OPeD6Ryz/view",
+      "bytes": 49000000,
+      "sha256": "b8430a10a7b2567e55a16ec04381ad76d01f779fe83004319e2d3437d18e1835"
+    },
+    {
+      "name": "CP511_Master.part03",
+      "url": "https://drive.google.com/file/d/1-Vicc_UEi6ns3G3PjP-cYKyrWi-UHAH6/view",
+      "bytes": 49000000,
+      "sha256": "0c9eb4939d63729537c1d814e1f53cf1c3da8d346f6247f0afddce3bb599eacd"
+    },
+    {
+      "name": "CP511_Master.part04",
+      "url": "https://drive.google.com/file/d/1p5A8QVuCglq_EUqdUmq288fFkn7ZY3Fp/view",
+      "bytes": 1760969,
+      "sha256": "36642839319d14f79c2bb1002565ab43cd062ead1b6a23b445c4b2a7f086f5d3"
+    }
+  ],
+  "restore": "Download raw parts, verify each hash, concatenate in numeric order, verify archive hash and unzip -t. Extract component ZIPs separately."
+}

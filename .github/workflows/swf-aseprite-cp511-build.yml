@@ -17,7 +17,7 @@ jobs:
       - name: Install official Linux build prerequisites
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y g++ clang cmake ninja-build unzip libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev libfontconfig1-dev python3-pil
+          sudo apt-get install -y g++ clang llvm cmake ninja-build unzip libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev libfontconfig1-dev python3-pil
       - name: Download pinned upstream source and Skia (no redistribution)
         shell: bash
         run: |
@@ -60,6 +60,9 @@ jobs:
         shell: bash
         run: |
           clang --version
-          llvm-ar --version | head -1
+          set -euo pipefail
+          llvm-ar --version
+          printf 'int swf_toolchain_probe(void) { return 511; }\n' | clang -x c -S -emit-llvm -o "$RUNNER_TEMP/swf-toolchain.ll" -
+          test -s "$RUNNER_TEMP/swf-toolchain.ll"
           python3 -m py_compile create-a-pro/cp511/aseprite/check_roundtrip.py
           git diff --exit-code -- create-a-pro/cp511/aseprite/approved_Bulldog_master.png

@@ -1,0 +1,45 @@
+{
+  "archive": "SWF_CP512_Consolidated_Master_FINAL.zip",
+  "bytes": 201413281,
+  "sha256": "a534dcef73d04dd7a89836a9acf4aa994d49ee51a4c04330ea6e7d7c3ea9ecdc",
+  "snapshot": "3ebe3d0eb2a49276cd11ad91eb5b0b9d026e3b54",
+  "drive_manifest": "https://drive.google.com/file/d/1Hlo3jnrjvUX9SCJCRcQ2qND7VhrWDecN/view",
+  "parts": [
+    {
+      "name": "CP512_FINAL.part00.bin",
+      "bytes": 40000000,
+      "sha256": "c64c0b984497142d8e5f118fc41834ff57ad16afcc2f4976db0a686fc932410a",
+      "url": "https://drive.google.com/file/d/1JMrKHeoIopnaXr_JfuqOOFkf9AkPF3Xo/view"
+    },
+    {
+      "name": "CP512_FINAL.part01.bin",
+      "bytes": 40000000,
+      "sha256": "70ae763bec08eea22f28f72f57286dd03b4a63de9d04cc8fbb5623e6a4996562",
+      "url": "https://drive.google.com/file/d/1ckoPtkYvnh_vcnm54woBBfHUtSm-cBrE/view"
+    },
+    {
+      "name": "CP512_FINAL.part02.bin",
+      "bytes": 40000000,
+      "sha256": "4e84c3ee7c40c2f891dfde1da1cc478bbaa60495d87741abcba4551e294d880d",
+      "url": "https://drive.google.com/file/d/1W9ZQiELN6-Hjk_-_dzKurw6IS1rHFitp/view"
+    },
+    {
+      "name": "CP512_FINAL.part03.bin",
+      "bytes": 40000000,
+      "sha256": "c15b79917aa0dedb0d06c7b83a81698dc4b54f6866016a0b970152fea4fb5770",
+      "url": "https://drive.google.com/file/d/1MPmCTmwCK89-PZeWpjMwPKU1WMiqST_2/view"
+    },
+    {
+      "name": "CP512_FINAL.part04.bin",
+      "bytes": 40000000,
+      "sha256": "87f0d25e0b193c8fc8f9c2f3d37ee5e0ed04c0869114f2a1fb7ad20f0d01aad8",
+      "url": "https://drive.google.com/file/d/14okX4hve3VmmRAnWlQGRrGHmrm8DOgo4/view"
+    },
+    {
+      "name": "CP512_FINAL.part05.bin",
+      "bytes": 1413281,
+      "sha256": "aabad953ee584835f93140c0a1ae289ce76bffebb4227094ef0662b29616a164",
+      "url": "https://drive.google.com/file/d/1Ukp2EE9BM41Z_hdb1CgccBzcvIsc8x05/view"
+    }
+  ]
+}

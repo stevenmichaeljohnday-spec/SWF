@@ -1,0 +1,45 @@
+name: CP512 Environmental Ghidra
+on:
+  push:
+    paths:
+      - '.github/workflows/cp512-environment-ghidra.yml'
+      - 'create-a-pro/cp512/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Retrieve exact environmental binary
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp512/project
+          curl -fL --retry 3 'https://drive.google.com/uc?export=download&id=1OYhtDERZich4dk56JXeEAraxwQgh8BOz' -o /tmp/cp512/audit.zip
+          echo 'd926761dbd0cf391aff02b6bd75a7a7f5db852c9f52cd630b251d842828f6d1f  /tmp/cp512/audit.zip' | sha256sum -c -
+          unzip -q /tmp/cp512/audit.zip -d /tmp/cp512/audit
+          cd /tmp/cp512/audit
+          sha256sum -c SHA256SUMS
+      - name: Download pinned Ghidra
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip -o /tmp/cp512/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/cp512/ghidra.zip' | sha256sum -c -
+          unzip -q /tmp/cp512/ghidra.zip -d /tmp/cp512
+      - name: Analyze actual environmental library
+        run: |
+          set -euo pipefail
+          /tmp/cp512/ghidra_12.2_PUBLIC/support/analyzeHeadless /tmp/cp512/project CP512 -import /tmp/cp512/audit/libcp512.so -analysisTimeoutPerFile 240 -scriptPath "$GITHUB_WORKSPACE/create-a-pro/cp512" -postScript VerifyCP512Environment.java 2>&1 | tee /tmp/cp512/headless.log
+          grep -q SWF_CP512_GHIDRA_STRUCTURE_PASS /tmp/cp512/headless.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp512-ghidra-evidence
+          path: /tmp/cp512/headless.log
+          if-no-files-found: ignore

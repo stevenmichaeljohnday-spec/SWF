@@ -1,0 +1,15 @@
+2026-12-16T18:36:57.7591249Z INFO  VerifyCP512Environment.java> Verified swf_anchor 00101110 (GhidraScript)  
+2026-12-16T18:36:57.7593845Z INFO  VerifyCP512Environment.java> Verified swf_project 00101190 (GhidraScript)  
+2026-12-16T18:36:57.7595543Z INFO  VerifyCP512Environment.java> Verified swf_corner_anchor 001011c0 (GhidraScript)  
+2026-12-16T18:36:57.7596112Z INFO  VerifyCP512Environment.java> Verified swf_apron_point_at 00101230 (GhidraScript)  
+2026-12-16T18:36:57.7597046Z INFO  VerifyCP512Environment.java> Verified swf_apron_climb_ready 00101290 (GhidraScript)  
+2026-12-16T18:36:57.7597566Z INFO  VerifyCP512Environment.java> Verified swf_apron_rail_x 001012f0 (GhidraScript)  
+2026-12-16T18:36:57.7598799Z INFO  VerifyCP512Environment.java> Verified swf_apron_native_rope 00101330 (GhidraScript)  
+2026-12-16T18:36:57.7604090Z INFO  VerifyCP512Environment.java> Verified swf_camera_update_config 001013c0 (GhidraScript)  
+2026-12-16T18:36:57.7608675Z INFO  VerifyCP512Environment.java> Verified swf_camera_update 001017a0 (GhidraScript)  
+2026-12-16T18:36:57.7609286Z INFO  VerifyCP512Environment.java> Verified swf_universal_law 001017c0 (GhidraScript)  
+2026-12-16T18:36:57.7609798Z INFO  VerifyCP512Environment.java> SWF_CP512_GHIDRA_STRUCTURE_PASS (GhidraScript)  
+2026-12-16T13:57:06.5623580Z SWF_ASEPRITE_SMOKE_COMPLETE
+2026-12-16T13:57:06.6385871Z PASS: Aseprite project roundtrip & JSON atlas pixel-for-pixel match
+2026-12-16T13:57:06.6467252Z PASS: source-built Aseprite and approved Bulldog pixel contract
+2026-12-16T13:57:06.8925949Z PASS: real Aseprite geometry roundtrip, 14 editable layers, exact RGBA

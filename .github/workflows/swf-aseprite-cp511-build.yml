@@ -60,7 +60,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 create-a-pro/cp511/aseprite/cp512_geometry_roundtrip.py "$RUNNER_TEMP/aseprite/build/bin/aseprite"
+          cd create-a-pro/cp511/aseprite
+          clang -O2 -Wall -Wextra -Werror cp512_projection.c cp512_anchors.c -o "$RUNNER_TEMP/cp512_projection"
+          "$RUNNER_TEMP/cp512_projection" 480 608 0 0 0 > "$RUNNER_TEMP/cp512_anchors.json"
+          cmp "$RUNNER_TEMP/cp512_anchors.json" cp512_anchors_projected.json
+          cp "$RUNNER_TEMP/cp512_anchors.json" cp512_anchors_projected.json
+          python3 cp512_geometry_roundtrip.py "$RUNNER_TEMP/aseprite/build/bin/aseprite"
       - name: Validate generated LLVM IR and no engine changes
         shell: bash
         run: |

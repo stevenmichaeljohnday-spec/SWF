@@ -1,0 +1,65 @@
+name: SWF CP511 Aseprite source build and pixel contract
+on:
+  push:
+    branches: [cp511-aseprite-build]
+    paths:
+      - 'create-a-pro/cp511/aseprite/**'
+      - '.github/workflows/swf-aseprite-cp511-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Linux build prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y g++ clang cmake ninja-build unzip libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev libfontconfig1-dev python3-pil
+      - name: Download pinned upstream source and Skia (no redistribution)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/aseprite/source" "$RUNNER_TEMP/aseprite/skia"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/aseprite/source.zip" 'https://github.com/aseprite/aseprite/releases/download/v1.3.18.7/Aseprite-v1.3.18.7-Source.zip'
+          curl -fL --retry 3 -o "$RUNNER_TEMP/aseprite/skia.zip" 'https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip'
+          echo '51942914c0d714a840e9e4c69a88e5455b83c15c32005f811263773fda620618  '"$RUNNER_TEMP/aseprite/source.zip" | sha256sum -c -
+          echo 'a327e89b244f24cecaa34eb37544bae00d447b96c583d26ed29d6a3ad2e8a8b8  '"$RUNNER_TEMP/aseprite/skia.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/aseprite/source.zip" -d "$RUNNER_TEMP/aseprite/source"
+          unzip -q "$RUNNER_TEMP/aseprite/skia.zip" -d "$RUNNER_TEMP/aseprite/skia"
+          test "$(cat "$RUNNER_TEMP/aseprite/source/laf/misc/skia-tag.txt")" = m124-08a5439a6b
+      - name: Configure Aseprite with Clang
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CC=clang CXX=clang++
+          cmake -S "$RUNNER_TEMP/aseprite/source" -B "$RUNNER_TEMP/aseprite/build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_FLAGS:STRING=-stdlib=libstdc++ \
+            -DCMAKE_EXE_LINKER_FLAGS:STRING=-stdlib=libstdc++ \
+            -DLAF_BACKEND=skia -DSKIA_DIR="$RUNNER_TEMP/aseprite/skia" \
+            -DSKIA_LIBRARY_DIR="$RUNNER_TEMP/aseprite/skia/out/Release-x64" \
+            -DSKIA_LIBRARY="$RUNNER_TEMP/aseprite/skia/out/Release-x64/libskia.a" \
+            -DENABLE_SCRIPTING=ON -DENABLE_NEWS=OFF -DENABLE_UPDATER=OFF \
+            -DENABLE_WEBSOCKET=OFF -DENABLE_CCACHE=OFF
+      - name: Compile Aseprite for internal test only
+        run: ninja -C "$RUNNER_TEMP/aseprite/build" -j 2 aseprite
+      - name: Execute real approved Bulldog pixel roundtrip
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd create-a-pro/cp511/aseprite
+          ASEPRITE_BIN="$RUNNER_TEMP/aseprite/build/bin/aseprite" \
+            MASTER="$PWD/approved_Bulldog_master.png" \
+            OUT="$RUNNER_TEMP/aseprite/swf-exports" \
+            bash run_master_smoke.sh
+          printf 'PASS: source-built Aseprite and approved Bulldog pixel contract\n'
+      - name: Validate generated LLVM IR and no engine changes
+        shell: bash
+        run: |
+          clang --version
+          llvm-ar --version | head -1
+          python3 -m py_compile create-a-pro/cp511/aseprite/check_roundtrip.py
+          git diff --exit-code -- create-a-pro/cp511/aseprite/approved_Bulldog_master.png

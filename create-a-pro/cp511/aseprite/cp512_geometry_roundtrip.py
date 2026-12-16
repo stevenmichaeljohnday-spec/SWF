@@ -1,9 +1,16 @@
 import pathlib, struct, zlib, subprocess, sys, tempfile
 from PIL import Image
 # Diagnostic geometry only, no donor artwork.
-points=[(-4,141),(308,141),(-35,256),(344,256),(152,192),(488,192),(4,80),(304,80),(-16,200),(316,200),(136,136),(504,136),(-24,142),(364,256)]
-ox,oy=51,16
-w,h=572,289
+import json
+dataset=json.loads(pathlib.Path(__file__).with_name('cp512_anchors_projected.json').read_text())
+assert dataset['schema']==2
+anchors=dataset['anchors']
+assert len(anchors)==14 and len({(a['kind'],a['index']) for a in anchors})==14
+points=[tuple(a['unwrapped_y_down_origin']) for a in anchors]
+for a,(x,y) in zip(anchors,points):
+ assert a['native_origin']==[x,256-y]
+ox,oy=16-min(0,min(x for x,y in points)),16-min(0,min(y for x,y in points))
+w,h=max(320,max(x for x,y in points))+ox+17,max(240,max(y for x,y in points))+oy+17
 def chunk(t,b): return struct.pack('<IH',len(b)+6,t)+b
 def layer(n):
  b=n.encode()

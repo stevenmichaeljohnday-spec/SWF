@@ -1,7 +1,7 @@
 name: SWF CP511 Aseprite source build and pixel contract
 on:
   push:
-    branches: [cp511-aseprite-build]
+    branches: [cp511-aseprite-build, cp511-consolidated-master-wip]
     paths:
       - 'create-a-pro/cp511/aseprite/**'
       - '.github/workflows/swf-aseprite-cp511-build.yml'

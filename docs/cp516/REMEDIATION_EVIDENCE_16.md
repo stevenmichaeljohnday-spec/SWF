@@ -1,0 +1,2 @@
+# Evidence 16 — owner-directed acceptance revision
+Owner explicitly removes the arbitrary 20 consecutive execution trial requirement. Supersedes that requirement in original hold and subsequent evidence. Focus on practical Drive/GitHub/local connectivity, instruction execution, proactive fallback, reduced owner intervention and owner satisfaction. Do not claim permanent platform fixes. Keep reporting concise. Development hold otherwise remains until owner agrees to resume. No production edits.

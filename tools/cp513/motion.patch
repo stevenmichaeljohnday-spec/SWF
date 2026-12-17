@@ -1,0 +1,26 @@
+--- a/src/motion.c
++++ b/src/motion.c
+@@ -75,9 +75,9 @@
+         return; }
+ 
+     case 2:                                     /* 0x2252 velocity+gravity */
+-        o->x += ((int32_t)o->vx) << 8;          /* 8.8 px/frame */
+-        o->y += ((int32_t)o->vy) << 8;
+-        o->z += ((int32_t)o->vz) << 8;
++        o->x += ((int32_t)o->vx) * 256;          /* 8.8 px/frame */
++        o->y += ((int32_t)o->vy) * 256;
++        o->z += ((int32_t)o->vz) * 256;
+         o->vz = (int16_t)((uint16_t)o->vz - o->grav);   /* wraps, 0x22A6 */
+         if (o->vz < 0 && (uint16_t)o->vz < 0x2000)
+             o->vz = 0x2000;                     /* 0x22B8: provably dead,
+@@ -162,8 +162,8 @@
+     }
+     law_run(o, (o->x >> 16) + la, (o->y >> 16) + o->clip_h, (o->z >> 16) + o->floor42, &r);
+     if (o->throw_pend == 1) r.dx = 0;   /* the ropes never push a thrown man back (anim.c handler_fall clears it at the landing) */
+-    o->x += r.dx << 16;
+-    o->y += r.dy << 16;
++    o->x += r.dx * 65536;
++    o->y += r.dy * 65536;
+     if (r.snapz >= 0) o->z = r.snapz << 16;
+ 
+     o->zone = r.zone;

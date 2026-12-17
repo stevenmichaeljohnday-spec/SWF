@@ -1,0 +1,39 @@
+--- a/src/actor.h
++++ b/src/actor.h
+@@ -6,6 +6,7 @@
+     uint16_t walk, run, reach, depth, cadence, fire_hits, recovery_frames;
+     uint16_t strike, alternate;
+     unsigned height_mm, weight_g;
++    unsigned approach_gap; /* optional CPU standing spacing; zero uses reach */
+ } swf_actor;
+ #include "engine.h"
+ typedef struct { swf_actor actors[ENG_MAX_OBJS]; } swf_match;
+--- a/src/core.c
++++ b/src/core.c
+@@ -938,7 +938,7 @@
+         const swf_actor *a=&match->actors[i];
+         if (!o->active) continue;
+         if (o->wrestler<ENG_WS_EXT_MAX || a->handle!=o->wrestler || !a->cadence ||
+-            !swf_geometry_valid(a->reach,a->depth,a->height_mm))
++            (!swf_geometry_valid(a->reach,a->depth,a->height_mm) || a->approach_gap>64))
+             return 0;
+     }
+     bound_state=st;
+@@ -960,7 +960,7 @@
+         if (!o->active) continue;
+         if ((i!=0 && i!=2) || o->partner>=0 || o->teammate>=0 || o->opp!=2-i || !(o->role&RF_LEGAL)) return 0;
+         if (o->wrestler>=ENG_WS_EXT_MAX) {
+-            if (a->handle!=o->wrestler || !a->cadence || !swf_geometry_valid(a->reach,a->depth,a->height_mm)) return 0;
++            if (a->handle!=o->wrestler || !a->cadence || (!swf_geometry_valid(a->reach,a->depth,a->height_mm) || a->approach_gap>64)) return 0;
+             independent++;
+         } else {
+             if (o->wrestler<0 || o->wrestler>=ENG_WS_MAX || o->cpu || o->input<0 || o->input>=4 || o->driver || a->cadence || st->inputs[o->input]) return 0;
+@@ -984,7 +984,7 @@
+         const eng_obj *v=&st->obj[o->opp];
+         int dx=(v->x>>16)-(o->x>>16), dy=(v->y>>16)-(o->y>>16);
+         if (abs(dy)>a->depth) bits=dy>0?4:8;
+-        else if (abs(dx)>a->reach) bits=dx>0?1:2;
++        else if ((unsigned)abs(dx)>(a->approach_gap ? a->approach_gap : a->reach)) bits=dx>0?1:2;
+         else if ((st->frame % a->cadence)<2) bits=16;
+     }
+     input_scan(o,bits,st->frame&1);

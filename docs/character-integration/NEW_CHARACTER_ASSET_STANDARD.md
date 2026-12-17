@@ -33,6 +33,14 @@ Copy the following lightweight template. Link existing authoritative assets rath
 - Derive dimensions, palette constraints, masks and layering from the real target slots, rather than guessing a universal resolution. Native-sized assets are the deliverable. Enlarged nearest-neighbour previews are for inspection only.
 - Keep approved originals immutable; store private references and derived artwork on Drive, not public GitHub. Store text manifests and code in GitHub.
 
+### 2a. Directional idle master and sprite-pack integrity
+- Establish and visually inspect both left-facing and right-facing idle artwork in the actual native renderer before extending the sprite pack. A successful pixel-exact render alone is not artistic acceptance.
+- Record per configuration whether each pose uses an approved mirrored source or explicitly authored directional variants. Mirroring is acceptable only when it preserves the intended appearance. For asymmetric costumes, lettering, tattoos, accessories, hair or anatomy, preserve the correct anatomical side and legibility; use directional variants where needed.
+- Track source references, asset IDs, dimensions and per-direction anchors. Resolve facing explicitly, preserve the same wrestler identity, and reject missing required variants rather than silently substituting unrelated art.
+- Inspect both directions at native size and enlarged nearest-neighbour scale: silhouette continuity, under-fist/limb edges, unintended alpha gaps, detached pixels, seam integrity, costume details, visual ground line and native contact alignment. Preserve legitimate negative space.
+- Carry the approved directional treatment into movement, strike, reaction and paired poses; verify transitions and facing changes. Do not impose a blanket zero-overlap requirement during intentional contact.
+- CP519 Bulldog: user reports residual under-fist defect after the 19-pixel repair. Do not mark standing integrity accepted or progress to moves until the residual defect is resolved in both facings. Current RGBA adapter horizontally samples the same source image for reversed facing, so separate authored artwork is not yet demonstrated; investigate the specific defect independently of the directional-art requirement. Preserve both original and repaired candidates.
+
 ## 3. Acceptance without unnecessary gates
 Separate source recovered, artwork approved, native integrated and match tested. Show actual game captures at native scale (optionally nearest-neighbour enlarged) for both UI contexts. Check display name fits without clipping or gratuitous abbreviation. Verify no other wrestler's identity/art is silently substituted. Preserve accepted art and gameplay. Presentation work can progress alongside gameplay; missing polish need not block an explicitly scoped internal match test. No extra checkpoint solely to complete paperwork.
 

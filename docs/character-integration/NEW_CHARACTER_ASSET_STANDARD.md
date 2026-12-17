@@ -1,0 +1,45 @@
+# Super WrestleFest — new-character asset standard
+Adopted during CP519, 17 December 2026. Applies to future roster additions and alternate configurations within the existing Wrestler Factory / Universal Move Library. Reuse accepted assets; do not reopen existing wrestlers or modes just to populate this record.
+
+## 1. One record per wrestler/configuration
+Copy the following lightweight template. Link existing authoritative assets rather than duplicating them. Record unknowns as pending, never invent completion.
+
+| Field | Required entry |
+|---|---|
+| Identity | Exact display name (including articles), stable person ID, configuration ID, era/attire |
+| In-ring master | Approved source, hash, native dimensions, palette/alpha, foot anchor; approval state |
+| Player Select portrait | Source reference, existing gallery slot reference, native dimensions/crop/palette/background, asset path and status |
+| In-match HUD portrait | Source reference, existing HUD slot reference, native dimensions/crop/palette/background, asset path and status |
+| Presentation routing | Correct name, portrait/selection/HUD mappings; existing entrance and victory assets where used; separate title/name layers |
+| Geometry | Approved visual proportions; height/weight metadata, reach, contact, depth and paired anchors separately |
+| Movement/reactions | Authored idle, walk, run, turn, strikes, damage, falls, recovery and relevant transitions; pose origin, duration and loop |
+| Moveset | Standard shared mechanics, individual moves, signature/finisher, attacker/recipient pose references and timing; explicit temporary substitutions or unavailable moves |
+| Gameplay | Independent actor binding, inputs/AI, selection, match progression and finish; verified versus existing roster |
+| Evidence | Private asset/reference links and hashes, native gallery/HUD/match captures, test results, outstanding items and acceptance |
+
+## 2. Two distinct portrait assets, one original visual language
+- Player Select: match the actual existing WrestleFest gallery artwork and composition. Measure a known stock slot before preparing output. Use the supplied reference to create the portrait at the native target dimensions and verify it beside existing portraits.
+- HUD: match the actual in-match portrait slot, including its crop, native size, pixel clusters, limited colours, shading, silhouette and small-size readability. Verify in a genuine running-game HUD next to a stock portrait.
+- Preserve the supplied reference photograph's likeness, era, hair and attire. Render authentic 1991 arcade pixel artwork, not high-resolution illustration with pixel effects. Existing game art is the style authority, not a generated poster.
+- No invented frames, logos, nameplates, flag backgrounds, belts or decorative effects. Retain reference accessories only where appropriate to the original slot and approved configuration. Use existing UI and game text rendering, not text baked into portrait pixels.
+- Derive dimensions, palette constraints, masks and layering from the real target slots, rather than guessing a universal resolution. Native-sized assets are the deliverable. Enlarged nearest-neighbour previews are for inspection only.
+- Keep approved originals immutable; store private references and derived artwork on Drive, not public GitHub. Store text manifests and code in GitHub.
+
+## 3. Acceptance without unnecessary gates
+Separate source recovered, artwork approved, native integrated and match tested. Show actual game captures at native scale (optionally nearest-neighbour enlarged) for both UI contexts. Check display name fits without clipping or gratuitous abbreviation. Verify no other wrestler's identity/art is silently substituted. Preserve accepted art and gameplay. Presentation work can progress alongside gameplay; missing polish need not block an explicitly scoped internal match test. No extra checkpoint solely to complete paperwork.
+
+## 4. CP519 worked record — The British Bulldog
+- Exact display name: **The British Bulldog**. Uppercase only if the existing UI renderer uses uppercase. Preserve the article.
+- Configuration: SummerSlam 1992-era Union Jack attire; production identity keys pending confirmation.
+- In-ring master: approved 52 x 94 RGBA V4; locked visual proportions. Drive https://drive.google.com/file/d/140uUSZ-ZwwpOE3B63HxdgLpedTttMaHy/view ; SHA256 7c79c368cb2ff22d7703169baa61deb94ebbe9149bdb963dc6bf39f9fad68a83. CP519 native standing fixture passed; production integration not complete.
+- Player Select reference: user-supplied 1992 promotional photograph with thumbs-up, open Union Jack cape and Intercontinental belt at waist (IMG_4840.jpeg). Proposed assignment based on composition; portrait must match original gallery, not a promotional card. Reference supplied in CP519 chat; durable private link not yet recorded.
+- HUD reference: user-supplied tighter photograph, Intercontinental belt over shoulder, white paw-print forearm sleeves (IMG_4974.webp). Proposed assignment; use appropriate tighter crop to match stock HUD. Reference supplied in CP519 chat; durable private link not yet recorded.
+- Portraits: pending native slot measurement and authentic pixel-art conversion. Prior generated poster/card variants rejected; do not use them as production assets.
+- Geometry: standing appearance locked; remaining broader mechanical geometry (contact, reach, depth and paired alignment). Provisional fixture values are not final production calibration.
+- Initial match-test direction: reuse established standard mechanics where supported (strikes, clothesline, shoulder block, body slam, standard vertical suplex, pinfall); use standard vertical suplex temporarily while developing delayed vertical suplex; running powerslam signature finisher. These are proposed test moves, not a verified integrated moveset. Preserve Bulldog-specific visual identity; no stock sprite substitution. Genuine animation and paired live tests still outstanding.
+- Evidence: docs/cp519/CP519_BULLDOG_RGBA_PROGRESS.md. Next substantive CP519 task remains actual functional wrestler integration, with presentation requirements tracked in parallel.
+
+## 5. CP520 — Randy Savage
+User confirms existing Player Select/HUD artwork is already available. Recover and reuse it; do not redesign or regenerate it. Record original links/slot dimensions and verify actual routing when integrating. Retain accepted 41% 2012 source treatment direction; donor provenance still requires authentication. Do not reopen accepted modes or deferred WCW development.
+
+Overall planning estimate unchanged at 75%; this standard records requirements, not new gameplay or portrait completion.

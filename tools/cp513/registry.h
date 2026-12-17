@@ -6,7 +6,8 @@
 /* Permanent identity/configuration pairs are independent of runtime slots.
    All pointed-to assets must remain immutable and alive while registered. */
 typedef struct {
-    uint32_t person, configuration, gimmick;
+    uint64_t person;
+    uint32_t configuration, gimmick;
     unsigned height_mm, weight_g, reach, radius, hp, power, speed;
     unsigned ai_attack, ai_defend;
     const swf_pose *poses;

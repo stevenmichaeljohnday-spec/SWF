@@ -4,7 +4,8 @@
 
 /* Callers choose eligibility and ordering. Only stable keys cross mode boundaries. */
 typedef struct {
-    uint32_t person, configuration;
+    uint64_t person;
+    uint32_t configuration;
     int port; /* -1 for CPU */
     int x, y;
 } swf_pick;

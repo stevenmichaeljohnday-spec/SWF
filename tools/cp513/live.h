@@ -5,7 +5,8 @@
 
 /* Explicitly keyed strike-only extension to the independent registry. */
 typedef struct {
-    uint32_t person, configuration;
+    uint64_t person;
+    uint32_t configuration;
     unsigned run, recovery_frames;
     unsigned primary, secondary;
 } swf_policy;

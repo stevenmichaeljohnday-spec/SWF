@@ -6,7 +6,8 @@ Copy the following lightweight template. Link existing authoritative assets rath
 
 | Field | Required entry |
 |---|---|
-| Identity | Exact display name (including articles), stable person ID, configuration ID, era/attire |
+| Identity | Stable person ID, canonical Player Select identity/name, default configuration, stable gimmick/configuration IDs, exact configuration display name (including articles), era/attire |
+| Gimmick Select (where applicable) | Existing approved alternatives belonging to the same person: costume, era, gimmick/persona or name; eligibility, default and configuration-specific asset/moveset routing. Not applicable when only one eligible configuration exists. |
 | In-ring master | Approved source, hash, native dimensions, palette/alpha, foot anchor; approval state |
 | Player Select portrait | Source reference, existing gallery slot reference, native dimensions/crop/palette/background, asset path and status |
 | In-match HUD portrait | Source reference, existing HUD slot reference, native dimensions/crop/palette/background, asset path and status |
@@ -16,6 +17,13 @@ Copy the following lightweight template. Link existing authoritative assets rath
 | Moveset | Standard shared mechanics, individual moves, signature/finisher, attacker/recipient pose references and timing; explicit temporary substitutions or unavailable moves |
 | Gameplay | Independent actor binding, inputs/AI, selection, match progression and finish; verified versus existing roster |
 | Evidence | Private asset/reference links and hashes, native gallery/HUD/match captures, test results, outstanding items and acceptance |
+
+### 1a. Identity hierarchy and conditional Gimmick Select (existing scoped requirement)
+- Player Select represents the underlying wrestler/person once; alternative gimmicks are configurations of that same person, not duplicate roster entries merely because their costume, era, persona or name differs.
+- Where multiple eligible configurations exist, expose them through the existing Gimmick Select concept after Player Select. Where only one eligible configuration exists, proceed directly with it; do not introduce a redundant screen.
+- Each configuration has a stable key linked to the stable person ID, its own exact display/gimmick name, era, costume and applicable presentation assets. The selected configuration determines the correct HUD/name, in-ring artwork, entrance/victory presentation and any genuine moveset, animation or geometry differences. Reuse approved common assets/mechanics where appropriate; do not force duplication or change the underlying identity.
+- Respect existing mode/era eligibility and previously scoped Gimmick Select behavior. Record default and applicable alternatives, or explicitly mark not applicable/pending; do not invent additional gimmicks or reopen accepted selection flows.
+- Validate the selected configuration persists into the match and that single-configuration wrestlers bypass Gimmick Select. This is an explicit carry-forward of existing scope, not a new mode or checkpoint.
 
 ## 2. Two distinct portrait assets, one original visual language
 - Player Select: match the actual existing WrestleFest gallery artwork and composition. Measure a known stock slot before preparing output. Use the supplied reference to create the portrait at the native target dimensions and verify it beside existing portraits.
@@ -30,7 +38,7 @@ Separate source recovered, artwork approved, native integrated and match tested.
 
 ## 4. CP519 worked record — The British Bulldog
 - Exact display name: **The British Bulldog**. Uppercase only if the existing UI renderer uses uppercase. Preserve the article.
-- Configuration: SummerSlam 1992-era Union Jack attire; production identity keys pending confirmation.
+- Configuration: SummerSlam 1992-era Union Jack attire; production identity keys pending confirmation. Other applicable approved Bulldog configurations belong under his existing person identity at Gimmick Select; none added or assumed by this record.
 - In-ring master: approved 52 x 94 RGBA V4; locked visual proportions. Drive https://drive.google.com/file/d/140uUSZ-ZwwpOE3B63HxdgLpedTttMaHy/view ; SHA256 7c79c368cb2ff22d7703169baa61deb94ebbe9149bdb963dc6bf39f9fad68a83. CP519 native standing fixture passed; production integration not complete.
 - Player Select reference: user-supplied 1992 promotional photograph with thumbs-up, open Union Jack cape and Intercontinental belt at waist (IMG_4840.jpeg). Proposed assignment based on composition; portrait must match original gallery, not a promotional card. Reference supplied in CP519 chat; durable private link not yet recorded.
 - HUD reference: user-supplied tighter photograph, Intercontinental belt over shoulder, white paw-print forearm sleeves (IMG_4974.webp). Proposed assignment; use appropriate tighter crop to match stock HUD. Reference supplied in CP519 chat; durable private link not yet recorded.

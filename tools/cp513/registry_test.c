@@ -14,6 +14,77 @@ static int lookup(int id, unsigned pose, swf_pose *out) {
     *out=d->poses[pose];
     return 1;
 }
+static void render_field(const swf_field *f)
+{
+    static eng_state scene;
+    static uint32_t image[WF_SCREEN_HEIGHT][WF_SCREEN_WIDTH];
+    memset(image,0,sizeof image);
+    scene.scene=2;
+    memcpy(scene.obj,f->stage.objects,sizeof scene.obj);
+    for (unsigned i=0;i<f->limit;i++) {
+        scene.obj[i].role|=RF_OUTSIDE;
+        scene.obj[i].sx=8+20*i;
+        scene.obj[i].sy=224;
+    }
+    eng_sprite_emit(&scene);
+    memcpy(latch.palette,wf.palette,sizeof latch.palette);
+    memcpy(latch.spriteram,wf.spriteram_buffered,sizeof latch.spriteram);
+    draw_sprites(&image[0][0],sizeof image[0]);
+    for (unsigned i=0;i<f->limit;i++) {
+        size_t entry=f->occupant[i];
+        uint32_t color=entry==SIZE_MAX ? 0 : (entry&1) ? 0xff0000ff : 0xffff0000;
+        assert(image[8][9+20*i]==color);
+    }
+}
+
+static void test_fields(void)
+{
+    swf_pick picks[1024];
+    for (unsigned i=0;i<1024;i++)
+        picks[i]=(swf_pick){100000+i,1,i==0?0:-1,100,100};
+    const char *err=NULL;
+    picks[49].configuration=2;
+    assert(!swf_field_create(&registry,picks,50,2,12,&err) && err);
+    picks[49]=picks[48];
+    assert(!swf_field_create(&registry,picks,50,2,12,&err) && err);
+    picks[49].person=100049;
+    assert(!swf_field_create(&registry,picks,50,2,13,&err) && err);
+    const unsigned sizes[]={13,20,30,40,50,1024};
+    for (unsigned k=0;k<sizeof sizes/sizeof *sizes;k++) {
+        unsigned total=sizes[k], limit=total==50?5:k%2?12:6;
+        swf_field *f=swf_field_create(&registry,picks,total,2,limit,&err);
+        assert(f && !err && f->active==2);
+        for (unsigned i=2;i<limit;i++) assert(!swf_enter_next(f));
+        assert(swf_enter_next(f) && f->next==limit);
+        for (unsigned i=0;i<total-1;i++) {
+            if (total<=50) render_field(f);
+            unsigned slot=i%limit;
+            assert(!swf_survivor(f));
+            assert(f->occupant[slot]==i);
+            assert(f->stage.objects[slot].wrestler==ENG_WS_EXT_MAX+(int)i);
+            assert(!swf_eliminate(f,slot,i));
+            assert(f->entries[i].elimination==i+1);
+            assert(!f->stage.objects[slot].active);
+            if (f->next<total) assert(!swf_enter_next(f));
+            assert(swf_eliminate(f,slot,i));
+        }
+        if (total<=50) render_field(f);
+        assert(swf_enter_next(f));
+        assert(swf_survivor(f)==&f->entries[total-1]);
+        assert(swf_eliminate(f,(total-1)%limit,total-1));
+        printf("PASS %u synthetic entrants, %u active limit, %u ordered eliminations\n",
+               total,limit,total-1);
+        free(f);
+    }
+    swf_field *f=swf_field_create(&registry,picks,4,2,2,&err);
+    assert(f && !swf_eliminate(f,1,1) && !swf_survivor(f));
+    assert(!swf_eliminate(f,0,0) && !f->active && !swf_survivor(f));
+    assert(!swf_enter_next(f) && !swf_survivor(f));
+    assert(!swf_enter_next(f) && !swf_eliminate(f,1,3));
+    assert(swf_survivor(f)==&f->entries[2]);
+    free(f);
+}
+
 int main(void) {
     static eng_state st;
     static uint32_t pixels[WF_SCREEN_HEIGHT][WF_SCREEN_WIDTH];
@@ -41,12 +112,13 @@ int main(void) {
     assert(!swf_admit(&registry,id+1,&st.obj[0],0,0,0));
     assert(!st.obj[0].active);
     printf("PASS %zu synthetic records, duplicate, capacity and invalid record rejection\n",registry.count);
+
     uint8_t tiles[512];
     swf_lineup l={.format=SWF_TEAMS,.count=2,.first_team=1};
     swf_staging staged;
     for (unsigned i=0;i<ENG_MAX_OBJS;i++)
         l.picks[i]=(swf_pick){100000+i,1,i==0 ? 0 : -1,100,100};
-    for (unsigned a=1;a<=3;a++) for(unsigned b=1;b<=3;b++) {
+    for (unsigned a=1;a<=6;a++) for(unsigned b=1;b<=6;b++) {
         l.first_team=a; l.count=a+b;
         assert(!swf_stage(&registry,&l,&staged));
         assert(staged.objects[0].input==0 && staged.objects[2].cpu);
@@ -80,7 +152,7 @@ int main(void) {
     assert(swf_stage(&registry,&l,&staged) && !memcmp(snapshot,&staged,sizeof staged));
     l.picks[11].configuration=1; l.picks[11].port=0;
     assert(swf_stage(&registry,&l,&staged) && !memcmp(snapshot,&staged,sizeof staged));
-    puts("PASS 9 team layouts, 11 free-for-all sizes, transactional rejection");
+    puts("PASS 36 team layouts, 11 free-for-all sizes, transactional rejection");
     int badpicks[]={ENG_WS_EXT_MAX,2,1,3};
     st.cam_x=123;
     eng_init_picks(&st,badpicks);
@@ -110,6 +182,8 @@ int main(void) {
     tiles[0]=tiles[256]=0;
     wf_video_inject_sprite_tiles(0x10000,2,tiles);
     swf_set_resolver(lookup);
+    eng_sprite_install_body_palettes();
+    test_fields();
     st.scene=2;
     for(int i=0;i<2;i++) {
         eng_obj *o=&st.obj[i];

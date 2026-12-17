@@ -36,3 +36,22 @@ Additional regression: WF_RUMBLE=1 with --selftest --frames 1200 returned
 81177671d0c9adf8 for both untouched CP512 (UBSan recovery enabled, same four
 signed shift findings) and working copy (halt on UB). This comparison is
 local evidence only, not a new accepted baseline.
+
+## Extended fields and team sizes
+
+swf_field_create validates all entrants up front and copies their keys, controller
+assignments and spawn coordinates. The caller owns the field and must free it.
+The registry and its assets must remain valid and unchanged. One entry per
+person/configuration pair and one per assigned controller are supported in
+this experiment. The field length is independent of the active limit, bounded
+by registered definitions. Each elimination carries the expected zero-based
+entrant index so delayed events cannot evict a replacement. Elimination order
+is one-based. A sole occupant qualifies as survivor only after the queue drains.
+
+The caller supplies entry timing and elimination decisions. Staging never
+reuses the protected Rumble's twelve-entry lookup table. Active slots remain
+limited to ENG_MAX_OBJS (12). Team staging extends both sides to six members
+while preserving the legacy first three positions. This does not extend the
+legacy live tag logic. Tests use test-registry.sh as above. Do not infer AI,
+combat, presentation, live Rumble or additional simultaneous capacity from
+these deterministic fixture results.

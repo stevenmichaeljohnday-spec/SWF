@@ -1,0 +1,9 @@
+# CP516 remediation evidence 02 — 2026-12-17
+Development hold remains mandatory.
+## Observations
+Prior turn: Drive CP515/516 retrieved; repository search failed to locate target; direct branch file retrieval succeeded; handovers substantively matched. Current turn: execution-first tool discovery and GitHub comparison succeeded. Baseline 087d745228f0aa8813960385428d265aef054e92 to cp516-independent-wrestler-integration: ahead 1, behind 0, only docs/cp516/REMEDIATION_HOLD.md added (20 lines). Combined CI statuses empty; no native test certification.
+## Register
+CA01 exercised; CA02 read verified, write verification pending readback of this record; CA03 direct lookup fallback exercised; CA04 current turn attempted execution, no unexplained inactivity observed; CA05/06 internal traces and engineering investigation unavailable; CA07 short-turn observation only, no causal inference; CA08 inherited provisional 1/20 unchanged, diagnostics and documentation writes excluded from development acceptance; CA09 support submission outstanding.
+## Acceptance protocol
+For each independent authorized remediation trial record task, first tool attempt, outcome/error, fallback, expected vs observed, protected diff and verdict. Do not inflate count by repeated calls in one turn. Reset consecutive count on qualifying failure. Compare frozen baseline to branch after any write. No native regression claims without runtime evidence. For CA07 compare equivalent tasks in fresh and long project conversations; record context category and observed behavior, not inferred internal routing. CA05/06 require engineering trace comparison. CA09 request support investigation with reproducible steps and proposed P2 severity, not confirmed severity.
+No feature development or ZIP checks authorized under this hold.

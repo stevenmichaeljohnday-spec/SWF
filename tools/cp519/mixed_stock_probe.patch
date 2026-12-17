@@ -1,0 +1,34 @@
+--- a/src/core.c
++++ b/src/core.c
+@@ -949,6 +949,31 @@
+     return 1;
+ }
+ 
++/* Experimental mixed singles step: neutral stock pad control only; paired play remains
++ * deliberately out of scope. The normal independent-only API stays unchanged. */
++int swf_step_mixed_singles(eng_state *st, const swf_match *match)
++{
++    if (!st || !match || bound_match) return 0;
++    unsigned stock=0, independent=0;
++    for (int i=0;i<ENG_MAX_OBJS;i++) {
++        const eng_obj *o=&st->obj[i]; const swf_actor *a=&match->actors[i];
++        if (!o->active) continue;
++        if ((i!=0 && i!=2) || o->partner>=0 || o->teammate>=0 || o->opp!=2-i || !(o->role&RF_LEGAL)) return 0;
++        if (o->wrestler>=ENG_WS_EXT_MAX) {
++            if (a->handle!=o->wrestler || !a->cadence || !swf_geometry_valid(a->reach,a->depth,a->height_mm)) return 0;
++            independent++;
++        } else {
++            if (o->wrestler<0 || o->wrestler>=ENG_WS_MAX || o->cpu || o->input<0 || o->input>=4 || o->driver || a->cadence || st->inputs[o->input]) return 0;
++            stock++;
++        }
++    }
++    if (stock!=1 || independent!=1) return 0;
++    bound_state=st; bound_match=match;
++    eng_update(st);
++    bound_match=NULL; bound_state=NULL;
++    return 1;
++}
++
+ /* Pick actions only. The native state machine owns animation, contact and HP. */
+ static void actor_control(eng_state *st, eng_obj *o)
+ {

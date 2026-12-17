@@ -1,0 +1,2 @@
+# Remediation evidence 11
+Frozen registry_test.c and test-registry.sh retrieved at 087d745228f0aa8813960385428d265aef054e92. Local git ls-remote failed DNS; connector reads succeeded. Existing CP512 control executed again from clean_runtime with dummy SDL drivers, exit 0, 1200-frame digest 74c7ed06cbd31352; diff against baseline.txt exit 0. Registry runner requires patched disposable native tree and exact frozen sources; not yet executed. No production edits or ZIP checks. CA08 remains 0/20. Hold remains.

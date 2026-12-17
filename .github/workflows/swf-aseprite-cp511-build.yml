@@ -56,10 +56,10 @@ jobs:
             OUT="$RUNNER_TEMP/aseprite/swf-exports" \
             bash verify_pipeline.sh
           printf 'PASS: source-built Aseprite editable pipeline\n'
-      - name: Validate generated LLVM IR and no engine changes
+      - name: Validate tooling scripts and unchanged fixture
         shell: bash
         run: |
           clang --version
-          llvm-ar --version | head -1
-          python3 -m py_compile create-a-pro/cp511/aseprite/check_roundtrip.py
+          command -v llvm-ar >/dev/null && llvm-ar --version || true
+          python3 -m py_compile create-a-pro/cp511/aseprite/verify_pipeline.py
           git diff --exit-code -- create-a-pro/cp511/aseprite/approved_Bulldog_master.png

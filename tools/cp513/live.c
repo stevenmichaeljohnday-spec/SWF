@@ -1,4 +1,5 @@
 #include "live.h"
+#include "geometry.h"
 
 static int supported(unsigned move)
 {
@@ -30,11 +31,12 @@ const char *swf_live_singles(swf_match *match, eng_state *st, const swf_registry
         if (!p || !supported(p->primary) || !supported(p->secondary) ||
             p->primary==p->secondary) return "missing or invalid strikes";
         if (!p->run || p->run>255 || d->speed>255 || d->reach>32767 ||
-            d->radius>32767 || d->ai_attack<3 || d->ai_attack>65535 ||
+            !swf_geometry_valid(d->reach,d->radius,d->height_mm) || d->ai_attack<3 || d->ai_attack>65535 ||
             d->ai_defend>255 || !p->recovery_frames || p->recovery_frames>65535)
             return "invalid movement or AI policy";
         bindings.actors[i]=(swf_actor){o->wrestler,d->speed,p->run,d->reach,d->radius,
-            d->ai_attack,d->ai_defend,p->recovery_frames,p->primary,p->secondary};
+            d->ai_attack,d->ai_defend,p->recovery_frames,p->primary,p->secondary,
+            d->height_mm,d->weight_g};
         o->opp=2-i;
     }
     *match=bindings;

@@ -4,6 +4,9 @@
 #include "lineup.h"
 
 static swf_registry registry;
+static uint64_t person_key(unsigned i) {
+    return UINT64_C(100000) + (i / 2) + ((uint64_t)(i & 1) << 32);
+}
 int __wrap_eng_ws_base(int id) {
     fprintf(stderr,"unexpected stock lookup %d\n",id);
     abort();
@@ -41,13 +44,13 @@ static void test_fields(void)
 {
     swf_pick picks[1024];
     for (unsigned i=0;i<1024;i++)
-        picks[i]=(swf_pick){100000+i,1,i==0?0:-1,100,100};
+        picks[i]=(swf_pick){person_key(i),1,i==0?0:-1,100,100};
     const char *err=NULL;
     picks[49].configuration=2;
     assert(!swf_field_create(&registry,picks,50,2,12,&err) && err);
     picks[49]=picks[48];
     assert(!swf_field_create(&registry,picks,50,2,12,&err) && err);
-    picks[49].person=100049;
+    picks[49].person=person_key(49);
     assert(!swf_field_create(&registry,picks,50,2,13,&err) && err);
     const unsigned sizes[]={13,20,30,40,50,1024};
     for (unsigned k=0;k<sizeof sizes/sizeof *sizes;k++) {
@@ -100,7 +103,7 @@ int main(void) {
     REJECT(ai_attack); REJECT(hp); REJECT(radius); REJECT(moves); REJECT(durations);
     REJECT(entrance); REJECT(victory); REJECT(selection); REJECT(portrait);
     for(unsigned i=0;i<1024;i++) {
-        d.person=100000+i;
+        d.person=person_key(i);
         d.poses=art+(i&1);
         assert(!swf_register(&registry,&d,&id));
         assert(swf_find(&registry,id)->person==d.person);
@@ -117,7 +120,7 @@ int main(void) {
     swf_lineup l={.format=SWF_TEAMS,.count=2,.first_team=1};
     swf_staging staged;
     for (unsigned i=0;i<ENG_MAX_OBJS;i++)
-        l.picks[i]=(swf_pick){100000+i,1,i==0 ? 0 : -1,100,100};
+        l.picks[i]=(swf_pick){person_key(i),1,i==0 ? 0 : -1,100,100};
     for (unsigned a=1;a<=6;a++) for(unsigned b=1;b<=6;b++) {
         l.first_team=a; l.count=a+b;
         assert(!swf_stage(&registry,&l,&staged));
@@ -160,7 +163,7 @@ int main(void) {
     eng_rumble_init(&st,badpicks,1);
     assert(!st.obj[0].active && !st.g161);
     puts("PASS native team and Rumble entry reject independent handles before substitution");
-    l.count=2; l.picks[1].person=101023;
+    l.count=2; l.picks[1].person=person_key(1023);
     assert(!swf_stage(&registry,&l,&staged));
     static swf_registry reordered;
     int mapped;

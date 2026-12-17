@@ -1,7 +1,7 @@
-name: SWF CP511 Aseprite source build and pixel contract
+name: SWF CP519 Aseprite editable pipeline verification
 on:
   push:
-    branches: [cp511-aseprite-build]
+    branches: [cp519-aseprite-verification]
     paths:
       - 'create-a-pro/cp511/aseprite/**'
       - '.github/workflows/swf-aseprite-cp511-build.yml'
@@ -46,7 +46,7 @@ jobs:
             -DENABLE_WEBSOCKET=OFF -DENABLE_CCACHE=OFF
       - name: Compile Aseprite for internal test only
         run: ninja -C "$RUNNER_TEMP/aseprite/build" -j 2 aseprite
-      - name: Execute real approved Bulldog pixel roundtrip
+      - name: Verify editable project, layers, animation timeline and atlas
         shell: bash
         run: |
           set -euo pipefail
@@ -54,8 +54,8 @@ jobs:
           ASEPRITE_BIN="$RUNNER_TEMP/aseprite/build/bin/aseprite" \
             MASTER="$PWD/approved_Bulldog_master.png" \
             OUT="$RUNNER_TEMP/aseprite/swf-exports" \
-            bash run_master_smoke.sh
-          printf 'PASS: source-built Aseprite and approved Bulldog pixel contract\n'
+            bash verify_pipeline.sh
+          printf 'PASS: source-built Aseprite editable pipeline\n'
       - name: Validate generated LLVM IR and no engine changes
         shell: bash
         run: |

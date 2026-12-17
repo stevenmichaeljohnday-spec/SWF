@@ -1,0 +1,202 @@
+--- a/src/core.c
++++ b/src/core.c
+@@ -16,6 +16,7 @@
+                                           START scan (credit.c) */
+ int eng_front;                         /* main.c: the front end is live — a
+                                           finished match returns to ATTRACT */
++#include "actor.h"
+ #include "engine.h"
+ #include "tbl.h"
+ #include "scene.h"
+@@ -915,8 +916,74 @@
+     }
+ }
+ 
++/* Frame-scoped binding keeps the protected engine state layout unchanged. */
++static _Thread_local const eng_state *bound_state;
++static _Thread_local const swf_match *bound_match;
++
++const swf_actor *swf_bound(const eng_obj *o)
++{
++    if (!bound_match || o->wrestler<ENG_WS_EXT_MAX) return NULL;
++    for (int i=0;i<ENG_MAX_OBJS;i++)
++        if (o==&bound_state->obj[i] && o->wrestler==bound_match->actors[i].handle)
++            return &bound_match->actors[i];
++    return NULL;
++}
++
++int swf_step(eng_state *st, const swf_match *match)
++{
++    if (!st || !match || bound_match) return 0;
++    for (int i=0;i<ENG_MAX_OBJS;i++) {
++        const eng_obj *o=&st->obj[i];
++        const swf_actor *a=&match->actors[i];
++        if (!o->active) continue;
++        if (o->wrestler<ENG_WS_EXT_MAX || a->handle!=o->wrestler || !a->cadence)
++            return 0;
++    }
++    bound_state=st;
++    bound_match=match;
++    eng_update(st);
++    bound_match=NULL;
++    bound_state=NULL;
++    return 1;
++}
++
++/* Pick actions only. The native state machine owns animation, contact and HP. */
++static void actor_control(eng_state *st, eng_obj *o)
++{
++    const swf_actor *a=swf_bound(o);
++    unsigned bits=0;
++    if (!o->cpu && (unsigned)o->input<4) bits=st->inputs[o->input];
++    if (o->cpu && (unsigned)o->opp<ENG_MAX_OBJS && st->obj[o->opp].active) {
++        const eng_obj *v=&st->obj[o->opp];
++        int dx=(v->x>>16)-(o->x>>16), dy=(v->y>>16)-(o->y>>16);
++        if (abs(dy)>a->depth) bits=dy>0?4:8;
++        else if (abs(dx)>a->reach) bits=dx>0?1:2;
++        else if ((st->frame % a->cadence)<2) bits=16;
++    }
++    input_scan(o,bits,st->frame&1);
++    unsigned state=o->state&255;
++    if (state!=ST_STAND && state!=ST_WALK) return;
++    eng_face_opponent(st,o);
++    if (o->btn_new&3u) {
++        o->state=ST_MOVE;
++        o->move_id=(o->btn_new&1u)?a->strike:a->alternate;
++        o->grap44=0;
++    } else if (o->joy) {
++        if (state==ST_STAND) o->state=ST_WALK;
++        o->angle=(uint16_t)walk_angle_at(o->joy);
++    } else if (state==ST_WALK) o->state=ST_STAND;
++}
++
+ void eng_update(eng_state *st)
+ {
++    for (int i=0; i<ENG_MAX_OBJS; ++i) {
++        const eng_obj *o=&st->obj[i];
++        if (!o->active) continue;
++        if (o->wrestler>=ENG_WS_EXT_MAX && !swf_bound(o)) {
++            fprintf(stderr,"unbound independent wrestler %d in slot %d\n",o->wrestler,i);
++            return;
++        }
++    }
+     eng_coin_tick(st->inputs);        /* IRQ2 0x434: coins land on every screen */
+     if (eng_scene_update(st))          /* front-end scene owns the frame */
+         return;
+@@ -949,6 +1016,7 @@
+                                           with nobody at the wheel ("two cpu
+                                           wrestlers grappling forever", 2026-08-24) */
+         if (!o->active || (o->st_flags & SF_QUEUED)) continue;   /* queued rumble entrant (0x1C17E) */
++        if (swf_bound(o)) { actor_control(st,o); continue; }
+         if (((o->driver & DRV_AUTOPILOT)
+              || (o->apron && (o->role & RF_PAD)))   /* a PAD-owning apron partner (2P buy-in)
+                                           parks at the post via the SAME machine —
+--- a/src/anim.c
++++ b/src/anim.c
+@@ -12,6 +12,7 @@
+  */
+ #include <stdio.h>
+ #include "wf.h"
++#include "actor.h"
+ #include "engine.h"
+ #include "tbl.h"
+ #include "cp512_anchors.h"
+@@ -109,14 +110,14 @@
+ /* ws_walk_speed 0x116AE / ws_run_speed 0x11D4A by wrestler id (12 rows). */
+ static uint16_t walk_speed_of(const eng_obj *o)
+ {
+-    uint16_t v = eng_mod_speed(o, o->wrestler < ENG_WS_EXT_MAX
++    uint16_t v = eng_mod_speed(o, swf_bound(o) ? swf_bound(o)->walk : o->wrestler < ENG_WS_EXT_MAX
+                             ? tbl8(TBL(ws_walk_speed), (uint32_t)eng_ws_base(o->wrestler)) : 0x1Bu);
+     if (o->cpu && (o->role & RF_ONFIRE)) v += 6;               /* 0x11770-0x11780: a CPU ON FIRE walks +6 */
+     return v;
+ }
+ static uint16_t run_speed_of(const eng_obj *o)
+ {
+-    return eng_mod_speed(o, o->wrestler < ENG_WS_EXT_MAX
++    return eng_mod_speed(o, swf_bound(o) ? swf_bound(o)->run : o->wrestler < ENG_WS_EXT_MAX
+                             ? tbl8(TBL(ws_run_speed), (uint32_t)eng_ws_base(o->wrestler)) : 0x20u);
+ }
+ 
+@@ -848,9 +849,9 @@
+             if (o->opp >= 0 && o->opp < ENG_MAX_OBJS && cur_st) cur_st->obj[o->opp].tag_flags &= (uint16_t)~0xC0u;
+         }
+     }
+-    if (o->wrestler < ENG_WS_EXT_MAX)
++    if (swf_bound(o) || o->wrestler < ENG_WS_EXT_MAX)
+         o->speed = walk_speed_of(o);   /* 0x1174C: ws_walk_speed 0x116AE */
+-    o->speed = eng_mod_turbo_speed((unsigned)eng_pkg_stat((unsigned)o->wrestler, "walk", o->speed));   /* + mod turbo */
++    o->speed = eng_mod_turbo_speed(swf_bound(o) ? o->speed : (unsigned)eng_pkg_stat((unsigned)o->wrestler, "walk", o->speed));   /* + mod turbo */
+     if (o->weapon_w & WPN_HELD)
+         o->speed = (uint16_t)(o->speed - 8);   /* 0x11786: -8 carrying a weapon */
+     if (o->st_flags & SF_TIRED)               /* tired (+0x32 b3): stomach-hold
+@@ -933,7 +934,7 @@
+     if (!(o->anim_sel & 0x8000u))
+         o->mover = 1;
+     if (o->wrestler < ENG_WS_EXT_MAX)
+-        o->speed = eng_mod_turbo_speed((unsigned)eng_pkg_stat((unsigned)o->wrestler, "run", (int)run_speed_of(o)));   /* 0x11C96 */
++        o->speed = eng_mod_turbo_speed(swf_bound(o) ? run_speed_of(o) : (unsigned)eng_pkg_stat((unsigned)o->wrestler, "run", (int)run_speed_of(o)));   /* 0x11C96 */
+     /* 0x11CC4 edge test: only the bound you RUN INTO counts; in-ring
+      * rope zone 1 -> state 6 turn (turn-then-resume IS the rope
+      * rebound), consuming a bounce-budget unit (+0x44). */
+@@ -1036,13 +1037,13 @@
+     if ((o->frame & 0xFFu) == 0xFEu) {
+         o->state = ST_RUN;                                  /* 0x11E22 resume run */
+         o->off_x |= 0x8000u;                           /* 0x11E28 clear after pass */
+-        if (o->wrestler < ENG_WS_EXT_MAX)              /* the ROM's run init (0x11C96) reloads
++        if (swf_bound(o) || o->wrestler < ENG_WS_EXT_MAX) /* the ROM's run init (0x11C96) reloads
+                                           the run speed in THIS frame's state dispatch; the
+                                           engine's input pass runs first next frame, so a
+                                           press there started a running strike (0x05 keeps
+                                           the polar speed) at the turn's 0xC drift - a
+                                           clothesline that crawled (user 2026-08-29) */
+-            o->speed = eng_mod_turbo_speed((unsigned)eng_pkg_stat((unsigned)o->wrestler, "run", (int)run_speed_of(o)));
++            o->speed = eng_mod_turbo_speed(swf_bound(o) ? run_speed_of(o) : (unsigned)eng_pkg_stat((unsigned)o->wrestler, "run", (int)run_speed_of(o)));
+     }
+     o->atk = 0x20;                                     /* 0x11E2E */
+     return cell;
+@@ -5696,7 +5697,7 @@
+         eng_obj *o = &st->obj[i];
+         unsigned id;
+         if (!o->active) continue;
+-        id = (unsigned)eng_ws_base(o->wrestler) % 12u;
++        id = swf_bound(o) ? 0 : (unsigned)eng_ws_base(o->wrestler) % 12u;
+         if (o->role & RF_ONFIRE) {                                   /* 0xFD08 on fire: the clock */
+             if (o->cmb_c8 && --o->cmb_c8) continue;
+             o->cmb_c8 = 0; o->cmb_c6 = 0; o->hits_c7 = 0;             /* 0xFD20..0xFD2E: clr.w +0xC6 is a WORD
+@@ -5707,7 +5708,7 @@
+             continue;
+         }
+         if (o->cpu) {                                           /* 0xFD72 */
+-            if (o->hits_c7 <= tbl8(TBL(comeback_cpu_hits), id)) continue;
++            if (o->hits_c7 <= (swf_bound(o) ? swf_bound(o)->fire_hits : tbl8(TBL(comeback_cpu_hits), id))) continue;
+             o->cmb_c8 = tbl16(TBL(comeback_fire_frames), (eng_camp_stage() < 10 ? eng_camp_stage() : 9) * 2u);
+             o->role |= RF_ONFIRE;                                    /* 0xFDA2 */
+             if (eng_dbgsel) fprintf(stderr, "comeback: CPU o%d ON FIRE after %d hits (%u frames)\n", i, o->hits_c7, o->cmb_c8);
+@@ -5716,7 +5717,7 @@
+         if (!(o->st_flags & SF_APRON)) { o->cmb_c8 = 0; continue; }     /* 0xFD46 inside the ring */
+         {
+             static int poke = -1;                               /* harness: WF_CMB_APRON=n lowers the threshold */
+-            unsigned thr = tbl16(TBL(comeback_apron_frames), id * 2u);
++            unsigned thr = swf_bound(o) ? swf_bound(o)->recovery_frames : tbl16(TBL(comeback_apron_frames), id * 2u);
+             if (poke < 0) poke = getenv("WF_CMB_APRON") ? atoi(getenv("WF_CMB_APRON")) : 0;
+             if (poke > 0) thr = (unsigned)poke;
+             if (o->cmb_c8 <= thr) continue;                     /* 0xFD5E */
+--- a/src/tieup.c
++++ b/src/tieup.c
+@@ -8,6 +8,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include "wf.h"
++#include "actor.h"
+ #include "engine.h"
+ #include "tbl.h"
+ extern int eng_dbgsel;
+@@ -224,6 +225,7 @@
+         if (!a->active || a->opp < 0 || a->opp >= ENG_MAX_OBJS || a->opp == i)
+             continue;
+         b = &st->obj[a->opp];
++        if (swf_bound(a) || swf_bound(b)) continue; /* No independent paired definitions yet. */
+         if (!eligible(a) || !eligible(b)) {
+             /* diagnostic: a pair that is close and opposed but cannot engage
+              * — the "grapple stopped working" case. WF_DBGSEL=1 only. */

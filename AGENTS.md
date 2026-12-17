@@ -20,3 +20,10 @@ Baseline: CP512 FINAL accepted; CP513 is WIP. Never report CP513 complete withou
 Repository is PUBLIC. Do not commit historical conversation exports, donor ROMs, unlicensed artwork, third-party binaries, passwords, private access links or personal data. Maintain restricted binaries and conversation history separately in private Google Drive or other access-controlled storage.
 
 First open engineering issue after migration: reproduce strict independent identity headless combat, then replace palette/sprite stock identity dependencies (`sprite.c:702` was the latest reported failure); integrate authentic Savage artwork and validate a full visually rendered match.
+
+## Continuity before engineering
+Read docs/codex-migration/CONTINUITY.md and docs/HANDOVER_PROTOCOL.md alongside
+the historical handovers above. Check later development commits, private
+decision records and relevant earlier branches before proposing new work.
+Treat an absent specification as a retrieval gap. Preserve previous approvals
+and verify the scope of a test before repeating it or claiming acceptance.

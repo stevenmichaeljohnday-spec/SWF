@@ -1,0 +1,67 @@
+--- a/src/core.c
++++ b/src/core.c
+@@ -17,6 +17,7 @@
+ int eng_front;                         /* main.c: the front end is live — a
+                                           finished match returns to ATTRACT */
+ #include "actor.h"
++#include "geometry.h"
+ #include "engine.h"
+ #include "tbl.h"
+ #include "scene.h"
+@@ -936,7 +937,8 @@
+         const eng_obj *o=&st->obj[i];
+         const swf_actor *a=&match->actors[i];
+         if (!o->active) continue;
+-        if (o->wrestler<ENG_WS_EXT_MAX || a->handle!=o->wrestler || !a->cadence)
++        if (o->wrestler<ENG_WS_EXT_MAX || a->handle!=o->wrestler || !a->cadence ||
++            !swf_geometry_valid(a->reach,a->depth,a->height_mm))
+             return 0;
+     }
+     bound_state=st;
+--- a/src/hit.c
++++ b/src/hit.c
+@@ -8,6 +8,8 @@
+  */
+ #include <stdlib.h>
+ #include "engine.h"
++#include "actor.h"
++#include "geometry.h"
+ #include "tbl.h"
+ #include <stdio.h>
+ extern int eng_dbgsel;
+@@ -76,6 +78,19 @@
+     int vx0 = (int8_t)vb[0], vy0 = (int8_t)vb[1];
+     int vx1 = (int8_t)vb[2], vy1 = (int8_t)vb[3];
+     int t;
++    const swf_actor *aa=swf_bound(a), *vv=swf_bound(v);
++    if (aa) {
++        ax0=swf_scale_offset(ax0,aa->reach,36);
++        ax1=swf_scale_offset(ax1,aa->reach,36);
++        ay0=swf_scale_offset(ay0,aa->height_mm,1800);
++        ay1=swf_scale_offset(ay1,aa->height_mm,1800);
++    }
++    if (vv) {
++        vx0=swf_scale_offset(vx0,vv->depth,8);
++        vx1=swf_scale_offset(vx1,vv->depth,8);
++        vy0=swf_scale_offset(vy0,vv->height_mm,1800);
++        vy1=swf_scale_offset(vy1,vv->height_mm,1800);
++    }
+ 
+     if (a->spr & 0x8000u) { ax0 = -ax0; ax1 = -ax1; t = ax0; ax0 = ax1; ax1 = t; }
+     if (v->spr & 0x8000u) { vx0 = -vx0; vx1 = -vx1; t = vx0; vx0 = vx1; vx1 = t; }
+@@ -463,10 +478,13 @@
+             d = (uint16_t)abs((int)(v->y >> 16) - (int)(a->y >> 16));
+             if ((v->atk & 0xFFu) == 0x14u && d >= 8)
+                 d -= 8;
+-            if (d >= 0x0C)
++            const swf_actor *aa=swf_bound(a), *vv=swf_bound(v);
++            unsigned depth=aa && vv ? (aa->depth+vv->depth)*3u/4u : 0x0Cu;
++            if (d >= depth)
+                 continue;              /* 0x2418A */
+             d = (uint16_t)abs((int)(v->x >> 16) - (int)(a->x >> 16));
+-            if (d >= 0x50)
++            /* Independent scaled boxes can extend beyond the legacy coarse gate. */
++            if (!aa && !vv && d >= 0x50)
+                 continue;              /* 0x2419E */
+             hit_rec(v->atk & 0xFFu, vrec);
+             if (!(vrec[0] & 0x40))     /* victim box1 mandatory */

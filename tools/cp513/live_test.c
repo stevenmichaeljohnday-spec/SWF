@@ -9,16 +9,18 @@
 static eng_state st;
 static swf_registry reg;
 static unsigned resolved[2];
+/* Deliberately collide in the low 32 bits. */
+static const uint64_t people[2]={UINT64_C(1),UINT64_C(0x100000001)};
 
 static int lookup(int id,unsigned pose,swf_pose *out)
 {
     const swf_record *d=swf_find(&reg,id);
-    if (!d || d->person<1 || d->person>2) return 0;
+    if (!d || (d->person!=people[0] && d->person!=people[1])) return 0;
     switch (pose) {
     case 0: case 1: case 0xf: case 0x10: case 0x11: case 0x12: case 0x14:
     case 0x1f: case 0x68: case 0x92: case 0x93: case 0x94: case 0x1cd: case 0x1ce:
         *out=d->poses[0]; /* synthetic identity markers only */
-        resolved[d->person-1]++;
+        resolved[d->person==people[1]]++;
         return 1;
     default:
         fprintf(stderr,"missing pose %x frame %u\n",pose,(unsigned)st.frame);
@@ -40,12 +42,13 @@ int main(int argc,char **argv)
     swf_lineup l={.format=SWF_TEAMS,.count=2,.first_team=1};
     for (int i=0;i<2;i++) {
         int id;
-        d.person=i+1; d.poses=art+i;
+        d.person=people[i]; d.poses=art+i;
         d.speed=27-2*i; d.reach=36-i; d.ai_attack=i?54:(slow?64:44);
         assert(!swf_register(&reg,&d,&id));
-        l.picks[i]=(swf_pick){1+(i^reverse),1,-1,600+64*i,336};
+        assert(swf_find(&reg,id)->person==people[i]);
+        l.picks[i]=(swf_pick){people[i^reverse],1,-1,600+64*i,336};
     }
-    swf_policy policy[]={{1,1,32,300,0,0x72},{2,1,33,280,0x72,0}};
+    swf_policy policy[]={{people[0],1,32,300,0,0x72},{people[1],1,33,280,0x72,0}};
     swf_match match;
     st.cam_x=123;
     assert(swf_live_singles(&match,&st,&reg,&l,policy,1) && st.cam_x==123);

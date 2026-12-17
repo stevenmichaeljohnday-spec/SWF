@@ -1,0 +1,68 @@
+--- a/src/sprite.c
++++ b/src/sprite.c
+@@ -681,11 +681,13 @@
+     if (!(o->weapon_w & WPN_HELD) || o->wobj < 1 || o->wobj > ENG_WEAPONS) return -1;
+     return (int)st->wpn[o->wobj - 1].type;
+ }
++#include "independent.inc"
+ static void emit_obj(const eng_obj *o, unsigned *slot)
+ {
+-    { int k = eng_calib_key(o); eng_compose_ctx(k >= 0 ? eng_ws_body_class(o->wrestler) : -1, k, (int)(o->frame & 0xFFu)); }
++    { int k = o->wrestler >= ENG_WS_EXT_MAX ? -1 : eng_calib_key(o); eng_compose_ctx(k >= 0 ? eng_ws_body_class(o->wrestler) : -1, k, (int)(o->frame & 0xFFu)); }
+     emit_top = -0x7FFF; emit_x0 = 0x7FFF; emit_x1 = -0x7FFF;
+-    eng_sprite_emit_pose(eng_sprite_row(o->wrestler), o->spr, o->sx, o->sy, -1, slot);
++    if (o->wrestler >= ENG_WS_EXT_MAX) emit_independent((int)(o-cur_objs), slot);
++    else eng_sprite_emit_pose(eng_sprite_row(o->wrestler), o->spr, o->sx, o->sy, -1, slot);
+     eng_compose_ctx(-1, -1, -1);
+     if (emit_top > -0x7FFF) {           /* the badge anchor of a list-4 / list-2 man (apron, rope-lean) */
+         int i = (int)(o - cur_objs);
+@@ -698,10 +700,16 @@
+ 
+     rows_busy = 0;                     /* stock banks in play (clone_bank_get) */
+     for (int i = 0; i < ENG_MAX_OBJS; i++)
+-        if (st->obj[i].active)
++        if (st->obj[i].active && st->obj[i].wrestler < ENG_WS_EXT_MAX)
+             rows_busy |= (uint16_t)(1u << (eng_ws_base(st->obj[i].wrestler) & 0x0F));
+     memset(wf.spriteram, 0, WF_SPRRAM_SIZE);
+     cur_objs = st->obj;
++    const char *error = prepare_independent(st);
++    if (error) {
++        fprintf(stderr, "sprite: %s\n", error);
++        memset(wf.spriteram_buffered, 0, WF_SPRRAM_SIZE);
++        return;
++    }
+     for (int k = 0; k < ENG_MAX_OBJS; k++) { obj_top[k] = st->obj[k].sy + 0x60; obj_drawn[k] = 0; obj_cx[k] = (int)(st->obj[k].x >> 16) - st->cam_x; }   /* badge anchors: reset per frame */
+     if (getenv("WF_POSETEST")) {       /* debug: "row,pose,prow" at screen centre */
+         unsigned row = 0, pose = 0; int prow = -1, px = 160, py = 140;
+@@ -768,8 +776,9 @@
+             const eng_obj *o = &st->obj[i];
+             if (!o->active || (o->role & RF_OUTSIDE) || o->apron || o->list == 4 || o->list == 2) continue;
+             if ((o->spr & 0x7FFFu) == 0x7FFFu || (o->grap44 & 0x8000u)) continue;
+-            { int k = eng_calib_key(o); if (k >= 0) eng_compose_ctx(eng_ws_body_class(o->wrestler), k, (int)(o->frame & 0xFFu)); }
+-            eng_sprite_emit_pose(eng_sprite_row(o->wrestler), o->spr, o->sx, o->sy,
++            { int k = o->wrestler >= ENG_WS_EXT_MAX ? -1 : eng_calib_key(o); if (k >= 0) eng_compose_ctx(eng_ws_body_class(o->wrestler), k, (int)(o->frame & 0xFFu)); }
++            if (o->wrestler >= ENG_WS_EXT_MAX) emit_independent(i, &slot);
++            else eng_sprite_emit_pose(eng_sprite_row(o->wrestler), o->spr, o->sx, o->sy,
+                                  o->partner >= 0 ? (int)eng_sprite_row(st->obj[o->partner].wrestler) : -1, &slot);
+             eng_compose_ctx(-1, -1, -1);
+             rope_w = o->x >> 16;
+@@ -848,7 +857,7 @@
+             e[n].sy = o->sy; e[n].row = eng_sprite_row(o->wrestler); e[n].spr = o->spr;
+             e[n].sx = o->sx; e[n].prow = prow; e[n].wy = o->y >> 16;
+             e[n].wctx = carried_type(st, o); e[n].oi = i;
+-            { int k = eng_calib_key(o); if (k >= 0) { e[n].ccls = eng_ws_body_class(o->wrestler); e[n].cmove = k; e[n].cframe = (int)(o->frame & 0xFFu); } }
++            { int k = o->wrestler >= ENG_WS_EXT_MAX ? -1 : eng_calib_key(o); if (k >= 0) { e[n].ccls = eng_ws_body_class(o->wrestler); e[n].cmove = k; e[n].cframe = (int)(o->frame & 0xFFu); } }
+             n++;
+         }
+         for (int i = 1; i < n; i++) {          /* stable insertion, desc sy */
+@@ -871,7 +880,9 @@
+             eng_compose_ctx(e[i].ccls, e[i].cmove, e[i].cframe);   /* calibration context */
+             eng_wpn_carry_ctx(e[i].wctx);
+             emit_top = -0x7FFF; emit_x0 = 0x7FFF; emit_x1 = -0x7FFF;
+-            eng_sprite_emit_pose(e[i].row, e[i].spr, e[i].sx, e[i].sy,
++            if (e[i].oi >= 0 && st->obj[e[i].oi].wrestler >= ENG_WS_EXT_MAX)
++                emit_independent(e[i].oi, &slot);
++            else eng_sprite_emit_pose(e[i].row, e[i].spr, e[i].sx, e[i].sy,
+                                  e[i].prow, &slot);
+             if (e[i].oi >= 0 && emit_top > -0x7FFF) { obj_top[e[i].oi] = emit_top; obj_drawn[e[i].oi] = 1;   /* the man's head: where a chip floats */
+                 if (e[i].prow < 0) obj_cx[e[i].oi] = (emit_x0 + emit_x1) / 2;   /* alone: the picture's centre; in a two-man composite each keeps his own x */

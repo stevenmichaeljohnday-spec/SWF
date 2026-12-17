@@ -109,7 +109,7 @@ int main(void) {
         assert(swf_find(&registry,id)->person==d.person);
         assert(!strcmp(swf_register(&registry,&d,&id),"duplicate"));
     }
-    d.person++;
+    d.person=person_key(1024);
     assert(!strcmp(swf_register(&registry,&d,&id),"capacity"));
     assert(!swf_admit(&registry,0,&st.obj[0],0,0,0));
     assert(!swf_admit(&registry,id+1,&st.obj[0],0,0,0));

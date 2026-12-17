@@ -7,8 +7,8 @@ root=$PWD
 export CC=${CC:-clang} UBSAN_OPTIONS=halt_on_error=1
 test -f "$runtime/build/base.pak"
 test ! -e src/actor.h
-cp "$T"/independent.{inc,h} "$T/actor.h" src/
-for change in sprite motion admission live; do
+cp "$T"/independent.{inc,h} "$T/actor.h" "$T/geometry.h" src/
+for change in sprite motion admission live geometry; do
     patch -p1 < "$T/$change.patch"
 done
 flags=(-O0 -g -fsanitize=address,undefined -Isrc)

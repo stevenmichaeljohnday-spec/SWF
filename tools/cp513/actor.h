@@ -5,6 +5,7 @@ typedef struct {
     int handle;
     uint16_t walk, run, reach, depth, cadence, fire_hits, recovery_frames;
     uint16_t strike, alternate;
+    unsigned height_mm, weight_g;
 } swf_actor;
 #include "engine.h"
 typedef struct { swf_actor actors[ENG_MAX_OBJS]; } swf_match;

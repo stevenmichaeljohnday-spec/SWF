@@ -1,0 +1,15 @@
+# CP519 — residual standing pixel repair (open)
+17 December 2026. Follows CP519_STANDING_PIXEL_REPAIR.md and directional integrity amendment 9d4f584950f3e4aa42714dfae16c7c9a466749f6. User requested correction before any movement development. No new gameplay or artwork scope.
+
+The first repair left an enclosed 7-pixel transparent seam behind the rear fist/waist (right-facing view x15 y40–46), a three-pixel indentation below the fist at the outer tights edge (8,50; 9,50; 8,51), and a one-pixel gap at the wrist edge (7,41). Repaired all 11 with existing opaque palette samples using precise Pillow coordinate edits in a separate working copy. Preserved genuine negative space behind bent elbow, 52x94 dimensions, costume layout, visual proportions and both prior source PNGs. No new colors. Opacity count 2518 -> 2529, one four-connected opaque component. Current renderer mirrors same PNG; no distinct directional costume asset authored. Mirroring is acceptable for this step; do not double animation scope. Visual acceptance of this revision remains user decision.
+
+Reused existing CP519/contact gap_probe and measure_contact executables, ASan/UBSan (leaks disabled), WF_NOINTRO=1. Both orientations of gap_probe repaired PNG OUTPUT 63 36 [reverse] exit 0: 1200 updates each, 999 strike-state frames, 18 HP damage to idle Hogan, 444 rendered standing frames per direction. 756 nonstanding requests unrendered in each run, no motion or full match certified. measure_contact exit 0: zero isolated standing mask overlap and baseline discrepancy in both orientations at calibrated initial positions. Compared RGB native 320x240 capture pairs to first repair: exactly 11 differing pixels per facing, no other differences. No engine change or new compilation; no repeat stock regression necessary for this art-only revision. No protected source, modes, or WCW modified.
+
+Private assets, SHA256 verified by Drive readback:
+- Corrected candidate https://drive.google.com/file/d/1gK725J16tGieh4e4u18Kloz7xlKpHvzD/view 636d3b9ce83538cc8ffcace37d46f5b83ab1fb35e6752066723b7d7d61f563ef
+- Forward https://drive.google.com/file/d/1XIlXVRIWxOCqA-LQAy2Xgx6aUiSgAXnj/view 2deecad37ec9c788ca6a94633fae514443bfa88da26f7bb82f3d32e9e96e3c8d
+- Reverse https://drive.google.com/file/d/1V30FB7OazAmXHlsfluZXAiCD1Zna_zx6/view a093cd34fce35de8a3d73de759c0f6bd664c5144b18f9eae5e78838edb783fa3
+- Exact pixel diff https://drive.google.com/file/d/14-eKtbXA14exwduniMW6PYCt-3f0eXE6/view 036d4e455c624aff14b125a205f3f71e63c68723ab07df71c7a6ff952871c482
+- Native evidence https://drive.google.com/file/d/1kAuZ4GFZVDjiL7HdZXQHZDn8a-xLXnF0/view 5ad626b1352fde7037a600a84f77617faaff75c30c2c2f2d59248c3f90b17263
+
+Working directory /mnt/data/cp519/pixel_cleanup_v2; prior master and first repair unchanged. Next: following visual acceptance use corrected candidate for Bulldog authored poses 0001,0092,0093,0094. CP519 remains open, overall planning estimate 75%.

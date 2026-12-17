@@ -5,6 +5,7 @@
 #include "wf.h"
 #include "tbl.h"
 #include "live.h"
+#include "geometry.h"
 
 static eng_state st;
 static swf_registry reg;
@@ -30,6 +31,19 @@ static int lookup(int id,unsigned pose,swf_pose *out)
 
 int main(int argc,char **argv)
 {
+    assert(swf_geometry_valid(36,8,1800));
+    assert(!swf_geometry_valid(65,8,1800));
+    assert(!swf_geometry_valid(36,33,1800));
+    assert(!swf_geometry_valid(36,8,2501));
+    for (int x=-128;x<=127;x++) {
+        assert(swf_scale_offset(x,36,36)==x);
+        assert(swf_scale_offset(x,8,8)==x);
+        assert(swf_scale_offset(x,1800,1800)==x);
+        assert(swf_scale_offset(-x,64,36)==-swf_scale_offset(x,64,36));
+    }
+    assert(swf_scale_offset(18,48,36)==24);
+    assert(swf_scale_offset(-8,12,8)==-12);
+    assert(swf_scale_offset(36,2000,1800)==40);
     int slow=argc==3;
     int reverse=argc>=2 && !strcmp(argv[1],"reverse");
     assert(!eng_render_init("rom",0));
@@ -53,6 +67,10 @@ int main(int argc,char **argv)
     st.cam_x=123;
     assert(swf_live_singles(&match,&st,&reg,&l,policy,1) && st.cam_x==123);
     assert(!swf_live_singles(&match,&st,&reg,&l,policy,2));
+    assert(match.actors[0].height_mm==1800 && match.actors[0].weight_g==90000);
+    swf_match invalid=match;
+    invalid.actors[0].height_mm=0;
+    assert(!swf_step(&st,&invalid) && st.frame==0);
     swf_match stale=match;
     stale.actors[0].handle=st.obj[2].wrestler;
     assert(!swf_step(&st,&stale) && st.frame==0);

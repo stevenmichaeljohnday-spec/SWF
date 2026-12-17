@@ -1,0 +1,53 @@
+--- a/src/core.c
++++ b/src/core.c
+@@ -117,6 +117,14 @@
+ 
+ void eng_init_picks(eng_state *st, const int *picks)
+ {
++    /* Never reinterpret independent handles as legacy defaults. */
++    if (picks) for (int j=0;j<4;j++) {
++        if (picks[j] >= ENG_WS_EXT_MAX) {
++            fprintf(stderr, "%s: independent handle %d requires shared admission\n", __func__, picks[j]);
++            return;
++        }
++    }
++
+     memset(st, 0, sizeof *st);
+     eng_rank_elims_clear();            /* fresh +0xC4 scores (cleared with the objects) */
+     st->scene = 0;
+--- a/src/rumble.c
++++ b/src/rumble.c
+@@ -89,6 +89,14 @@
+ 
+ void eng_rumble_init(eng_state *st, const int *picks, int seated)
+ {
++    /* Never reinterpret independent handles as legacy defaults. */
++    if (picks) for (int j=0;j<4;j++) {
++        if (picks[j] >= ENG_WS_EXT_MAX) {
++            fprintf(stderr, "%s: independent handle %d requires shared admission\n", __func__, picks[j]);
++            return;
++        }
++    }
++
+     reset_rumble_transients();
+     /* 0x10ACC positions / 0x10AE4 facings for the six at the bell
+      * (= rumble_bell_positions / rumble_bell_facings, see the tbl_def note) */
+--- a/src/main.c
++++ b/src/main.c
+@@ -132,6 +132,16 @@
+ const char *wf_art_pose_extra;   /* --art-pose optional per-roll direction */
+ int main(int argc, char **argv)
+ {
++    if (getenv("WF_PICKS")) {
++        int requested[4];
++        if (sscanf(getenv("WF_PICKS"), "%d,%d,%d,%d", requested, requested+1,
++                   requested+2, requested+3)==4)
++            for (int j=0;j<4;j++) if (requested[j]>=ENG_WS_EXT_MAX) {
++                fprintf(stderr,"WF_PICKS: unsupported independent handle %d\n",requested[j]);
++                return EXIT_FAILURE;
++            }
++    }
++
+     /* The engine's own ROM set lives in ./rom (see HANDOFF.md); the old
+      * shared path is kept as a fallback so a run from another cwd still
+      * works. --roms DIR overrides both. */

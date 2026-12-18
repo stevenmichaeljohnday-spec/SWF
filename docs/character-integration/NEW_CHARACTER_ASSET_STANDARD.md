@@ -44,6 +44,12 @@ Copy the following lightweight template. Link existing authoritative assets rath
 ## 3. Acceptance without unnecessary gates
 Separate source recovered, artwork approved, native integrated and match tested. Show actual game captures at native scale (optionally nearest-neighbour enlarged) for both UI contexts. Check display name fits without clipping or gratuitous abbreviation. Verify no other wrestler's identity/art is silently substituted. Preserve accepted art and gameplay. Presentation work can progress alongside gameplay; missing polish need not block an explicitly scoped internal match test. No extra checkpoint solely to complete paperwork.
 
+### 3a. Mandatory source lookup and continuous improvement (18 December 2026)
+- Before new movement, reaction, grapple, signature or finisher artwork, search the recovered Universal Move Library source references across every relevant source. See [CP519 source recovery](../cp519/CP519_ANIMATION_RESOURCE_RECOVERY.md), including the durable Drive lookup pack. Reuse existing original/derived source references, geometry, motion and paired-event work before new authoring or extraction. Record source IDs, performer/recipient evidence, source tier, exact frame references and timing limitations.
+- Golden Master remains native mechanic/style authority; use the existing UML event/import interfaces. Source clip order, available frame counts and geometry approval do not alone certify native contact, timing, roles or gameplay. Validate via real native integration.
+- Continuous improvement is retrospective as well as prospective: where new work establishes better anatomy, silhouettes, shading, proportions or landmark alignment, propagate applicable visual improvements to earlier sprites and wrestlers as development proceeds. Preserve approved originals immutably, maintain identity and approved mechanics, and avoid unnecessary wholesale rework. Bulldog mat redraw is accepted to continue with iterative polish, not deferred or final-locked.
+- Do not restart existing extraction pipelines or create a parallel move library. Preserve WCW deferred scope and all protected masters.
+
 ## 4. CP519 worked record — The British Bulldog
 - Exact display name: **The British Bulldog**. Uppercase only if the existing UI renderer uses uppercase. Preserve the article.
 - Configuration: SummerSlam 1992-era Union Jack attire; production identity keys pending confirmation. Other applicable approved Bulldog configurations belong under his existing person identity at Gimmick Select; none added or assumed by this record.
@@ -56,6 +62,6 @@ Separate source recovered, artwork approved, native integrated and match tested.
 - Evidence: docs/cp519/CP519_BULLDOG_RGBA_PROGRESS.md. Next substantive CP519 task remains actual functional wrestler integration, with presentation requirements tracked in parallel.
 
 ## 5. CP520 — Randy Savage
-User confirms existing Player Select/HUD artwork is already available. Recover and reuse it; do not redesign or regenerate it. Record original links/slot dimensions and verify actual routing when integrating. Retain accepted 41% 2012 source treatment direction; donor provenance still requires authentication. Do not reopen accepted modes or deferred WCW development.
+User confirms existing Player Select/HUD artwork is already available. Recover and reuse it; do not redesign or regenerate it. Record original links/slot dimensions and verify actual routing when integrating. Retain accepted 41% 2012 source treatment direction; original Savage sprite ZIP, wrestler table and shared animation table hashes now match the recovered CP443 bank (CP519 source recovery). Production artwork and routing still require their own validation. Do not reopen accepted modes or deferred WCW development.
 
 Overall planning estimate unchanged at 75%; this standard records requirements, not new gameplay or portrait completion.

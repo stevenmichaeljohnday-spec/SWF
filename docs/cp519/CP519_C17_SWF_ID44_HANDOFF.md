@@ -1,0 +1,13 @@
+# CP519-C17 — Super WrestleFest ID44 entrance handoff
+20 December 2026. Current target SWF CP512 native source reconciled with recovered CP513–C15D independent wrestler layers. Not another Golden Master prototype. CP512 master and all six split parts hash-verified; master SHA256 a534dcef73d04dd7a89836a9acf4aa994d49ee51a4c04330ea6e7d7c3ea9ecdc. Existing stock shared asset dependencies remain external. Full reconstructed source snapshot and exact C17 delta, approved assets, tests, binaries and evidence privately archived in CP519C17_SWF_ID44_Integration.zip SHA256 da48f8f32724550a370fcb05e3521f98f2339f671d7f11b201161519f0908ee0, verified upload. No private assets in GitHub.
+
+## Executed
+- Independent registered/admitted ID44 in bounded existing C15D mixed singles fixture (human Bulldog versus human Animal, ID5). Real ID44 asset pack and combat resolver. Prepared match guarded by existing admission gate, no legacy init substitution; missing pack, wrong ID and duplicate prepare/cue rejected.
+- Approved timing: cue f269, aisle f298, walk f326–1021 (696 ticks), stop f1083, restore f1084. Duration 785 tick difference or 13.665s; 786 inclusive updates including dispatcher. Exact actor snapshot restored. 30 live match updates, input moved Bulldog x600→642, identity unchanged.
+- First rendered handoff exposed leftover curtain and stock HUD fallback; clear FG0 and regenerate HUD. Independent 24x24 approved PNG drawn at x8,y8 exactly matches all 576 native capture pixels. Approved 80x80 select art retained, not yet routed to a selectable slot. No visual redesign.
+- Actual SDL disk mixer test on reconstructed SWF: cue active during walk, at f1083 stopped one voice and zero remain. Physical speaker and exact mixed audibility not certified.
+- Stock selftest 1200 frames digest 74c7ed06cbd31352 before/after. Rumble 1400-frame logs/stdout and all 12 sampled frames byte-identical before/after. No Rumble changes.
+- Two optional paired-art callbacks missing in recovered integrated source explicitly fail closed in this candidate, not general paired-art certification. Fixture stages pre-admitted actor and bypasses ring intro; normal boot/select/campaign route, general CPU/tag/full-match and signature paths remain open. No production merge or completed C17 claim.
+
+## Next
+Resume from saved SWF integration snapshot, not original reference engine. Add actual independent selector admission (approved 80x80 art), reconcile paired providers and dispatcher, verify full ordinary boot-to-ring sequence including ring intro and real player admission. Preserve accepted visual work. Planning percentages unchanged.

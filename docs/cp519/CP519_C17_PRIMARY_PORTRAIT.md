@@ -1,0 +1,2 @@
+# C17 — Bulldog primary portrait
+User approved belt-free pixel-art portrait as primary character-selection artwork. Preserve source artwork CP519C17_Bulldog_Primary_Select_Approved.png in private development packages. Native portrait dimensions, palette conversion and selection-screen integration remain outstanding. No HUD assignment or gameplay changes implied.

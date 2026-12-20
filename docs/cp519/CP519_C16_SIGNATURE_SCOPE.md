@@ -1,0 +1,2 @@
+# CP519-C16 — Signature scope
+User confirmed descending power/importance order: 1 Running Powerslam (finisher), 2 Delayed Vertical Suplex, 3 Gorilla Press, 4 Snapmare. First three already approved per user; do not redevelop. Snapmare is outstanding. Next development focuses on Snapmare artwork and native binding, followed by checking four-slot mapping. Full-match validation remains C18. No new implementation or independent verification of earlier approvals in this scope record.

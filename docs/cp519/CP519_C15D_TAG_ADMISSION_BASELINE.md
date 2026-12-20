@@ -1,0 +1,2 @@
+# C15D tag admission baseline
+Native sanitizer-enabled staged fixture passed: legal tag eligibility, unready partner rejection, illegal actor rejection, existing mixed tag admission atomic rejection. No gameplay or art modifications. Private evidence archive CP519C15D_Tag_Admission_Baseline.zip SHA256 98be5837e8b65593fd38cb863a261745eb1e0ac841f86327bdfbd50eccdb80c0. Next: scoped mixed tag admission and complete exchange fixture. C15D open; completion unchanged.

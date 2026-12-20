@@ -108,3 +108,7 @@ User accepted original mechanics and authorised landing facial corrections and e
 
 ### CP519-C14D — Final landing facial polish, 20 December 2026
 User approved mechanics/geometry and other art, requested only face refinement. Native lower-left tick 176 identified as mirrored 01C2. Approved standing face landmarks mapped into the facial interiors of 01C1/01C2: 98 RGB pixels per cel, alpha and head position unchanged, other 130 frames exact in reopened 132-frame Aseprite master. 56 native fixtures rerun with byte-identical traces, all passed; moving-target and ground pickup evidence inherited. Preserve existing four-quadrant restriction, body and camera. Final face visual acceptance pending; 69% working estimate. Private archive CP519C14D_Final_Face_Polish.zip SHA256 1f22cb06061caa149ca909aa2584f172784cb13c600dfde0044a977a8c2712dd includes prior quadrant refinement parent for continuity. Next C15 after approval. No production merge.
+
+
+### CP519-C14D — User approval, 20 December 2026
+User explicitly approved the final facial polish. Accepted diagnostic baseline: 132-frame master, https://drive.google.com/file/d/1m1m1BrLfQQzF3HWKJTjhhZlWdpb6Uq55/view, SHA256 1f22cb06061caa149ca909aa2584f172784cb13c600dfde0044a977a8c2712dd. Protect corner and aerial mechanics, quadrant restriction and approved artwork. Bulldog completion estimate 69%. Next CP519-C15 remaining ring interactions. Broader roster and special aerial contexts, grounded recipient extended recovery and production integration remain outstanding. No production merge implied.

@@ -6,3 +6,7 @@ Four positive 70-tick fixtures, left/right in/out: start tick1, swap54, legal st
 
 ## User acceptance — 20 December 2026
 User approved ordinary tag integration and artwork. The 146-frame candidate is now the approved development baseline. Bulldog 73% approved/delivered, infrastructure 80%, overall 70% (planning estimates). C15D remains open for pin rescue, count-out and opponent-driven ring-out initiation; existing fixture limitations remain documented. No production merge. Next LFG1 addresses outstanding contexts.
+
+
+## Scope closure — user authorised
+C15D CLOSED for approved core ringside and ordinary tag mechanics. Transfer pin rescue, count-out/referee behaviour, opponent-driven ring-out initiation and full-match admission validation to CP519-C18 production integration. These are deferred, not certified. Approved 146-frame baseline retained. Next LFG1 begins CP519-C16 signature moves. No production merge or percentage change.

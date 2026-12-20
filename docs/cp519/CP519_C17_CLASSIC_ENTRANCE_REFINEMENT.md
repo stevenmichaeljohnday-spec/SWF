@@ -1,0 +1,10 @@
+# CP519-C17 classic entrance refinement (20 December 2026)
+
+User approved previous presentation except raised arms and requested music one second earlier. This is the revised diagnostic, pending visual acceptance. Prior approved package/master untouched.
+
+- Lowered arms sourced from approved master frame 057, aligned to 039. Existing face, central torso and tights retained; cape shoulder attachment tapered, lower flag design retained. Original leg edits plus one-pixel alternating forearm/fist movement. No generated art.
+- Opt-in native presentation overlay remains 80x80, original scene 4 tilemap/font, 12-tick pose cadence, speed 6. No changes to match picks, mechanics or camera.
+- Cue now scheduled during committed character selection exit at countdown 28, f269 vs previous f326: 57 ticks / 0.9923 s earlier at 57.44485294 Hz. Gated by valid art and not Rumble; no duplicate cue at walk start; direct aisle entry retains original fallback. Audio excerpt starts at recording onset, 14.17s with 1.2s fade; video separately muxed at measured cue, includes selection pre-roll. Headless no audio device; live audible playback remains unverified.
+- Native f298–1083 = 785 ticks / 13.665s, walk f326–1021 inclusive = 696 ticks. Stock and missing-art fallbacks f298–708 = 410 ticks. 1200-frame selftest stdout matches Golden Master. Rumble opt-in vs opt-out 1400-frame logs and all 12 sampled PPMs byte-identical. No full-match certification; actual diagnostic match still stock actors.
+- Verified private archive CP519C17_Classic_Entrance_Refinement.zip SHA256 ffa1e7d878e5142ec0b833b5851d86b2bbc80160f5666d706f035e1a29648e74. Includes full three-file patches against Golden Master, source-derived art script, executable, cels, audio, preview and evidence. Prior package SHA256 48cf5b184fc95011ef278106f5b654f723e36e2e1ef369532f877a9a1bb3228e. Private assets not committed.
+- Independent ID44 entrance sprite-pak, live audio validation, actual Bulldog-to-ring match admission and select/HUD routing remain open. No approved move artwork or Rumble changes. Planning estimates unchanged.

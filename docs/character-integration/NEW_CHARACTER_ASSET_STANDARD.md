@@ -90,3 +90,7 @@ The saved working Aseprite application is now the primary recovery route. Read t
 
 ### CP519-C14B — User approval, 20 December 2026
 User explicitly approved the upper-body refinement following prior mechanical and geometric acceptance. The 128-frame editable Bulldog master in https://drive.google.com/file/d/1Upkhw4JwlFEo3nZELkTSeIr0UfJGS510/view (SHA-256 38de78713bff858ccaebb9d71feea9a9f02d682a834266ac2074bc61a4d1c180) is the accepted development baseline. Preserve all twelve corner poses and approved mechanics; continue organic anatomical and palette refinement. Head, neck, trapezius and adjoining shoulders must be authored as a cohesive anatomical structure. Next CP519-C14C: aerial attacks and landing mechanics. No production merge implied.
+
+
+### CP519-C14C — User approval, 20 December 2026
+User explicitly approved the climbing anatomy refinement and standing aerial gameplay. Accepted baseline: 130-frame Bulldog master, CP519C14C_Climbing_Anatomy_Refinement.zip. Preserve mechanics, geometry and all four corner sequences. Review upper-back, trapezius and neck continuity across complete animations at native and enlarged scale. Next C14D: grounded-target aerial attacks and recipient animations. Diagnostic acceptance only; no production merge.

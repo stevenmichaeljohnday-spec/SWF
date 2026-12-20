@@ -94,3 +94,7 @@ User explicitly approved the upper-body refinement following prior mechanical an
 
 ### CP519-C14C — User approval, 20 December 2026
 User explicitly approved the climbing anatomy refinement and standing aerial gameplay. Accepted baseline: 130-frame Bulldog master, CP519C14C_Climbing_Anatomy_Refinement.zip. Preserve mechanics, geometry and all four corner sequences. Review upper-back, trapezius and neck continuity across complete animations at native and enlarged scale. Next C14D: grounded-target aerial attacks and recipient animations. Diagnostic acceptance only; no production merge.
+
+
+### CP519-C14D — Grounded aerial diagnostic, 20 December 2026
+Parent C14C approved baseline archive checksum ca9f9011e37aeac2dd13786831f893628c1086f7d79599012d6a3768f1a4a5a6 independently matched. C14D extends the master to 132 frames, preserving 130 prior composites pixel-exact. Two new performer poses remain artistic candidates. Native diagnostics: eight grounded-target hits, four misses, eight reverse grounded recipient hits, four reverse standing recipient hits; 17 parent traces exact, missing-art rejection passed. Reverse stock launches staged; no production merge or broad roster certification. Approved completion estimate 67%, delivered working estimate 69% pending visual review (10% aerial workstream weight, 80 to 100% bounded coverage). Infrastructure 80%, game 70%. Next C15 remaining ring interactions after visual approval.

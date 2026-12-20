@@ -1,0 +1,2 @@
+# C17 — Bulldog HUD portrait
+User approved isolated braided headshot as in-match HUD artwork. Preserve CP519C17_Bulldog_HUD_Approved.png in private development packages. Both primary selection and HUD source portraits approved. Native dimensions, palette and in-game integration remain outstanding.

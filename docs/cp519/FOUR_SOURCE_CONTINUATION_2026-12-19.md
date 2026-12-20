@@ -25,3 +25,70 @@ Then CP520 signature native integration (press and snapmare); CP521 factory comm
 
 ## Recovery and transfer discipline
 Private Drive stores all binary/art assets, original photos, source archive parts, exact checksums, previous full register and new continuation register. The public repository stores source-safe documentation. No new production binaries or private media uploaded here. Use the current private handover as controlling instructions; older handovers are historical context, with outdated status/next action superseded. No claim of byte-for-byte full fresh restoration at transfer; verify exact needed assets before use. Preserve approved assets, rejected study history and test limitations. No background work promises.
+
+
+## 20 December 2026 — C14D continuation and entrance design supplement
+Current accepted diagnostic baseline: C14D, 132-frame Bulldog master, 69% planning estimate; infrastructure 80%, game 70%. See NEW_CHARACTER_ASSET_STANDARD.md for approval and private recovery register for assets. C15 ring interactions, C16 signature moves, C17 character presentation, C18 production integration, C19 consolidation, then Savage (CP520 working sequence). C17 includes classic entrance asset/controller audit, profile contract and ordinary entrance presentation; lateral prototype and signature spectacles are separate deferred work, not Bulldog completion gates. Live Rumble entry only after explicit approval and roster readiness. Preserve existing playable Rumble, camera, geometry and quadrant rule. Repository tree inspection found geometry modules but no entrance-named implementation path; private entrance folder listing returned no children, so asset and controller coverage remain unverified. No implementation or production merge. Original historical roadmap above retained as provenance, superseded where inconsistent.
+
+### Complete entrance design supplement (text transcription)
+Super WrestleFest — Entrance Architecture
+
+Supplemental design checkpoint | 20 December 2026 | Proposed, not implemented
+
+1. Scope and governing principle
+
+Preserve the original 1991 arcade gameplay engine while expanding entrance presentation across eras. Entrances should be modular presentation sequences, not new gameplay physics. This is a supplemental checkpoint for consolidation into the main development conversation, not a replacement for the current checkpoint or an instruction to divert active development. No source code, assets, GitHub state or completion percentages have been changed or verified.
+
+2. Three compatible entrance types
+
+Type A — Classic WrestleFest: extend the original entrance to approximately twice its original duration, preferably through pacing, additional runway presentation or animation rather than simply slowing every frame. Support music cues and character-specific gestures. Proposed default for Golden Era and New Generation events.
+
+Type B — Lateral/ringside: WWF Superstars-inspired side approach, particularly suited to Attitude Era onwards and eventually the Royal Rumble. It may use a separate presentation perspective or a live ringside path where the match requires it.
+
+Type C — Signature spectacle: optional cinematic enhancement of A or B, not a separate wrestling engine. Use bespoke pixel artwork, animated overlays, composite sprites, predetermined paths or stylised archival footage. Return to the standard entrance or gameplay handover.
+
+3. Perspective, geometry and selection
+
+Proposed common entrance controller selects profiles by wrestler, gimmick, era, event, arena and match type. Prefer event/arena presentation defaults for cross-era matches, with wrestler-specific and historical overrides. Different perspectives may coexist through deliberate cuts, consistent screen direction and a shared ringside destination. Presentation sprites need not be the same as gameplay sprites. Preserve wrestler scale, foot anchors, facing, collision geometry, ring positions and match state. Avoid requiring a continuous simulated world. Exact profile precedence, camera cuts, coordinates and timing remain to be established against actual code.
+
+4. Signature entrance prototypes
+
+Undertaker, SummerSlam 1992: hearse artwork, wheel animation, smoke and lighting, followed by a normal walking sprite. No vehicle physics.
+
+Legion of Doom, SummerSlam 1992: combined motorcycle and tag-team composition, animated wheels or scrolling scenery, then Hawk and Animal's normal entrance sprites. No motorcycle mechanics.
+
+Shawn Michaels, WrestleMania XII: bespoke arena artwork and predetermined zipline descent, followed by a cut to ringside. No vertical gameplay geometry.
+
+Additional candidate examples: American Badass Undertaker motorcycle, Austin beer truck, Ministry darkness and smoke. These are illustrative rather than committed deliverables.
+
+5. Asset production and reuse
+
+Reuse existing walking sprites first; then animated overlays, bespoke poses, animated artwork and only where justified full custom sprite animation. Build reusable components for vehicles, motorcycles, darkness, smoke, lighting, pyrotechnics, elevated descent, managers/valets, tag teams, factions and crowd entrances. Potential reuse includes Kane, Goldberg, Warrior, Batista, DOA, Sting, JBL and Eddie Guerrero; later-era examples are not additions to the current roster scope.
+
+Retain the established option of pixelated historical footage as a cinematic insert, potentially blended with authentic game sprites. Match palette, pixel density, lighting, scale and frame cadence rather than relying on a simple pixelation filter. Check source availability and usage rights before distribution. Music should be cue-driven with appropriate fallback, and any rights requirements addressed separately.
+
+6. Royal Rumble protection
+
+Do not alter the existing playable Royal Rumble at this stage. Later lateral entry integration must preserve active AI and wrestling, countdown and music timing, entrant activation, ring-entry movement and camera framing without interrupting the match. Develop independently until sufficient roster assets and roadmap approval justify integration. Ordinary pre-match cinematics must not be assumed safe during live gameplay.
+
+7. Proposed implementation sequence
+
+1. Inspect existing entrance assets and controller; extend classic entrance and establish music support.
+
+2. Prototype lateral presentation and shared ringside handover.
+
+3. Establish data-driven entrance profiles and fallback rules.
+
+4. Create reusable presentation components.
+
+5. Prototype the hearse, LOD motorcycles and Shawn Michaels descent.
+
+6. Integrate lateral Royal Rumble entry only when authorised and appropriate.
+
+8. Acceptance and open decisions
+
+Suggested acceptance: classic entrance remains recognisably WrestleFest; lateral and cinematic paths resolve to valid shared gameplay positions; mixed-era presentation is visually coherent; missing assets fall back to standard entrances; no changes to wrestling geometry or match logic are required for ordinary cinematics; existing modes remain functional. Live Rumble integration requires separate regression testing. Exact duration, music implementation, profile precedence, asset inventory, production cost and camera geometry remain unverified. Do not report implementation progress or acceptance until tested.
+
+9. Main checkpoint handover
+
+Consolidate this design supplement into the latest authoritative Super WrestleFest checkpoint, retaining the existing development priorities (including wrestler integration and geometry). The previously referenced CP519 handover and CP519-A four-source sprite recovery are historical context, not a claim that CP519 is still current. Reconcile with the main conversation's actual latest Google Drive and GitHub state before assigning a numbered checkpoint or scheduling implementation. Preserve this document as a design reference; no immediate development diversion is requested.

@@ -1,0 +1,29 @@
+name: WF3D Blender bootstrap
+on:
+  push:
+    branches: [wf3d-tool-bootstrap]
+    paths: ['.github/workflows/wf3d-bootstrap.yml']
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download and verify official Blender archive
+        run: |
+          curl --fail --location --retry 2 --max-time 180 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o blender.tar.xz
+          echo '975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845  blender.tar.xz' | sha256sum -c -
+          split -b 180m -d -a 2 blender.tar.xz blender.part.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-part-00
+          path: blender.part.00
+          compression-level: 0
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-part-01
+          path: blender.part.01
+          compression-level: 0
+          retention-days: 3

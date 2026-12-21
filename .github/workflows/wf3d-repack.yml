@@ -1,0 +1,51 @@
+name: WF3D repack
+on:
+  push:
+    branches: [wf3d-tool-bootstrap]
+    paths: ['.github/workflows/wf3d-repack.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50730176508
+          pattern: blender-part-*
+          merge-multiple: true
+      - run: |
+          cat blender.part.00 blender.part.01 > blender.tar.xz
+          echo '975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845  blender.tar.xz' | sha256sum -c -
+          mkdir parts
+          split -b 90m -d -a 2 blender.tar.xz parts/blender.part.
+          cd parts
+          sha256sum blender.part.* > SHA256SUMS
+          cat SHA256SUMS
+          cat blender.part.* | sha256sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-00
+          path: parts/blender.part.00
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-01
+          path: parts/blender.part.01
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-02
+          path: parts/blender.part.02
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-03
+          path: parts/blender.part.03
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-manifest
+          path: parts/SHA256SUMS

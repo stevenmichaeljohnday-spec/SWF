@@ -1,0 +1,42 @@
+name: WF3D Drive recovery
+on:
+  push:
+    branches: [wf3d-tool-bootstrap]
+    paths: ['.github/workflows/wf3d-drive-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify and split official archive
+        run: |
+          curl -fL --retry 2 --max-time 180 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o blender.tar.xz
+          echo '975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845  blender.tar.xz' | sha256sum -c -
+          split -b 90m -d -a 2 blender.tar.xz blender.part.
+          sha256sum blender.part.* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-drive-00
+          path: blender.part.00
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-drive-01
+          path: blender.part.01
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-drive-02
+          path: blender.part.02
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-drive-03
+          path: blender.part.03
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-drive-manifest
+          path: SHA256SUMS

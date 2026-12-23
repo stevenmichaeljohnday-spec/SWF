@@ -1,0 +1,252 @@
+[
+  {
+    "actor_group": "animal_sprites",
+    "name": "Animal",
+    "provisional_billed_height_inches": "74",
+    "provisional_billed_weight_lb": "300",
+    "approved_target_width_px": 54,
+    "approved_target_height_px": 99,
+    "standing_png": "Approved/Standing/animal_sprites.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "austin_idol",
+    "name": "Austin Idol",
+    "provisional_billed_height_inches": "73",
+    "provisional_billed_weight_lb": "242",
+    "approved_target_width_px": 49,
+    "approved_target_height_px": 98,
+    "standing_png": "Approved/Standing/austin_idol.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "ax",
+    "name": "Ax",
+    "provisional_billed_height_inches": "75",
+    "provisional_billed_weight_lb": "291",
+    "approved_target_width_px": 55,
+    "approved_target_height_px": 100,
+    "standing_png": "Approved/Standing/ax.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "bigstevie",
+    "name": "Stevie Richards",
+    "provisional_billed_height_inches": "74",
+    "provisional_billed_weight_lb": "230",
+    "approved_target_width_px": 47,
+    "approved_target_height_px": 99,
+    "standing_png": "Approved/Standing/bigstevie.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "blue_meanie",
+    "name": "Blue Meanie",
+    "provisional_billed_height_inches": "73",
+    "provisional_billed_weight_lb": "323",
+    "approved_target_width_px": 65,
+    "approved_target_height_px": 98,
+    "standing_png": "Approved/Standing/blue_meanie.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "brian_meyers",
+    "name": "Brian Myers",
+    "provisional_billed_height_inches": "73",
+    "provisional_billed_weight_lb": "223",
+    "approved_target_width_px": 48,
+    "approved_target_height_px": 98,
+    "standing_png": "Approved/Standing/brian_meyers.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "chris_bey",
+    "name": "Chris Bey",
+    "provisional_billed_height_inches": "69",
+    "provisional_billed_weight_lb": "180",
+    "approved_target_width_px": 42,
+    "approved_target_height_px": 92,
+    "standing_png": "Approved/Standing/chris_bey.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "colt_cabana",
+    "name": "Colt Cabana",
+    "provisional_billed_height_inches": "73",
+    "provisional_billed_weight_lb": "233",
+    "approved_target_width_px": 51,
+    "approved_target_height_px": 98,
+    "standing_png": "Approved/Standing/colt_cabana.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "hawk_sprites",
+    "name": "Hawk",
+    "provisional_billed_height_inches": "75",
+    "provisional_billed_weight_lb": "275",
+    "approved_target_width_px": 54,
+    "approved_target_height_px": 101,
+    "standing_png": "Approved/Standing/hawk_sprites.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "hollywood_nova",
+    "name": "Nova",
+    "provisional_billed_height_inches": "71",
+    "provisional_billed_weight_lb": "220",
+    "approved_target_width_px": 46,
+    "approved_target_height_px": 95,
+    "standing_png": "Approved/Standing/hollywood_nova.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "jamesstorm",
+    "name": "James Storm",
+    "provisional_billed_height_inches": "72",
+    "provisional_billed_weight_lb": "230",
+    "approved_target_width_px": 49,
+    "approved_target_height_px": 96,
+    "standing_png": "Approved/Standing/jamesstorm.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "jeff_cobb",
+    "name": "Jeff Cobb",
+    "provisional_billed_height_inches": "70",
+    "provisional_billed_weight_lb": "263",
+    "approved_target_width_px": 58,
+    "approved_target_height_px": 94,
+    "standing_png": "Approved/Standing/jeff_cobb.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "johnnyretro",
+    "name": "Johnny Retro",
+    "provisional_billed_height_inches": "73",
+    "provisional_billed_weight_lb": "215",
+    "approved_target_width_px": 48,
+    "approved_target_height_px": 98,
+    "standing_png": "Approved/Standing/johnnyretro.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "machoman",
+    "name": "Randy Savage",
+    "provisional_billed_height_inches": "74",
+    "provisional_billed_weight_lb": "237",
+    "approved_target_width_px": 49,
+    "approved_target_height_px": 99,
+    "standing_png": "Approved/Standing/machoman.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "magnum",
+    "name": "Magnum T.A.",
+    "provisional_billed_height_inches": "73",
+    "provisional_billed_weight_lb": "245",
+    "approved_target_width_px": 51,
+    "approved_target_height_px": 98,
+    "standing_png": "Approved/Standing/magnum.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "matt_cordona",
+    "name": "Matt Cardona",
+    "provisional_billed_height_inches": "74",
+    "provisional_billed_weight_lb": "224",
+    "approved_target_width_px": 49,
+    "approved_target_height_px": 99,
+    "standing_png": "Approved/Standing/matt_cordona.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "mhughes",
+    "name": "Mr. Hughes",
+    "provisional_billed_height_inches": "78",
+    "provisional_billed_weight_lb": "350",
+    "approved_target_width_px": 61,
+    "approved_target_height_px": 104,
+    "standing_png": "Approved/Standing/mhughes.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "nick_aldis",
+    "name": "Nick Aldis",
+    "provisional_billed_height_inches": "76",
+    "provisional_billed_weight_lb": "242",
+    "approved_target_width_px": 51,
+    "approved_target_height_px": 102,
+    "standing_png": "Approved/Standing/nick_aldis.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "nikita_koloff",
+    "name": "Nikita Koloff",
+    "provisional_billed_height_inches": "74",
+    "provisional_billed_weight_lb": "285",
+    "approved_target_width_px": 55,
+    "approved_target_height_px": 99,
+    "standing_png": "Approved/Standing/nikita_koloff.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "rickymorton",
+    "name": "Ricky Morton",
+    "provisional_billed_height_inches": "71",
+    "provisional_billed_weight_lb": "228",
+    "approved_target_width_px": 45,
+    "approved_target_height_px": 95,
+    "standing_png": "Approved/Standing/rickymorton.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "robertgibson",
+    "name": "Robert Gibson",
+    "provisional_billed_height_inches": "71",
+    "provisional_billed_weight_lb": "228",
+    "approved_target_width_px": 47,
+    "approved_target_height_px": 95,
+    "standing_png": "Approved/Standing/robertgibson.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "smash",
+    "name": "Smash",
+    "provisional_billed_height_inches": "74",
+    "provisional_billed_weight_lb": "292",
+    "approved_target_width_px": 55,
+    "approved_target_height_px": 99,
+    "standing_png": "Approved/Standing/smash.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "tommy_dreamer",
+    "name": "Tommy Dreamer",
+    "provisional_billed_height_inches": "74",
+    "provisional_billed_weight_lb": "265",
+    "approved_target_width_px": 53,
+    "approved_target_height_px": 99,
+    "standing_png": "Approved/Standing/tommy_dreamer.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "war_horse",
+    "name": "Warhorse",
+    "provisional_billed_height_inches": "70",
+    "provisional_billed_weight_lb": "198",
+    "approved_target_width_px": 46,
+    "approved_target_height_px": 94,
+    "standing_png": "Approved/Standing/war_horse.png",
+    "approval_locked": true
+  },
+  {
+    "actor_group": "zacksabre",
+    "name": "Zack Sabre Jr.",
+    "provisional_billed_height_inches": "72",
+    "provisional_billed_weight_lb": "180",
+    "approved_target_width_px": 41,
+    "approved_target_height_px": 96,
+    "standing_png": "Approved/Standing/zacksabre.png",
+    "approval_locked": true
+  }
+]

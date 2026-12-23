@@ -1,0 +1,42 @@
+name: CP451 authentic Superstars Treatment D and CAP0 import
+on:
+  push:
+    paths:
+      - 'tools/multisource/wf1989_*'
+      - 'tools/multisource/test_cp451*.c'
+      - 'tools/multisource/test_sequence_stage.py'
+      - '.github/workflows/cp451-superstars-import.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/wf1989_*'
+      - 'tools/multisource/test_cp451*.c'
+      - 'tools/multisource/test_sequence_stage.py'
+      - '.github/workflows/cp451-superstars-import.yml'
+jobs:
+  clang-and-factory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict native Treatment D and roster tests
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 tools/multisource/wf1989_treatment_d.c tools/multisource/wf1989_registry.c tools/multisource/test_cp451.c -o /tmp/cp451-treatment
+          /tmp/cp451-treatment
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 create-a-pro/cap0/cap0.c create-a-pro/franchise/franchise.c tools/multisource/wf1989_registry.c tools/multisource/wf1989_factory_import.c tools/multisource/test_cp451_factory.c -o /tmp/cp451-factory
+          /tmp/cp451-factory
+      - name: Strict AddressSanitizer and UndefinedBehaviorSanitizer
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tools/multisource/wf1989_treatment_d.c tools/multisource/wf1989_registry.c tools/multisource/test_cp451.c -o /tmp/cp451-treatment-san
+          /tmp/cp451-treatment-san
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer create-a-pro/cap0/cap0.c create-a-pro/franchise/franchise.c tools/multisource/wf1989_registry.c tools/multisource/wf1989_factory_import.c tools/multisource/test_cp451_factory.c -o /tmp/cp451-factory-san
+          /tmp/cp451-factory-san
+      - name: Native C-driven PNG sequence staging with synthetic images
+        run: |
+          python3 -m pip install Pillow
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 -fPIC -shared tools/multisource/wf1989_treatment_d.c -o /tmp/libwf1989.so
+          python3 tools/multisource/test_sequence_stage.py /tmp/libwf1989.so tools/multisource
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm tools/multisource/wf1989_treatment_d.c -o /tmp/wf1989_treatment_d.ll
+          clang -std=c11 -O2 -S -emit-llvm tools/multisource/wf1989_factory_import.c -o /tmp/wf1989_factory_import.ll
+          grep -q 'define' /tmp/wf1989_treatment_d.ll
+          grep -q 'define' /tmp/wf1989_factory_import.ll

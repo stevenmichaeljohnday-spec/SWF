@@ -1,0 +1,56 @@
+name: CP506 original-pixel named asset access Clang LLVM Ghidra
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/cp506/**'
+      - '.github/workflows/cp506-native-library-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  named-donor-loader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Compile and verify independent native asset lookup using Clang LLVM and sanitizers
+        run: |
+          set -euo pipefail
+          bash create-a-pro/cp506/tests/run_ci_synthetic.sh
+      - name: Build Ghidra binary independently
+        run: |
+          set -euo pipefail
+          test -f create-a-pro/cp506/build_ci/swf506_debug_elf
+          file create-a-pro/cp506/build_ci/swf506_debug_elf
+      - name: Install checksum-pinned Ghidra
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/cp506_ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/cp506_ghidra.zip' | sha256sum --check
+          unzip -q /tmp/cp506_ghidra.zip -d /tmp
+      - name: Ghidra source-name API structural analysis
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp506-ghidra-project
+          /tmp/ghidra_12.2_PUBLIC/support/analyzeHeadless /tmp/cp506-ghidra-project CP506_NAMES \
+            -import create-a-pro/cp506/build_ci/swf506_debug_elf -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp506/src" \
+            -postScript VerifyCP506NamedLibrary.java 2>&1 | tee /tmp/cp506-ghidra.log
+          grep -q SWF506_GHIDRA_NAMED_DONOR_API_PASS /tmp/cp506-ghidra.log
+      - name: Save verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp506-native-asset-lookup-clang-llvm-ghidra
+          path: |
+            create-a-pro/cp506/build_ci/swf506_named_library.ll
+            /tmp/cp506-ghidra.log
+          retention-days: 30
+          if-no-files-found: ignore

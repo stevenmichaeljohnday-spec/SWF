@@ -1,0 +1,28 @@
+name: CP456 runtime preflight regression
+on:
+  push:
+    paths:
+      - 'tools/runtime/cp456_preflight.py'
+      - 'tools/runtime/test_cp456_preflight.py'
+      - '.github/workflows/cp456-preflight.yml'
+  pull_request:
+    paths:
+      - 'tools/runtime/cp456_preflight.py'
+      - 'tools/runtime/test_cp456_preflight.py'
+      - '.github/workflows/cp456-preflight.yml'
+permissions:
+  contents: read
+jobs:
+  local-diagnostics:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m unittest discover -s tools/runtime -p 'test_cp456_preflight.py' -v
+      - name: Clang LLVM IR smoke without firmware
+        run: |
+          printf 'int f(void){return 456;}\n' > /tmp/cp456_ir_smoke.c
+          clang -std=c11 -O2 -emit-llvm -S /tmp/cp456_ir_smoke.c -o /tmp/cp456_ir_smoke.ll
+          grep -q 'define' /tmp/cp456_ir_smoke.ll

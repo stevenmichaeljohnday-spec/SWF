@@ -1,0 +1,7 @@
+# CP410 - original 2012 game-to-native bridge
+
+PRIVATE original 2012 data recovered from CP380 archives: WrestlerAT.sml has 269 animation definitions with 2,669 frame references; wrestlerData.sml has 1,093 documented offsets; WrestleStyleList.sml has 95 move definitions; SuperStarWSTable.sml has 9 move-selection groups; BaseInfo.sml has 24 parameters. All 2,669 frame references resolve to original donor .sst files. Four animations refer to unresolved opposing animation IDs 1000-1002. Do not invent these semantics or animation FPS.
+
+ISOLATED NATIVE PROTOTYPE: genuine Randy Savage 2012 sprites at exact 41/100 scale imported as 88 pose canvases, transformed via the 1991 native art-ingest path to 1,508 tile records and rendered via real in-game package at slot 44. Original Clang decoder independently matches Python RGBA pixels for all 608 SST files. Candidate knee fix adds three original 2012 High Knee frames (330-332) to native poses 245-247 (91 poses, 1,569 tiles), and removes the visual stock fallback at frame 160 of tested native grapple. Still uses TEMPORARY clone_of stock gameplay; NOT independently playable and NOT visually signed off. Original source data, derived full C table, commercial pixels and screenshots remain in PRIVATE CP410 archive; public code is source-agnostic ABI and synthetically-tested fixtures.
+
+Ghidra CI tests the compiled Clang/LLVM interoperability binary, NOT the actual original 2012 executable. Native 1991 rules/timing remain authoritative pending review. Preserve Golden Master, CP380 Arcade, Royal Rumble; PR #37 draft.

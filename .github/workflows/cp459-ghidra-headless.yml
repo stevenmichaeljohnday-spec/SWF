@@ -1,0 +1,55 @@
+name: CP459 verified Ghidra 12.2 headless restoration
+on:
+  push:
+    paths:
+      - '.github/workflows/cp459-ghidra-headless.yml'
+      - 'tools/ghidra/smoke.c'
+      - 'tools/ghidra/VerifySmoke.java'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ghidra-headless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Java 25 JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Download and verify official Ghidra 12.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf-ghidra/ghidra.zip -d /tmp/swf-ghidra
+          test -x /tmp/swf-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless
+      - name: Analyse compiled source using genuine Ghidra
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          clang -std=c11 -O0 -g -fno-inline tools/ghidra/smoke.c -o /tmp/swf-ghidra/smoke
+          mkdir -p /tmp/swf-ghidra/project
+          /tmp/swf-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf-ghidra/project CP459 \
+            -import /tmp/swf-ghidra/smoke \
+            -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/tools/ghidra" \
+            -postScript VerifySmoke.java \
+            2>&1 | tee /tmp/swf-ghidra/headless.log
+          grep -q 'SWF_GHIDRA_SMOKE_PASS' /tmp/swf-ghidra/headless.log
+      - name: Publish Ghidra evidence logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp459-ghidra-headless-evidence
+          path: /tmp/swf-ghidra/headless.log
+          if-no-files-found: ignore
+          retention-days: 14

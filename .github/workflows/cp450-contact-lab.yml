@@ -1,0 +1,36 @@
+name: CP450 original pixel contact laboratory
+on:
+  pull_request:
+    paths:
+      - 'tools/multisource/cp450_contact_lab.*'
+      - 'tools/multisource/test_cp450_*.c'
+      - '.github/workflows/cp450-contact-lab.yml'
+  push:
+    paths:
+      - 'tools/multisource/cp450_contact_lab.*'
+      - 'tools/multisource/test_cp450_*.c'
+      - '.github/workflows/cp450-contact-lab.yml'
+jobs:
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Optimized strict C11 tests
+        run: |
+          cd tools/multisource
+          for t in test_cp450_contact.c test_cp450_stress.c; do
+            clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 cp450_contact_lab.c "$t" -o /tmp/cp450_test
+            /tmp/cp450_test
+          done
+      - name: Address and undefined behavior sanitizers
+        run: |
+          cd tools/multisource
+          for t in test_cp450_contact.c test_cp450_stress.c; do
+            clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer cp450_contact_lab.c "$t" -o /tmp/cp450_test_san
+            /tmp/cp450_test_san
+          done
+      - name: LLVM intermediate representation
+        run: |
+          cd tools/multisource
+          clang -std=c11 -O2 -S -emit-llvm cp450_contact_lab.c -o /tmp/cp450_contact_lab.ll
+          grep -q 'define' /tmp/cp450_contact_lab.ll

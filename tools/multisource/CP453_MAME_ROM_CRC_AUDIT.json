@@ -1,0 +1,108 @@
+{
+  "source": "Basic Fun WWE Ultra supplied user firmware",
+  "mame_driver": "technos/wwfsstar.cpp (public MAME driver, revision 7)",
+  "source_sha256": "93992683cb73293f3d487fe71ef8f2b3db9dc39c4a730688ebe5d302e89960f6",
+  "matched_count": 3,
+  "different_count": 11,
+  "interpretation": "Different ROM variant; do not assume public MAME graphics or palette bytes are identical.",
+  "chips": [
+    {
+      "name": "24ad-07.35",
+      "firmware_crc32": "78b1ec56",
+      "public_mame_reference_crc32": "9a76a50e",
+      "crc32_equal": false,
+      "rom_bytes": 131072
+    },
+    {
+      "name": "24j2-0.118",
+      "firmware_crc32": "f71ceb39",
+      "public_mame_reference_crc32": "dc1b7600",
+      "crc32_equal": false,
+      "rom_bytes": 262144
+    },
+    {
+      "name": "24j3-0.119",
+      "firmware_crc32": "099452e4",
+      "public_mame_reference_crc32": "3ba12d43",
+      "crc32_equal": false,
+      "rom_bytes": 262144
+    },
+    {
+      "name": "24j4-0.115",
+      "firmware_crc32": "7c7bc232",
+      "public_mame_reference_crc32": "c4a589a3",
+      "crc32_equal": false,
+      "rom_bytes": 262144
+    },
+    {
+      "name": "24j5-0.116",
+      "firmware_crc32": "c9dec5b0",
+      "public_mame_reference_crc32": "d6bca436",
+      "crc32_equal": false,
+      "rom_bytes": 262144
+    },
+    {
+      "name": "24j6-0.112",
+      "firmware_crc32": "454d165d",
+      "public_mame_reference_crc32": "77932ef8",
+      "crc32_equal": false,
+      "rom_bytes": 262144
+    },
+    {
+      "name": "24j7-0.113",
+      "firmware_crc32": "f7cbe865",
+      "public_mame_reference_crc32": "e0a1909e",
+      "crc32_equal": false,
+      "rom_bytes": 262144
+    },
+    {
+      "name": "24j8-0.45",
+      "firmware_crc32": "61138487",
+      "public_mame_reference_crc32": "61138487",
+      "crc32_equal": true,
+      "rom_bytes": 131072
+    },
+    {
+      "name": "c950.117",
+      "firmware_crc32": "4526322c",
+      "public_mame_reference_crc32": "cca5703d",
+      "crc32_equal": false,
+      "rom_bytes": 524288
+    },
+    {
+      "name": "c951.114",
+      "firmware_crc32": "9c69b057",
+      "public_mame_reference_crc32": "fa76d1f0",
+      "crc32_equal": false,
+      "rom_bytes": 524288
+    },
+    {
+      "name": "24a9-0.46",
+      "firmware_crc32": "703ff08f",
+      "public_mame_reference_crc32": "703ff08f",
+      "crc32_equal": true,
+      "rom_bytes": 131072
+    },
+    {
+      "name": "24aa-0.58",
+      "firmware_crc32": "a5bbcd62",
+      "public_mame_reference_crc32": "cb12ba40",
+      "crc32_equal": false,
+      "rom_bytes": 131072
+    },
+    {
+      "name": "24ab-0.12",
+      "firmware_crc32": "1e44f8aa",
+      "public_mame_reference_crc32": "1e44f8aa",
+      "crc32_equal": true,
+      "rom_bytes": 32768
+    },
+    {
+      "name": "24ac-06.34",
+      "firmware_crc32": "34f5280e",
+      "public_mame_reference_crc32": "924a50e4",
+      "crc32_equal": false,
+      "rom_bytes": 131072
+    }
+  ]
+}

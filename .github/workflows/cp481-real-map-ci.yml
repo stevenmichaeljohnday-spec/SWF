@@ -1,0 +1,62 @@
+name: CP481 Original Resource Sprite Map Clang LLVM Ghidra
+on:
+  push:
+    paths:
+      - 'create-a-pro/cp481/**'
+      - '.github/workflows/cp481-real-map-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C11 build and synthetic crosswalk
+        run: |
+          set -euo pipefail
+          P=create-a-pro/cp481
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp479 create-a-pro/cp479/swf479_gm_form.c "$P/swf481_retro_map.c" "$P/swf481_probe.c" -o /tmp/swf481-probe
+          python3 "$P/make_fixture.py"
+          /tmp/swf481-probe "$P/synthetic_modern_sprt_tpag.win" > /tmp/swf481-out.csv
+          grep -q 'spr_TestKickOutOfPin,0,0,test_group,2,3,30,48,4,8,64,64' /tmp/swf481-out.csv
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror -pedantic -I"$P" -Icreate-a-pro/cp479 create-a-pro/cp479/swf479_gm_form.c "$P/swf481_retro_map.c" "$P/swf481_probe.c" -o /tmp/swf481-sanitized
+          /tmp/swf481-sanitized "$P/synthetic_modern_sprt_tpag.win" > /dev/null
+          clang -std=c11 -O2 -S -emit-llvm -I"$P" -Icreate-a-pro/cp479 "$P/swf481_retro_map.c" -o /tmp/swf481_retro_map.ll
+          grep -q 'define.*@swf481_parse' /tmp/swf481_retro_map.ll
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Download pinned Ghidra 12.2
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf481-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf481-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf481-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf481-ghidra/ghidra.zip -d /tmp/swf481-ghidra
+      - name: Verify CP481 compiled parser signatures
+        run: |
+          set -euo pipefail
+          P=create-a-pro/cp481
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie -I"$P" -Icreate-a-pro/cp479 create-a-pro/cp479/swf479_gm_form.c "$P/swf481_retro_map.c" "$P/swf481_probe.c" -o /tmp/swf481-ghidra/native-parser
+          mkdir -p /tmp/swf481-ghidra/project
+          /tmp/swf481-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf481-ghidra/project CP481 -import /tmp/swf481-ghidra/native-parser \
+            -analysisTimeoutPerFile 240 -scriptPath "${GITHUB_WORKSPACE}/$P" \
+            -postScript VerifyCP481RetroMap.java 2>&1 | tee /tmp/swf481-ghidra/headless.log
+          grep -q 'SWF_CP481_GHIDRA_PASS' /tmp/swf481-ghidra/headless.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp481-ghidra-report
+          path: /tmp/swf481-ghidra/headless.log
+          if-no-files-found: ignore
+          retention-days: 14

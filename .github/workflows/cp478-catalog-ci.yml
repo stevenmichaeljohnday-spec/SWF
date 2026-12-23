@@ -1,0 +1,73 @@
+name: CP478 four-source animation catalog Clang LLVM Ghidra
+on:
+  push:
+    paths:
+      - 'create-a-pro/cp478/**'
+      - '.github/workflows/cp478-catalog-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y clang libbz2-dev
+      - name: Compile and run against original CP448
+        run: |
+          set -euo pipefail
+          P=create-a-pro
+          INC="-I$P/cp478 -I$P/cp477 -I$P/cp476 -Itools/multisource"
+          SRC="$P/cp478/swf478_catalog.c $P/cp477/swf477_yytex.c $P/cp476/swf476_geometry.c tools/multisource/cp448_move_events.c"
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic $INC $SRC $P/cp478/tests/test_swf478_catalog.c -lbz2 -o /tmp/swf478-test
+          /tmp/swf478-test
+          clang -std=c11 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -Wall -Wextra -Werror $INC $SRC $P/cp478/tests/test_swf478_catalog.c -lbz2 -o /tmp/swf478-san
+          /tmp/swf478-san
+          clang -std=c11 -O2 -S -emit-llvm $INC $P/cp478/swf478_catalog.c -o /tmp/swf478_catalog.ll
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install Clang and headers
+        run: sudo apt-get update -qq && sudo apt-get install -y clang libbz2-dev
+      - name: Fetch official checksum-pinned Ghidra
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf478-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf478-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf478-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf478-ghidra/ghidra.zip -d /tmp/swf478-ghidra
+      - name: Inspect compiled native source bridge
+        run: |
+          set -euo pipefail
+          P=create-a-pro
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            -I$P/cp478 -I$P/cp477 -I$P/cp476 -Itools/multisource \
+            $P/cp478/swf478_catalog.c $P/cp477/swf477_yytex.c \
+            $P/cp476/swf476_geometry.c tools/multisource/cp448_move_events.c \
+            $P/cp478/tests/test_swf478_catalog.c -lbz2 -o /tmp/swf478-ghidra/native-catalog
+          mkdir -p /tmp/swf478-ghidra/project
+          /tmp/swf478-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf478-ghidra/project CP478 \
+            -import /tmp/swf478-ghidra/native-catalog \
+            -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp478" \
+            -postScript VerifyCP478AnimationCatalog.java \
+            2>&1 | tee /tmp/swf478-ghidra/headless.log
+          grep -q 'SWF_CP478_GHIDRA_PASS' /tmp/swf478-ghidra/headless.log
+      - name: Preserve structural log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp478-ghidra-structural-report
+          path: /tmp/swf478-ghidra/headless.log
+          retention-days: 14
+          if-no-files-found: ignore

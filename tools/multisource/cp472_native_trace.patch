@@ -1,0 +1,22 @@
+--- a/native/src/main.c
++++ b/native/src/main.c
+@@ -8,6 +8,7 @@
+ #include <SDL.h>
+ #include <time.h>
+ #include "engine.h"
++#include "../../cp472_native_trace.h"
+ #include "wf.h"
+ #include "tbl.h"
+ #include "profile.h"
+@@ -1141,6 +1142,11 @@
+                 sig_last = sig;
+             }
+             trace_frame(&st, i);
++            /* CP472: optional read-only native actor observability. */
++            if (swf472_optional_native_trace(&st)<0) {
++                fprintf(stderr, "CP472 optional trace write failed\n");
++                return 1;
++            }
+             if (getenv("WF_SHOT_EVERY") && i % atol(getenv("WF_SHOT_EVERY")) == 0) {   /* docs media: a PPM every N frames into WF_SHOT_DIR */
+                 char sp[512]; snprintf(sp, sizeof sp, "%s/f%06ld.ppm", getenv("WF_SHOT_DIR") ? getenv("WF_SHOT_DIR") : ".", i);
+                 eng_render_shot(&st, sp);

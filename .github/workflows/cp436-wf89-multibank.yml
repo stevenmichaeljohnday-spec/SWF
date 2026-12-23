@@ -1,0 +1,110 @@
+name: CP436 original 1989 Superstars two-bank native art
+on:
+  push:
+    paths:
+      - 'tools/wf1989/wf89_multibank_*'
+      - 'tools/wf1989/wf89_bulk_source_stage.py'
+      - 'tools/wf1989/test_wf89_bulk_source_stage.py'
+      - 'tools/wf1989/test_cp436_multibank.py'
+      - 'tools/wf1989/cp436_native_palette2.patch'
+      - 'tools/wf1989/VerifyCP436NativePalette.java'
+      - 'tools/wf1989/CP436_NATIVE_MULTIBANK.md'
+      - '.github/workflows/cp436-wf89-multibank.yml'
+  pull_request:
+    paths:
+      - 'tools/wf1989/wf89_multibank_*'
+      - 'tools/wf1989/wf89_bulk_source_stage.py'
+      - 'tools/wf1989/test_wf89_bulk_source_stage.py'
+      - 'tools/wf1989/test_cp436_multibank.py'
+      - 'tools/wf1989/cp436_native_palette2.patch'
+      - 'tools/wf1989/VerifyCP436NativePalette.java'
+      - '.github/workflows/cp436-wf89-multibank.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pillow exact RGBA source dependency
+        run: python -m pip install 'Pillow==11.3.0'
+      - name: C11 source-bank native selector
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic tools/wf1989/wf89_multibank_policy.c tools/wf1989/test_wf89_multibank_policy.c -o /tmp/cp436-bank
+          /tmp/cp436-bank
+      - name: Clang address and undefined behaviour sanitizers
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/wf89_multibank_policy.c tools/wf1989/test_wf89_multibank_policy.c -o /tmp/cp436-bank-san
+          /tmp/cp436-bank-san
+      - name: CP435 and CP436 lossless bulk stage synthetic regressions
+        run: |
+          cd tools/wf1989
+          python -m unittest -v test_wf89_bulk_source_stage test_cp436_multibank
+      - name: Strict original 1989 C sprite decoder and pose compositor
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic tools/wf1989/wf89_video.c tools/wf1989/wf89_pose_render.c tools/wf1989/test_wf89_pose_render.c -o /tmp/cp436-source
+          /tmp/cp436-source
+      - name: GitHub-native patch formatting and LLVM IR
+        run: |
+          git apply --stat tools/wf1989/cp436_native_palette2.patch
+          clang -std=c11 -O2 -S -emit-llvm tools/wf1989/wf89_multibank_policy.c -o /tmp/cp436-policy.ll
+          grep -q 'define.*@wf89_source_bank_index' /tmp/cp436-policy.ll
+          clang -std=c11 -O2 -S -emit-llvm tools/wf1989/wf89_pose_render.c -o /tmp/cp436-source-render.ll
+          grep -q 'define.*@wf89_pose_render' /tmp/cp436-source-render.ll
+      - name: Pin exact GitHub-reviewed code and source hashes
+        run: |
+          sha256sum tools/wf1989/wf89_bulk_source_stage.py tools/wf1989/wf89_multibank_tiles.py tools/wf1989/wf89_multibank_policy.c tools/wf1989/wf89_multibank_policy.h tools/wf1989/test_cp436_multibank.py tools/wf1989/test_wf89_bulk_source_stage.py tools/wf1989/test_wf89_multibank_policy.c tools/wf1989/cp436_native_palette2.patch tools/wf1989/VerifyCP436NativePalette.java > /tmp/cp436-source-sha256.txt
+          printf 'GitHub-source-commit=%s\n' "$GITHUB_SHA" >> /tmp/cp436-source-sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP436-exact-reviewed-source-and-LLVM
+          path: |
+            tools/wf1989/wf89_bulk_source_stage.py
+            tools/wf1989/wf89_multibank_tiles.py
+            tools/wf1989/wf89_multibank_policy.c
+            tools/wf1989/wf89_multibank_policy.h
+            tools/wf1989/test_cp436_multibank.py
+            tools/wf1989/test_wf89_bulk_source_stage.py
+            tools/wf1989/test_wf89_multibank_policy.c
+            tools/wf1989/cp436_native_palette2.patch
+            tools/wf1989/VerifyCP436NativePalette.java
+            tools/wf1989/CP436_NATIVE_MULTIBANK.md
+            .github/workflows/cp436-wf89-multibank.yml
+            /tmp/cp436-source-sha256.txt
+            /tmp/cp436-policy.ll
+            /tmp/cp436-source-render.ll
+          if-no-files-found: error
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: SHA256-pinned Ghidra 12.2
+        run: |
+          curl --fail --location --retry 3 'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip' -o "$RUNNER_TEMP/ghidra.zip"
+          echo "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  $RUNNER_TEMP/ghidra.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP/ghidra"
+      - name: Decompile compiled source palette dispatcher and 1989 compositor
+        run: |
+          clang -std=c11 -g -O0 -fno-inline -fPIC -shared tools/wf1989/wf89_multibank_policy.c tools/wf1989/wf89_video.c tools/wf1989/wf89_pose_render.c -o /tmp/cp436-native-1989-policy.so
+          headless=$(find "$RUNNER_TEMP/ghidra" -path '*/support/analyzeHeadless' -print -quit)
+          test -n "$headless"
+          mkdir -p /tmp/cp436-ghidra
+          bash "$headless" /tmp/cp436-ghidra CP436NativePalette -import /tmp/cp436-native-1989-policy.so -scriptPath "$GITHUB_WORKSPACE/tools/wf1989" -postScript VerifyCP436NativePalette.java -deleteProject 2>&1 | tee /tmp/cp436-ghidra.log
+          grep -q 'SWF_CP436_NATIVE_SOURCE_MULTIBANK_GHIDRA_PASS' /tmp/cp436-ghidra.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP436-Ghidra-multibank-policy
+          path: /tmp/cp436-ghidra.log
+          if-no-files-found: warn

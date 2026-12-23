@@ -1,0 +1,49 @@
+name: CP465 genuine 2012 inheritance native registry (Clang LLVM)
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp465_*'
+      - 'tools/multisource/test_cp465_synthetic.c'
+      - '.github/workflows/cp465-real-2012-catalog.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp465_*'
+      - 'tools/multisource/test_cp465_synthetic.c'
+      - '.github/workflows/cp465-real-2012-catalog.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cross-source-native-registration:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C11 38 actor archive-reference registration
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/test_cp465_synthetic.c -o /tmp/cp465
+          /tmp/cp465
+      - name: Sanitizer validation and late-conflict transactional rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/cp464_2012_intake.c \
+            tools/multisource/cp465_2012_catalog_bridge.c \
+            tools/multisource/test_cp465_synthetic.c -o /tmp/cp465-sanitized
+          /tmp/cp465-sanitized
+      - name: LLVM optimized original-source registration function
+        run: |
+          clang -std=c11 -O2 -emit-llvm -S \
+            tools/multisource/cp465_2012_catalog_bridge.c -o /tmp/cp465.ll
+          grep -q '@swf465_reconcile_2012(' /tmp/cp465.ll

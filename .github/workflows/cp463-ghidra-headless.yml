@@ -1,0 +1,56 @@
+name: CP463 native reconciliation Ghidra 12.2 structural proof
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp463_*'
+      - 'tools/multisource/VerifyCP463Reconciliation.java'
+      - '.github/workflows/cp463-ghidra-headless.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ghidra-native-factory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Restore official SHA256-verified Ghidra
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/swf463-ghidra
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/swf463-ghidra/ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/swf463-ghidra/ghidra.zip' | sha256sum --check
+          unzip -q /tmp/swf463-ghidra/ghidra.zip -d /tmp/swf463-ghidra
+      - name: Analyse actual CP463 native code (not proprietary ROM)
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            tools/multisource/cp463_roster_reconcile.c \
+            tools/multisource/cp463_superstars_bridge.c \
+            tools/multisource/wf1989_registry.c \
+            tools/multisource/test_cp463_superstars_bridge.c \
+            -o /tmp/swf463-ghidra/cp463-native
+          mkdir -p /tmp/swf463-ghidra/project
+          /tmp/swf463-ghidra/ghidra_12.2_PUBLIC/support/analyzeHeadless \
+            /tmp/swf463-ghidra/project CP463 -import /tmp/swf463-ghidra/cp463-native \
+            -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/tools/multisource" \
+            -postScript VerifyCP463Reconciliation.java \
+            2>&1 | tee /tmp/swf463-ghidra/headless.log
+          grep -q 'SWF_CP463_GHIDRA_PASS' /tmp/swf463-ghidra/headless.log
+      - name: Archive genuine Ghidra analysis evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp463-ghidra-native-evidence
+          path: /tmp/swf463-ghidra/headless.log
+          retention-days: 14
+          if-no-files-found: ignore

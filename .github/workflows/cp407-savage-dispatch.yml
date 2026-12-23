@@ -1,0 +1,33 @@
+name: CP407 historical Savage native sprite dispatch
+on:
+  push:
+    paths:
+      - 'create-a-pro/dispatch/**'
+      - '.github/workflows/cp407-savage-dispatch.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/dispatch/**'
+      - '.github/workflows/cp407-savage-dispatch.yml'
+jobs:
+  clang-llvm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang optimized dispatch and observer tests
+        run: |
+          SRC='create-a-pro/runtime/cap0_match_ids.c create-a-pro/historical/historical_pose.c create-a-pro/dispatch/pose_catalog.c create-a-pro/dispatch/pose_dispatch.c create-a-pro/dispatch/pose_engine_probe.c'
+          clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror $SRC create-a-pro/dispatch/test_pose_dispatch.c -o /tmp/cp407-dispatch
+          /tmp/cp407-dispatch
+          clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror $SRC create-a-pro/dispatch/test_pose_engine_probe.c -o /tmp/cp407-probe
+          /tmp/cp407-probe
+      - name: Clang AddressSanitizer and UBSan tests
+        run: |
+          SRC='create-a-pro/runtime/cap0_match_ids.c create-a-pro/historical/historical_pose.c create-a-pro/dispatch/pose_catalog.c create-a-pro/dispatch/pose_dispatch.c create-a-pro/dispatch/pose_engine_probe.c'
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Wpedantic -Werror $SRC create-a-pro/dispatch/test_pose_dispatch.c -o /tmp/cp407-dispatch-san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cp407-dispatch-san
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Wpedantic -Werror $SRC create-a-pro/dispatch/test_pose_engine_probe.c -o /tmp/cp407-probe-san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cp407-probe-san
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm create-a-pro/dispatch/pose_dispatch.c -o /tmp/cp407-dispatch.ll
+          test -s /tmp/cp407-dispatch.ll

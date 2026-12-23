@@ -1,0 +1,70 @@
+name: CP468 Wrestler Factory universal geometry Clang LLVM
+on:
+  push:
+    paths:
+      - 'tools/multisource/cp468_*'
+      - 'tools/multisource/test_cp468_*'
+      - '.github/workflows/cp468-universal-geometry.yml'
+  pull_request:
+    paths:
+      - 'tools/multisource/cp468_*'
+      - 'tools/multisource/test_cp468_*'
+      - '.github/workflows/cp468-universal-geometry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  universal-geometry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check exact original CP447 geometry dataset
+        run: python3 tools/multisource/test_cp468_geometry_dataset.py
+      - name: Strict Clang C11 with authentic CP448 approved profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/test_cp468_universal_geometry.c \
+            -o /tmp/swf468-geometry
+          /tmp/swf468-geometry
+      - name: ASan UBSan preserve geometry references and anchor mapping
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/test_cp468_universal_geometry.c \
+            -o /tmp/swf468-sanitize
+          /tmp/swf468-sanitize
+      - name: Native preview raster stage with copyright-free deterministic pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/multisource/cp448_geometry.c \
+            tools/multisource/cp468_universal_geometry.c \
+            tools/multisource/cp468_source_staging_cli.c -o /tmp/swf468-cli
+          python3 - <<'PYFIX'
+          import struct
+          from pathlib import Path
+          Path('/tmp/swf468-original.argb').write_bytes(struct.pack('<I',0xffedcba9)*54*99)
+          PYFIX
+          /tmp/swf468-cli /tmp/swf468-original.argb /tmp/swf468-72.ppm randy_savage 72 54 99
+          /tmp/swf468-cli /tmp/swf468-original.argb /tmp/swf468-74.ppm randy_savage 74 54 99
+          python3 - <<'PYTEST'
+          from pathlib import Path
+          assert Path('/tmp/swf468-72.ppm').read_bytes().startswith(b'P6\n53 97\n255\n')
+          assert Path('/tmp/swf468-74.ppm').read_bytes().startswith(b'P6\n54 99\n255\n')
+          PYTEST
+      - name: LLVM IR source compile
+        shell: bash
+        run: |
+          set -euo pipefail
+          clang -std=c11 -O2 -S -emit-llvm tools/multisource/cp468_universal_geometry.c -o /tmp/swf468.ll
+          grep -q '@swf468_calibrate(' /tmp/swf468.ll
+          grep -q '@swf468_map_point(' /tmp/swf468.ll
+          grep -q '@swf468_resize_argb_preview(' /tmp/swf468.ll

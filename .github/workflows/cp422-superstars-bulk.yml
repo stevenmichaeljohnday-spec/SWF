@@ -1,0 +1,45 @@
+name: CP422 Superstars bulk factory and portraits
+on:
+  push:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp422-superstars-bulk.yml'
+  pull_request:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp422-superstars-bulk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm-python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Python tiles and PNG staging
+        run: python3 -m pip install numpy pillow
+      - name: Strict Clang, AddressSanitizer, UndefinedBehaviorSanitizer
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/test_wf1989_batch.c tools/wf1989/wf1989_batch.c -o "$RUNNER_TEMP/cp422-eight"
+          "$RUNNER_TEMP/cp422-eight"
+      - name: Bulk avatar/HUD synthetic staging test
+        run: python3 tools/wf1989/test_superstars_batch_stage.py
+      - name: Original Superstars bitplane decoder synthetic regression
+        run: |
+          PYTHONPATH=tools/wf1989 python3 -c 'import numpy as np;from superstars_tiles import decode; a=np.zeros(0x200000,dtype=np.uint8);assert decode(a).shape==(16384,16,16);a[0]=16;assert decode(a)[0,0,0]==2;print("CP422_SUPERSTARS_BITPLANE_PASS")'
+      - name: LLVM IR symbol exports
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm tools/wf1989/wf1989_batch.c -o "$RUNNER_TEMP/wf1989_batch.ll"
+          grep -q 'define.*@wf89_validate_batch' "$RUNNER_TEMP/wf1989_batch.ll"
+          grep -q 'define.*@wf89_actor_size' "$RUNNER_TEMP/wf1989_batch.ll"
+      - name: Package CP422 reproducible eight-actor source checkpoint
+        run: |
+          zip -q "$RUNNER_TEMP/SWF_CP422_Superstars_Source_Checkpoint.zip" tools/wf1989/wf1989_batch.h tools/wf1989/wf1989_batch.c tools/wf1989/test_wf1989_batch.c tools/wf1989/superstars_batch_stage.py tools/wf1989/test_superstars_batch_stage.py tools/wf1989/superstars_tiles.py tools/wf1989/superstars_eight_review_manifest.json tools/wf1989/CP422_SUPERSTARS_BULK.md tools/wf1989/VerifyCP422Batch.java
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP422-superstars-llvm
+          path: |
+            ${{ runner.temp }}/wf1989_batch.ll
+            ${{ runner.temp }}/SWF_CP422_Superstars_Source_Checkpoint.zip

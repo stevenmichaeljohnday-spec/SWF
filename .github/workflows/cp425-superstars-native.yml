@@ -1,0 +1,52 @@
+name: CP425 Superstars original-frame native art compiler
+on:
+  push:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp425-superstars-native.yml'
+  pull_request:
+    paths:
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp425-superstars-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frame-to-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python image tools and Clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm zip
+          python3 -m pip install numpy pillow
+      - name: Eight-wrestler native artwork, giant identity, source proof and pixel roundtrip
+        run: python3 tools/wf1989/test_wf89_native_pipeline.py
+      - name: Original ROM sprite decode regression
+        run: |
+          PYTHONPATH=tools/wf1989 python3 -c 'import numpy as np;from superstars_tiles import decode;a=np.zeros(0x200000,dtype=np.uint8);assert decode(a).shape==(16384,16,16);print("CP425_ORIGINAL_SUPERSTARS_TILES_PASS")'
+      - name: Strict native Clang compositor and actor geometry sanitizers
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/wf89_video.c tools/wf1989/test_wf89_video.c -o "$RUNNER_TEMP/cp425-video"
+          "$RUNNER_TEMP/cp425-video"
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf1989/wf1989_batch.c tools/wf1989/test_wf1989_batch.c -o "$RUNNER_TEMP/cp425-geometry"
+          "$RUNNER_TEMP/cp425-geometry"
+      - name: LLVM intermediate code and exported contract symbols
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm tools/wf1989/wf89_video.c -o "$RUNNER_TEMP/cp425_video.ll"
+          clang -std=c11 -O1 -S -emit-llvm tools/wf1989/wf1989_batch.c -o "$RUNNER_TEMP/cp425_batch.ll"
+          grep -q 'define.*@wf89_render_sprites' "$RUNNER_TEMP/cp425_video.ll"
+          grep -q 'define.*@wf89_validate_batch' "$RUNNER_TEMP/cp425_batch.ll"
+      - name: Reproducible source checkpoint without commercial graphics
+        run: |
+          zip -q "$RUNNER_TEMP/CP425_Superstars_Source.zip" tools/wf1989/wf89_native_pack.py tools/wf1989/wf89_batch_native_pack.py tools/wf1989/test_wf89_native_pipeline.py tools/wf1989/CP425_NATIVE_IMPORT.md tools/wf1989/wf89_video.h tools/wf1989/wf89_video.c tools/wf1989/wf1989_batch.h tools/wf1989/wf1989_batch.c
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CP425-native-artwork-compiler
+          path: |
+            ${{ runner.temp }}/cp425_video.ll
+            ${{ runner.temp }}/cp425_batch.ll
+            ${{ runner.temp }}/CP425_Superstars_Source.zip

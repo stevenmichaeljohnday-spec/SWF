@@ -1,0 +1,37 @@
+name: CP385 CAP0 universal wrestler (Clang + LLVM)
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/cap0/**'
+      - 'create-a-pro/import_gate.h'
+      - 'create-a-pro/generic_moveset.h'
+      - '.github/workflows/cp385-cap0.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/cap0/**'
+      - 'create-a-pro/import_gate.h'
+      - 'create-a-pro/generic_moveset.h'
+      - '.github/workflows/cp385-cap0.yml'
+jobs:
+  cap0:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang C11 strict optimized build and tests
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic create-a-pro/cap0/cap0.c create-a-pro/cap0/test_cap0.c -o /tmp/cap0_test
+          /tmp/cap0_test
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic create-a-pro/cap0/cap0.c create-a-pro/cap0/test_stock_1991.c -o /tmp/stock_1991_test
+          /tmp/stock_1991_test
+      - name: Clang LLVM intermediate representation
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm create-a-pro/cap0/cap0.c -o /tmp/cap0.ll
+          test -s /tmp/cap0.ll
+      - name: ASan and UBSan independent clone tests
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer create-a-pro/cap0/cap0.c create-a-pro/cap0/test_cap0.c -o /tmp/cap0_san
+          /tmp/cap0_san
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer create-a-pro/cap0/cap0.c create-a-pro/cap0/test_stock_1991.c -o /tmp/stock_1991_san
+          /tmp/stock_1991_san

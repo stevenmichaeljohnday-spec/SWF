@@ -1,0 +1,20 @@
+{
+  "actor_groups": 25,
+  "cp501_orphans": 107,
+  "cross_wrestler_sync_verified": false,
+  "distinct_move_name_stems": 144,
+  "effective_timing_verified": false,
+  "equal_frame_count_candidates": 229,
+  "in_to_perform": 144,
+  "in_to_plain": 702,
+  "non_equal_frame_count_candidates": 617,
+  "orphan_classification": {
+    "absent_exact_or_casefold_base": 102,
+    "casefold_same_group_name_candidate": 5
+  },
+  "role_confirmation": false,
+  "role_name_candidate_pairs": 846,
+  "source_sequences": 15944,
+  "source_sha256": "5ddd8bb227e70023a325ca067e8a57bdaf0481804bce0aa65d4d0ace97878ee6",
+  "status": "source_name_candidates_unverified"
+}

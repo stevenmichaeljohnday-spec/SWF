@@ -1,0 +1,13 @@
+{
+  "actors_approved": 25,
+  "candidate_animation_sheets": 846,
+  "source_clip_lanes": 1692,
+  "original_sheets_matched_to_approved": 846,
+  "verified_runtime_roles": 0,
+  "verified_runtime_pair_synchronizations": 0,
+  "playable_actors_added": 0,
+  "engine_changes": 0,
+  "source_rates_cp509_sha256": "d636b0fd3eba6d81ed8fe90ce8a577a99640795e0788c7fcb46b8aea39bb1040",
+  "source_cp506_sha256": "9fd34c615d4bcd8fd73bd8b1b235442cd4dbb652a25bd5905884f40852bf4a1c",
+  "approved_cp508_sha256": "f257e5847b2822049c874f956dc3c404b8df14f2277103b62933ab62f96825f5"
+}

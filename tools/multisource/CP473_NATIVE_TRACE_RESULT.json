@@ -1,0 +1,38 @@
+{
+  "checkpoint": "CP473",
+  "parent": "CP472",
+  "date": "2026-12-14",
+  "origin": "Actual CP125 native stock-wrestler controlled throw trace, captured in isolated Clang-built native engine during CP472",
+  "trace_sha256": "1b386bbb8f43cd20e3311a2b499c5fa7ada6f421969c3dce8f6f383781f44fe8",
+  "telemetry_csv": "evidence/native_trace_throw_420.csv in CP473 consolidated Google Drive ZIP",
+  "native_slots": [
+    0,
+    2
+  ],
+  "frames": 420,
+  "first_frame": 1,
+  "last_frame": 420,
+  "mutual_pair_frames": 351,
+  "pairing_episodes": 1,
+  "first_mutual_frame": 70,
+  "last_mutual_frame": 420,
+  "mutual_hotspot_coincidences": 351,
+  "paired_pose_unchanged_frames": 317,
+  "paired_hotspots_unchanged_frames": 339,
+  "max_consecutive_pose_unchanged": 20,
+  "animation_selector_changes": [
+    3,
+    3
+  ],
+  "animation_frame_advances": [
+    22,
+    18
+  ],
+  "provenance_notes": "Native projected hotspots are not measured sprite feet; 351 linked frames do not imply 351 distinct poses or source-to-native verified move timing.",
+  "evidence_classification": "observed_stock_native_not_imported",
+  "authentic_2012_source_crosswalk": false,
+  "physical_foot_contact_certified": false,
+  "source_cadence_certified": false,
+  "impact_timing_certified": false,
+  "gameplay_certified": false
+}

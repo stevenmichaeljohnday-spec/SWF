@@ -1,0 +1,37 @@
+name: CP439 universal native submissions
+on:
+  push:
+    paths:
+      - 'tools/wf2012/wf_submission.*'
+      - 'tools/wf2012/test_submission.c'
+      - 'tools/wf2012/CP439_SUBMISSION_ENGINE.md'
+      - '.github/workflows/cp439-submissions.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/wf_submission.*'
+      - 'tools/wf2012/test_submission.c'
+      - '.github/workflows/cp439-submissions.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  submission-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang strict with ASan and UBSan
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf2012/wf_submission.c tools/wf2012/test_submission.c -o "$RUNNER_TEMP/cp439-submission"
+          "$RUNNER_TEMP/cp439-submission"
+      - name: Verify LLVM IR for actual functions
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_submission.c -o "$RUNNER_TEMP/cp439-submission.ll"
+          grep -q 'define.*@wf_sub_begin' "$RUNNER_TEMP/cp439-submission.ll"
+          grep -q 'define.*@wf_sub_advance' "$RUNNER_TEMP/cp439-submission.ll"
+          grep -q 'define.*@wf_sub_cancel' "$RUNNER_TEMP/cp439-submission.ll"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SWF-CP439-submission-llvm
+          path: ${{ runner.temp }}/cp439-submission.ll

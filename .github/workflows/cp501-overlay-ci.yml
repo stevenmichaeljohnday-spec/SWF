@@ -1,0 +1,62 @@
+name: CP501 donor sprite overlay catalogue Clang LLVM Ghidra
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/cp501/**'
+      - '.github/workflows/cp501-overlay-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-overlay-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Strict Clang and LLVM, source catalogue tests
+        run: |
+          set -euo pipefail
+          cp501=create-a-pro/cp501
+          clang -std=c11 -O2 -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic "$cp501/source/verify_overlay_catalogue.c" -o /tmp/cp501_verify
+          clang -std=c11 -O2 -S -emit-llvm "$cp501/source/verify_overlay_catalogue.c" -o /tmp/cp501_verify.ll
+          /tmp/cp501_verify "$cp501/outputs/pairs_native.tsv"
+          python3 "$cp501/source/test_ci_cp501.py" /tmp/cp501_verify "$cp501/outputs"
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -Wconversion -Wshadow -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer "$cp501/source/verify_overlay_catalogue.c" -o /tmp/cp501_san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cp501_san "$cp501/outputs/pairs_native.tsv"
+      - name: Build validator binary for independent disassembly
+        run: |
+          clang -std=c11 -O0 -g -fno-inline -fno-pie -no-pie \
+            create-a-pro/cp501/source/verify_overlay_catalogue.c -o /tmp/cp501_debug_elf
+      - name: Download checksum-pinned Ghidra
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 1200 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            -o /tmp/cp501_ghidra.zip
+          echo '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  /tmp/cp501_ghidra.zip' | sha256sum --check
+          unzip -q /tmp/cp501_ghidra.zip -d /tmp
+      - name: Ghidra structural review of native donor validator
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cp501-gh-project
+          /tmp/ghidra_12.2_PUBLIC/support/analyzeHeadless /tmp/cp501-gh-project CP501_OVERLAY \
+            -import /tmp/cp501_debug_elf -analysisTimeoutPerFile 240 \
+            -scriptPath "${GITHUB_WORKSPACE}/create-a-pro/cp501/source" \
+            -postScript VerifyCP501OverlayIndex.java 2>&1 | tee /tmp/cp501-ghidra.log
+          grep -q SWF_CP501_GHIDRA_OVERLAY_VALIDATOR_PASS /tmp/cp501-ghidra.log
+      - name: Upload Clang LLVM and Ghidra evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp501-donor-overlay-source-clang-llvm-ghidra
+          path: |
+            /tmp/cp501_verify.ll
+            /tmp/cp501-ghidra.log
+          retention-days: 30
+          if-no-files-found: ignore

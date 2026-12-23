@@ -1,0 +1,44 @@
+name: CP396 native observation + historical reference
+on:
+  push:
+    paths:
+      - 'create-a-pro/instrumentation/**'
+      - 'create-a-pro/historical/**'
+      - '.github/workflows/cp396-instrumentation-history.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/instrumentation/**'
+      - 'create-a-pro/historical/**'
+      - '.github/workflows/cp396-instrumentation-history.yml'
+jobs:
+  clang-python-sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate CP395 seed from source
+        run: python3 create-a-pro/historical/build.py build
+      - name: Apply non-destructive schema migration
+        run: python3 create-a-pro/historical/reference_v2.py migrate
+      - name: Historical integrity tests
+        run: python3 -m unittest discover -s create-a-pro/historical -p 'test_reference_v2.py' -v
+      - name: Native trace and SQLite boundary, optimized
+        run: |
+          cd create-a-pro/instrumentation
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic frame_trace.c test_frame_trace.c -o trace_unit
+          ./trace_unit
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic title_lookup.c test_title_lookup.c -lsqlite3 -o title_unit
+          ./title_unit ../historical/reference.sqlite
+      - name: Native trace and SQLite boundary, sanitizers
+        run: |
+          cd create-a-pro/instrumentation
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer frame_trace.c test_frame_trace.c -o trace_san
+          ./trace_san
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer title_lookup.c test_title_lookup.c -lsqlite3 -o title_san
+          ./title_san ../historical/reference.sqlite
+      - name: LLVM IR validation
+        run: |
+          cd create-a-pro/instrumentation
+          clang -std=c11 -O2 -emit-llvm -S frame_trace.c -o /tmp/frame_trace.ll
+          clang -std=c11 -O2 -emit-llvm -S title_lookup.c -o /tmp/title_lookup.ll
+          grep -q 'define' /tmp/frame_trace.ll
+          grep -q 'define' /tmp/title_lookup.ll

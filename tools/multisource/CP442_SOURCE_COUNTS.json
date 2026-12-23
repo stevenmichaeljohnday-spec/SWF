@@ -1,0 +1,31 @@
+{
+  "native_gameplay_newly_playable": false,
+  "retromania": {
+    "complete_original_not_loaded": true,
+    "prior_audit_state_count": 403,
+    "reviewed_names": 11
+  },
+  "schema": "swf.cp442.source-counts.v1",
+  "source_2012": {
+    "actors": 38,
+    "family_counts": {
+      "aerial": 1056,
+      "grapple_throw": 6183,
+      "locomotion": 1064,
+      "presentation": 761,
+      "reversal": 76,
+      "strike": 907,
+      "submission": 1970,
+      "tag": 342,
+      "unclassified": 10401,
+      "weapon": 579
+    },
+    "frames": 23339,
+    "groups": 6796
+  },
+  "superstars": {
+    "actors": 8,
+    "native_pack_files": 2,
+    "source_reviewed": 2
+  }
+}

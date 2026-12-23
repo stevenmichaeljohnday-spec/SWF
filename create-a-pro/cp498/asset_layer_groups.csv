@@ -1,0 +1,15 @@
+room,layer,instances,offset
+rm_bwoRing,intro_screens,3,2893280
+rm_bwoRing,Scrollers,18,2895360
+rm_bwoRing,Banners_and_Screens,8,2896384
+rm_TMGRing,intro_screens,3,2917612
+rm_beachWrestlingFigure,trees_bottom,8,2948012
+rm_beachStomp,Trees,6,2959552
+rm_beachStomp,middle_trees,2,2961888
+rm_schoolRing,Mascot,1,2994824
+rm_RetropaloozaRing,intro_screens,3,3076476
+rm_RetropaloozaRing,Over_Wrestlers,20,3077452
+rm_RetropaloozaRing,Ring_Logo,1,3078484
+rm_RetropaloozaRing,Under_Wrestlers,26,3078692
+rm_RetroWorldExpo,intro_screens,3,3097272
+rm_menu_postmatch_titlechange,StaticAssets,5,3120988

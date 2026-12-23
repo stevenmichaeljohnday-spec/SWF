@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "source": "superstars1989",
+  "actor": "Hulk Hogan",
+  "config_id": 19890021,
+  "approved_canvas": [54, 106],
+  "source_authenticated": true,
+  "source_sequences_complete": true,
+  "clips": [
+    {"clip_id": "idle", "frame_count": 2, "frames": [
+      {"ordinal": 0, "file": "source_frame_0000.png", "sha256": "REPLACE_WITH_ACTUAL_SOURCE_SHA256", "anchor": [27, 105]},
+      {"ordinal": 1, "file": "source_frame_0001.png", "sha256": "REPLACE_WITH_ACTUAL_SOURCE_SHA256", "anchor": [27, 105]}
+    ]}
+  ]
+}

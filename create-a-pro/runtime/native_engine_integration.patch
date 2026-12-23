@@ -1,0 +1,122 @@
+--- a/native/src/package.c
++++ b/native/src/package.c
+@@ -13,6 +13,7 @@
+ #include "pak.h"
+ #include "json.h"
+ #include "profile.h"
++#include "../../create-a-pro/runtime/cap0_runtime.h"
+ extern int eng_dbgsel;
+ 
+ typedef eng_pkg_rec pkg_rec;
+@@ -51,6 +52,11 @@
+ {
+     static int warned;
+     int b;
++    /* CP388 opt-in CAP0: only selected extended slot IDs receive a base row. */
++    if (id >= ENG_WS_MAX) {
++        int cap0_base;
++        if (cap0_native_base_override((unsigned)id, &cap0_base)) return cap0_base;
++    }
+     if ((unsigned)id < (unsigned)ENG_WS_MAX) return id;
+     b = eng_ws_clone_base(id);
+     if (b >= 0) return b;
+@@ -787,6 +793,8 @@
+  * bytes ([cat 0..0x14][col B1/B2/both]). */
+ unsigned eng_ws_move8(unsigned id, unsigned off)
+ {
++    unsigned cap0_move;
++    if (cap0_native_move_override(id, off, &cap0_move)) return cap0_move;
+     if (id < ENG_WS_EXT_MAX && !getenv("WF_NOPKG")) {
+         if (!pkg[id].loaded) load_one(id);
+         if (pkg[id].grid_sel > 0 && pkg[id].grid_sel <= pkg[id].ngrids && off < 63)
+@@ -838,6 +846,8 @@
+ 
+ int eng_pkg_stat(unsigned id, const char *name, int fallback)
+ {
++    int cap0_stat;
++    if (cap0_native_stat_override(id, name, fallback, &cap0_stat)) return cap0_stat;
+     if (id >= ENG_WS_EXT_MAX) return fallback;
+     if (!pkg[id].loaded) load_one(id);
+     if (!pkg[id].has_stats) {
+--- a/native/src/main.c
++++ b/native/src/main.c
+@@ -160,7 +160,7 @@
+     const char *al_dir=NULL; int al_iou = 0; const char *afh_dir=NULL, *ark_dir=NULL;
+     const char *ai_dir = NULL; int ai_slot = -1; const char *ai_dst = NULL;
+     long frames = -1;
+-    int scale = 3, headless = 0, selftest = 0, fullscreen = 0, front = -1;
++    int scale = 3, headless = 0, selftest = 0, fullscreen = 0, front = -1, cap0_probe = 0;
+ 
+     fprintf(stderr, "wfengine V%s\n", WF_VERSION_STRING);   /* major.minor (build.sh bumps the minor) */
+     for (int i = 1; i < argc; i++) {
+@@ -172,6 +172,7 @@
+         else if (!strcmp(argv[i], "--front")) front = 1;      /* force the front end */
+         else if (!strcmp(argv[i], "--no-front")) front = 0;   /* straight into the match */
+         else if (!strcmp(argv[i], "--selftest")) { selftest = 1; headless = 1; }
++        else if (!strcmp(argv[i], "--cap0-probe")) { cap0_probe = 1; headless = 1; }
+         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot = argv[++i];
+         else if (!strcmp(argv[i], "--drive") && i + 1 < argc) drive = argv[++i];
+         else if (!strcmp(argv[i], "--export") && i + 2 < argc) { export_id = atoi(argv[++i]); export_dir = argv[++i]; headless = 1; }
+@@ -281,6 +282,7 @@
+         }
+     }
+ 
++    if (cap0_probe) { extern int swf_cap0_package_probe(void); return swf_cap0_package_probe(); }
+     eng_state st;
+     eng_dbgsel = getenv("WF_DBGSEL") != 0;
+     /* Harness drives and the selftest digest assume a live match at
+--- a/native/Makefile
++++ b/native/Makefile
+@@ -4,7 +4,7 @@
+ DEFS    :=
+ SDL_CFLAGS := $(shell sdl2-config --cflags)
+ SDL_LIBS   := $(shell sdl2-config --libs)
+-SRC := $(wildcard src/*.c) $(wildcard src/vendor/*.c) $(wildcard tools/*.c)
++SRC := $(wildcard src/*.c) $(wildcard src/vendor/*.c) $(wildcard tools/*.c) ../create-a-pro/cap0/cap0.c ../create-a-pro/runtime/cap0_runtime.c
+ wfengine: $(SRC) src/engine.h src/wf.h src/rules.def
+ 	$(CC) $(CFLAGS) $(DEFS) $(SDL_CFLAGS) -Isrc -o $@ $(SRC) -lm -lpng $(SDL_LIBS)
+ # Runtime paks (build/, git-ignored) from the data tree; build.sh runs this.
+--- /dev/null
++++ b/native/src/cap0_probe.c
+@@ -0,0 +1,41 @@
++/* CP388 opt-in source-level package.c dispatch test. Not visual certification.
++ * Test-only flags satisfy the logical release gate; no assets are rendered. */
++#include "engine.h"
++#include "../../create-a-pro/runtime/cap0_runtime.h"
++#include <stdio.h>
++int swf_cap0_package_probe(void)
++{
++    cap0_wrestler actors[1], *w = NULL;
++    cap0_registry catalog;
++    cap0_runtime runtime;
++    cap0_rt_binding slots[44];
++    unsigned move;
++    int speed;
++    if (cap0_registry_init(&catalog, actors, 1) != CAP0_SUCCESS ||
++        cap0_spawn(&catalog, 200, "CAP0 Native Probe", &w) != CAP0_SUCCESS ||
++        cap0_set_sprite(w, "test-only/test.sst", 1) != CAP0_SUCCESS)
++        return 2;
++    w->combat.input_to_move[17] = 0x5Au;
++    w->physique.run_permille = 1500;
++    w->combat.animation_flags = CAP_COMPLETE_FLAGS;
++    w->assets.animation_mapped = 1;
++    w->assets.collision_verified = 1;
++    w->assets.visually_certified = 1;
++    if (cap0_runtime_init(&runtime, slots, 44, false) != CAP0_RT_OK ||
++        cap0_runtime_bind(&runtime, 12, 200, w, 3,
++                          CAP0_RT_MOVES | CAP0_RT_STATS) != CAP0_RT_OK)
++        return 3;
++    /* Verify stock remains untouched when no CAP0 stock binding is active. */
++    if (eng_ws_base(3) != 3) return 4;
++    cap0_native_attach(&runtime);
++    move = eng_ws_move8(12, 17);
++    speed = eng_pkg_stat(12, "run", 32);
++    if (eng_ws_base(12) != 3 || move != 0x5Au || speed != 48) {
++        cap0_native_detach();
++        return 5;
++    }
++    cap0_native_detach();
++    if (cap0_native_move_override(12, 17, &move)) return 6;
++    puts("CAP0 native package dispatch: move=0x5A run=48 stock_base=3 PASS");
++    return 0;
++}

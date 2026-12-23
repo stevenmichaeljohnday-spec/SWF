@@ -1,0 +1,37 @@
+name: CP412 bulk wrestler factory source-neutral regression
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'tools/wf2012/**'
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp412-bulk-source.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/**'
+      - 'tools/wf1989/**'
+      - '.github/workflows/cp412-bulk-source.yml'
+jobs:
+  bulk-asset-factory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow numpy
+      - name: Synthetic ROM, SST, geometry and source-table tests
+        run: PYTHONPATH=tools/wf2012:tools/wf1989 python tools/wf2012/test_bulk_source.py
+      - name: Clang move-library strict build
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            tools/wf2012/wf_move_library.c tools/wf2012/test_move_library.c -o /tmp/wf-move
+          /tmp/wf-move
+      - name: LLVM IR
+        run: clang -O2 -S -emit-llvm tools/wf2012/wf_move_library.c -o /tmp/wf_move.ll
+      - name: Address and undefined behaviour sanitizers
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined \
+            -fno-omit-frame-pointer tools/wf2012/wf_move_library.c \
+            tools/wf2012/test_move_library.c -o /tmp/wf-move-san
+          /tmp/wf-move-san

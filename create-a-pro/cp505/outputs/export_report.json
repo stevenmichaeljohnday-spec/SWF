@@ -1,0 +1,13 @@
+{
+  "candidate_relationships": 846,
+  "source_name_clips": 1692,
+  "source_frame_references": 11541,
+  "unique_real_rgba_frames": 10578,
+  "blank_original_frame_references": 116,
+  "source_atlas_pages_used": 50,
+  "original_raw_canvas_bytes": 904814400,
+  "archive_bytes": 33021084,
+  "bank_sha256": "21e8737e324918316dc9255d973b17ec088c47f2336a38ddcf481100989be4e1",
+  "source_evidence_sha256": "c45bead605f40a0c7958d4e03c18da917e701705b6f7304b1254542e1f0937ad",
+  "assumptions": "Source artwork only; no performer/recipient, synchronisation, animation-speed or conversion approval asserted."
+}

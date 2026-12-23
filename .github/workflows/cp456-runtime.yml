@@ -1,0 +1,32 @@
+name: CP456 restore research runtime
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cp456-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    container: debian:bookworm
+    steps:
+      - name: Install compatible MAME and engineering tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends mame clang llvm ca-certificates curl unzip python3
+          mkdir -p /tmp/swf-runtime
+          /usr/games/mame -version | tee /tmp/swf-runtime/mame-version.txt
+          ldd /usr/games/mame > /tmp/swf-runtime/mame-ldd.txt
+          ! grep 'not found' /tmp/swf-runtime/mame-ldd.txt
+          /usr/games/mame -listxml wwfsstaru7 > /tmp/swf-runtime/superstars-driver.xml
+          grep -q 'name="wwfsstaru7"' /tmp/swf-runtime/superstars-driver.xml
+          dpkg-query -W > /tmp/swf-runtime/packages.txt
+          clang --version > /tmp/swf-runtime/clang.txt
+          llvm-config --version > /tmp/swf-runtime/llvm.txt
+      - name: Preserve runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cp456-runtime-diagnostics
+          path: /tmp/swf-runtime

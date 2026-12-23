@@ -1,0 +1,30 @@
+name: CP510 RetroMania Wrestler Factory donor-reference import verification
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/retromania/reference/**'
+      - '.github/workflows/cp510-reference-import-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  donor-reference-import:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify 846 candidate references 25 approved actors and strict unknown-runtime flags
+        run: python3 create-a-pro/retromania/reference/tests/test_metadata_contract.py
+      - name: Clang LLVM sanitizer check of authenticated CP509 default-rate library dependency
+        run: bash create-a-pro/cp509/tests/run_ci.sh
+      - name: Verify published source rate summary is explicitly non-runtime
+        run: |
+          python3 - <<'PY'
+          import json
+          p='create-a-pro/retromania/reference/metadata/reference_integrity_report.json'
+          q=json.load(open(p))
+          assert q['actors_approved']==25 and q['candidate_animation_sheets']==846
+          assert q['source_clip_lanes']==1692 and q['playable_actors_added']==0
+          assert q['verified_runtime_pair_synchronizations']==0
+          print('SWF510_SOURCE_REFERENCE_LIBRARY_CI_PASS')
+          PY

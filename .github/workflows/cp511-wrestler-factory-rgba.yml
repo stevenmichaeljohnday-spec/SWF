@@ -1,0 +1,17 @@
+name: CP511 Wrestler Factory full-colour RGBA
+on:
+  push:
+    paths:
+      - 'create-a-pro/cp511/rgba/**'
+      - 'create-a-pro/cp511/factory/**'
+      - '.github/workflows/cp511-wrestler-factory-rgba.yml'
+  workflow_dispatch:
+jobs:
+  rgba:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang LLVM and PNG headers
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang llvm libpng-dev
+      - name: Verify unrestricted palette and native ARGB compositor
+        run: bash create-a-pro/cp511/rgba/tests/run_ci.sh

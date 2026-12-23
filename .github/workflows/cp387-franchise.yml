@@ -1,0 +1,36 @@
+name: CP387 Cross-game CAP0 catalogue (Clang + LLVM)
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/franchise/**'
+      - 'create-a-pro/cap0/**'
+      - '.github/workflows/cp387-franchise.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/franchise/**'
+      - 'create-a-pro/cap0/**'
+      - '.github/workflows/cp387-franchise.yml'
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang C11 optimized 10000-profile stress tests
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            create-a-pro/cap0/cap0.c create-a-pro/franchise/franchise.c \
+            create-a-pro/franchise/test_franchise.c -o /tmp/cp387_test
+          /tmp/cp387_test
+      - name: Clang emit LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm create-a-pro/franchise/franchise.c -o /tmp/cp387.ll
+          test -s /tmp/cp387.ll
+      - name: Sanitizers on 10000-profile stress test
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            create-a-pro/cap0/cap0.c create-a-pro/franchise/franchise.c \
+            create-a-pro/franchise/test_franchise.c -o /tmp/cp387_san
+          /tmp/cp387_san

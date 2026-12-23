@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "checkpoint": "CP456",
+  "source_capture_certified": false,
+  "sprite_frames_captured": 0,
+  "runtime": {
+    "clang": {
+      "path": "/usr/local/swift/usr/bin/clang",
+      "version": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)"
+    },
+    "llvm": {
+      "path": null,
+      "version": null
+    },
+    "mame": {
+      "path": "/tmp/swf-mame/usr/games/mame",
+      "sha256": "ae7baf6b2826ebdded7724f3b222d7428eec4d2bf16a5701fe652122e4310a0a",
+      "missing_libraries": [
+        "libFLAC.so.8",
+        "libSDL2_ttf-2.0.so.0",
+        "libjpeg.so.8",
+        "liblua5.3.so.0",
+        "libportmidi.so.0",
+        "libpugixml.so.1",
+        "libutf8proc.so.2"
+      ],
+      "linker_exit_code": 0,
+      "loader_usable": false,
+      "driver_verified": false
+    },
+    "ghidra": {
+      "launcher": null,
+      "launcher_present": false,
+      "java_major": 21,
+      "java_25_compatible": false,
+      "headless_verified": false
+    }
+  },
+  "source_rom": {
+    "path": "/mnt/data/swf_cp453/private/recovered/wwfsstaru7.zip",
+    "sha256": "93992683cb73293f3d487fe71ef8f2b3db9dc39c4a730688ebe5d302e89960f6",
+    "matches_cp453_source": true,
+    "identity": "Basic Fun firmware variant; not canonical MAME US revision 7"
+  },
+  "capture_ready": false
+}

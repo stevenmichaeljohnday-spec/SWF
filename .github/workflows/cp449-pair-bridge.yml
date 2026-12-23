@@ -1,0 +1,32 @@
+name: CP449 independent 2012 paired-source timeline
+on:
+  pull_request:
+    paths:
+      - 'tools/multisource/cp449_*'
+      - 'tools/multisource/test_cp449_synthetic.c'
+      - '.github/workflows/cp449-pair-bridge.yml'
+  push:
+    paths:
+      - 'tools/multisource/cp449_*'
+      - 'tools/multisource/test_cp449_synthetic.c'
+      - '.github/workflows/cp449-pair-bridge.yml'
+jobs:
+  clang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict C11 source pair tests
+        run: |
+          cd tools/multisource
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O2 cp449_pair_bridge.c wf_source_anim_runtime.c cp448_move_events.c cp448_geometry.c test_cp449_synthetic.c -lm -o /tmp/cp449-test
+          /tmp/cp449-test
+      - name: ASan UBSan
+        run: |
+          cd tools/multisource
+          clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer cp449_pair_bridge.c wf_source_anim_runtime.c cp448_move_events.c cp448_geometry.c test_cp449_synthetic.c -lm -o /tmp/cp449-test-san
+          /tmp/cp449-test-san
+      - name: LLVM IR validation
+        run: |
+          cd tools/multisource
+          clang -std=c11 -O2 -S -emit-llvm cp449_pair_bridge.c -o /tmp/cp449_pair_bridge.ll
+          grep -q 'define' /tmp/cp449_pair_bridge.ll

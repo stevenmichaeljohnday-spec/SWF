@@ -1,0 +1,27 @@
+{
+  "classification": "AUTHENTIC_SOURCE_AUTHORED_RESOURCE_RATES_ONLY_NOT_LIVE_TIMING",
+  "source_rate_archive": "CP488 original GameMaker SPRT field speed+68 and type+72; game FPS 60 from GEN8",
+  "source_rate_records": 18893,
+  "source_candidates": 846,
+  "approved_geometry_sheets_checked": 846,
+  "source_clip_records_joined": 1692,
+  "missing_source_rate_ids": 0,
+  "name_count_geometry_mismatches": 0,
+  "original_speed_unit_counts": {
+    "frames_per_game_frame": 1056,
+    "lane_recipient": 846,
+    "lane_performer": 846,
+    "frames_per_second": 636
+  },
+  "different_lane_default_rates": 121,
+  "source_names_may_not_be_true_performer_recipient_roles": true,
+  "runtime_image_speed_effective_timing_authenticated": false,
+  "looping_or_duration_authenticated": false,
+  "cross_wrestler_synchronization_authenticated": false,
+  "note": "Each lane is sampled independently using original authored resource speed. Out of range is reported, NEVER clipped, repeated, looped, or artificially held.",
+  "input_sha256": {
+    "CP488_all_18893_original_sprite_speeds.csv": "81d1c3ea245d5d3cd4e64ed9f04d0f900b9d6a38290f219d9c28cc73723a44d9",
+    "CP502_role_counterpart_candidates.csv": "953e27f8c953aee8822920c6a3101acf6ed108dc9656eb8d7da7f1a6afee6195",
+    "CP508_approved_geometry_source_order_manifest.json": "de52436c1170f522737e5b87ee11b02c5ade5b7a3674221076a4fc857e501cac"
+  }
+}

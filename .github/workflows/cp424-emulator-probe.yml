@@ -1,0 +1,28 @@
+name: CP424 original emulator capture prerequisites
+on:
+  push:
+    paths:
+      - '.github/workflows/cp424-emulator-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y mame clang llvm
+      - name: Verify original driver and capture interface
+        run: |
+          /usr/games/mame -listxml wwfsstar > "$RUNNER_TEMP/superstars.xml"
+          grep -q 'name="wwfsstar' "$RUNNER_TEMP/superstars.xml"
+          /usr/games/mame -showusage > "$RUNNER_TEMP/mame-options.txt"
+          grep -q autoboot_script "$RUNNER_TEMP/mame-options.txt"
+          clang --version
+          llvm-objdump --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CP424-emulator-driver-evidence
+          path: |
+            ${{ runner.temp }}/superstars.xml
+            ${{ runner.temp }}/mame-options.txt

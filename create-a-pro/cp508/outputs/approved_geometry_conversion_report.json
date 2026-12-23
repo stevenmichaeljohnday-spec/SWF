@@ -1,0 +1,440 @@
+{
+  "status": "APPROVED_STANDING_PHYSICAL_GEOMETRY_PROPAGATED_TO_SOURCE_SEQUENCE_CANDIDATES",
+  "approved_build_geometry": true,
+  "original_palette": "unchanged",
+  "source_timing": "not recovered",
+  "paired_wrestler_synchronization": "not certified",
+  "runtime_playable_integration": false,
+  "source_art_immutable": true,
+  "sheet_count": 846,
+  "source_frame_count": 11541,
+  "original_source_hash_mismatches": 0,
+  "edge_touching_output_frames_review": 0,
+  "per_group": {
+    "ax": {
+      "x_q16": 72090,
+      "y_q16": 62415,
+      "source_visible_dimensions": [
+        50,
+        105
+      ],
+      "approved_target_dimensions": [
+        55,
+        100
+      ],
+      "build_profile": "thick muscular",
+      "billed_measurements_provisional": [
+        75,
+        291
+      ]
+    },
+    "smash": {
+      "x_q16": 70676,
+      "y_q16": 62385,
+      "source_visible_dimensions": [
+        51,
+        104
+      ],
+      "approved_target_dimensions": [
+        55,
+        99
+      ],
+      "build_profile": "thick muscular",
+      "billed_measurements_provisional": [
+        74,
+        292
+      ]
+    },
+    "hawk_sprites": {
+      "x_q16": 70779,
+      "y_q16": 64893,
+      "source_visible_dimensions": [
+        50,
+        102
+      ],
+      "approved_target_dimensions": [
+        54,
+        101
+      ],
+      "build_profile": "muscular broad shoulders",
+      "billed_measurements_provisional": [
+        75,
+        275
+      ]
+    },
+    "animal_sprites": {
+      "x_q16": 70779,
+      "y_q16": 61791,
+      "source_visible_dimensions": [
+        50,
+        105
+      ],
+      "approved_target_dimensions": [
+        54,
+        99
+      ],
+      "build_profile": "stocky muscular",
+      "billed_measurements_provisional": [
+        74,
+        300
+      ]
+    },
+    "machoman": {
+      "x_q16": 64225,
+      "y_q16": 61791,
+      "source_visible_dimensions": [
+        50,
+        105
+      ],
+      "approved_target_dimensions": [
+        49,
+        99
+      ],
+      "build_profile": "lean muscular",
+      "billed_measurements_provisional": [
+        74,
+        237
+      ]
+    },
+    "austin_idol": {
+      "x_q16": 64225,
+      "y_q16": 60590,
+      "source_visible_dimensions": [
+        50,
+        106
+      ],
+      "approved_target_dimensions": [
+        49,
+        98
+      ],
+      "build_profile": "athletic muscular",
+      "billed_measurements_provisional": [
+        73,
+        242
+      ]
+    },
+    "magnum": {
+      "x_q16": 66847,
+      "y_q16": 61167,
+      "source_visible_dimensions": [
+        50,
+        105
+      ],
+      "approved_target_dimensions": [
+        51,
+        98
+      ],
+      "build_profile": "muscular athletic",
+      "billed_measurements_provisional": [
+        73,
+        245
+      ]
+    },
+    "nikita_koloff": {
+      "x_q16": 72090,
+      "y_q16": 63608,
+      "source_visible_dimensions": [
+        50,
+        102
+      ],
+      "approved_target_dimensions": [
+        55,
+        99
+      ],
+      "build_profile": "heavy muscular",
+      "billed_measurements_provisional": [
+        74,
+        285
+      ]
+    },
+    "rickymorton": {
+      "x_q16": 57826,
+      "y_q16": 58186,
+      "source_visible_dimensions": [
+        51,
+        107
+      ],
+      "approved_target_dimensions": [
+        45,
+        95
+      ],
+      "build_profile": "lean athletic",
+      "billed_measurements_provisional": [
+        71,
+        228
+      ]
+    },
+    "robertgibson": {
+      "x_q16": 60396,
+      "y_q16": 59294,
+      "source_visible_dimensions": [
+        51,
+        105
+      ],
+      "approved_target_dimensions": [
+        47,
+        95
+      ],
+      "build_profile": "athletic",
+      "billed_measurements_provisional": [
+        71,
+        228
+      ]
+    },
+    "mhughes": {
+      "x_q16": 79954,
+      "y_q16": 66172,
+      "source_visible_dimensions": [
+        50,
+        103
+      ],
+      "approved_target_dimensions": [
+        61,
+        104
+      ],
+      "build_profile": "large heavyweight",
+      "billed_measurements_provisional": [
+        78,
+        350
+      ]
+    },
+    "tommy_dreamer": {
+      "x_q16": 69468,
+      "y_q16": 62385,
+      "source_visible_dimensions": [
+        50,
+        104
+      ],
+      "approved_target_dimensions": [
+        53,
+        99
+      ],
+      "build_profile": "stocky heavyweight",
+      "billed_measurements_provisional": [
+        74,
+        265
+      ]
+    },
+    "bigstevie": {
+      "x_q16": 57041,
+      "y_q16": 62385,
+      "source_visible_dimensions": [
+        54,
+        104
+      ],
+      "approved_target_dimensions": [
+        47,
+        99
+      ],
+      "build_profile": "lean athletic",
+      "billed_measurements_provisional": [
+        74,
+        230
+      ]
+    },
+    "blue_meanie": {
+      "x_q16": 85197,
+      "y_q16": 60024,
+      "source_visible_dimensions": [
+        50,
+        107
+      ],
+      "approved_target_dimensions": [
+        65,
+        98
+      ],
+      "build_profile": "very broad heavyweight",
+      "billed_measurements_provisional": [
+        73,
+        323
+      ]
+    },
+    "hollywood_nova": {
+      "x_q16": 60293,
+      "y_q16": 61038,
+      "source_visible_dimensions": [
+        50,
+        102
+      ],
+      "approved_target_dimensions": [
+        46,
+        95
+      ],
+      "build_profile": "lean athletic",
+      "billed_measurements_provisional": [
+        71,
+        220
+      ]
+    },
+    "colt_cabana": {
+      "x_q16": 64276,
+      "y_q16": 61167,
+      "source_visible_dimensions": [
+        52,
+        105
+      ],
+      "approved_target_dimensions": [
+        51,
+        98
+      ],
+      "build_profile": "stocky athletic",
+      "billed_measurements_provisional": [
+        73,
+        233
+      ]
+    },
+    "jamesstorm": {
+      "x_q16": 64225,
+      "y_q16": 61082,
+      "source_visible_dimensions": [
+        50,
+        103
+      ],
+      "approved_target_dimensions": [
+        49,
+        96
+      ],
+      "build_profile": "athletic muscular",
+      "billed_measurements_provisional": [
+        72,
+        230
+      ]
+    },
+    "jeff_cobb": {
+      "x_q16": 76022,
+      "y_q16": 58117,
+      "source_visible_dimensions": [
+        50,
+        106
+      ],
+      "approved_target_dimensions": [
+        58,
+        94
+      ],
+      "build_profile": "compact powerlifter",
+      "billed_measurements_provisional": [
+        70,
+        263
+      ]
+    },
+    "johnnyretro": {
+      "x_q16": 58254,
+      "y_q16": 61755,
+      "source_visible_dimensions": [
+        54,
+        104
+      ],
+      "approved_target_dimensions": [
+        48,
+        98
+      ],
+      "build_profile": "lean muscular",
+      "billed_measurements_provisional": [
+        73,
+        215
+      ]
+    },
+    "nick_aldis": {
+      "x_q16": 65536,
+      "y_q16": 63664,
+      "source_visible_dimensions": [
+        51,
+        105
+      ],
+      "approved_target_dimensions": [
+        51,
+        102
+      ],
+      "build_profile": "tall muscular",
+      "billed_measurements_provisional": [
+        76,
+        242
+      ]
+    },
+    "brian_meyers": {
+      "x_q16": 62915,
+      "y_q16": 61167,
+      "source_visible_dimensions": [
+        50,
+        105
+      ],
+      "approved_target_dimensions": [
+        48,
+        98
+      ],
+      "build_profile": "lean athletic",
+      "billed_measurements_provisional": [
+        73,
+        223
+      ]
+    },
+    "matt_cordona": {
+      "x_q16": 64225,
+      "y_q16": 61791,
+      "source_visible_dimensions": [
+        50,
+        105
+      ],
+      "approved_target_dimensions": [
+        49,
+        99
+      ],
+      "build_profile": "muscular athletic",
+      "billed_measurements_provisional": [
+        74,
+        224
+      ]
+    },
+    "chris_bey": {
+      "x_q16": 55050,
+      "y_q16": 58537,
+      "source_visible_dimensions": [
+        50,
+        103
+      ],
+      "approved_target_dimensions": [
+        42,
+        92
+      ],
+      "build_profile": "slender athletic",
+      "billed_measurements_provisional": [
+        69,
+        180
+      ]
+    },
+    "war_horse": {
+      "x_q16": 60293,
+      "y_q16": 60396,
+      "source_visible_dimensions": [
+        50,
+        102
+      ],
+      "approved_target_dimensions": [
+        46,
+        94
+      ],
+      "build_profile": "compact athletic",
+      "billed_measurements_provisional": [
+        70,
+        198
+      ]
+    },
+    "zacksabre": {
+      "x_q16": 53740,
+      "y_q16": 60495,
+      "source_visible_dimensions": [
+        50,
+        104
+      ],
+      "approved_target_dimensions": [
+        41,
+        96
+      ],
+      "build_profile": "very slender",
+      "billed_measurements_provisional": [
+        72,
+        180
+      ]
+    }
+  }
+}

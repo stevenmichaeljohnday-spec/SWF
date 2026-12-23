@@ -1,0 +1,17 @@
+name: CP397 native paired composite evidence gate
+on:
+  push:
+    paths:
+      - 'create-a-pro/composite/**'
+      - '.github/workflows/cp397-native-composite.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/composite/**'
+      - '.github/workflows/cp397-native-composite.yml'
+jobs:
+  python-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail-closed composite evidence tests
+        run: python3 -m unittest discover -s create-a-pro/composite -p 'test_composite_gate.py' -v

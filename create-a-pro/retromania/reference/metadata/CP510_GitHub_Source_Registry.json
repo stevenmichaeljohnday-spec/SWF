@@ -1,0 +1,79 @@
+{
+  "title": "SWF CP510 RetroMania donor reference closure",
+  "status": "REFERENCE_LIBRARY_CLOSED_WITH_RUNTIME_UNKNOWNS",
+  "reference_only": true,
+  "actors_approved": 25,
+  "original_sprite_sheets": 846,
+  "approved_animation_sheets": 846,
+  "source_clip_lane_records": 1692,
+  "source_animation_sheets_by_source_name_only": true,
+  "source_authenticated_speed_records_all": 18893,
+  "source_catalogue_original_indexed_sequences": 15944,
+  "source_catalogue_original_wrestler_indexed_frames_cp489": 128439,
+  "source_full_cp481_sprite_frame_crosswalk_rows": 145457,
+  "static_original_environment_scene_packets": 8,
+  "approved_26_japanese_donors": "separate_closed_workstream_not_reembedded",
+  "source_archive_sha256": {
+    "cp505": "f063eb941946477effff780f3d2fe8498a030a541ec5e4c1f9a4fb9dfa17c566",
+    "cp506": "9fd34c615d4bcd8fd73bd8b1b235442cd4dbb652a25bd5905884f40852bf4a1c",
+    "cp508": "f257e5847b2822049c874f956dc3c404b8df14f2277103b62933ab62f96825f5",
+    "cp498": "72e230f3a2070e4a0a0bf72290cfa91aa6bcbdc226f08c66f5f67f7eb99993ca",
+    "cp499": "5ea13fbf646b22f002278abae7e2d896c73946a5a46258be51b993d0a3561636",
+    "cp502": "fb14bb11aa58a663f8ebf474c8943c66e4e7704ce633637ab64dd832fd015429"
+  },
+  "component_counts": {
+    "unmodified_original_sheet": 846,
+    "approved_physical_geometry_sheet": 846,
+    "unchanged_user_approved_standing": 25,
+    "original_native_bank": 1,
+    "source_metadata": 3,
+    "approved_geometry_provenance": 2,
+    "source_static_scene_packet": 8,
+    "source_static_scene_manifest": 8,
+    "provisional_scene_reference_preview": 8,
+    "source_static_scene_metadata": 12,
+    "full_source_animation_metadata": 3,
+    "original_authored_sprite_rates": 4,
+    "complete_source_authored_rate_catalogue": 1,
+    "wrestler_factory_import_contract": 3
+  },
+  "source_master_dependencies": {
+    "source_master_cp482_location": "https://drive.google.com/drive/folders/1TuYAATwQDgZ7Y5Zh7dwDQxL5uSzPp_4Q",
+    "original_data_win_source_sha256": "f88c892b6554ce27b67d964bc8d2da8b9e9d85d249c61f46620d875571fe4c10",
+    "original_full_15944_sprite_bank": "external_CP482_master_dependency_not_duplicated",
+    "original_145457_row_18893_sprite_frame_crosswalk": "Metadata/OriginalSourceCatalogues/CP481_source_frame_crosswalk.csv",
+    "original_all_15944_sprite_sequence_catalogue": "Metadata/OriginalSourceCatalogues/retro_move_factory_source_sequences.csv",
+    "native_cp505_bank_scope": "only_846_source_name_animation_candidates",
+    "still_unverified": "source role pairing, runtime image_speed overrides, live actor synchronization, live arena draw order"
+  },
+  "no_gameplay_or_protected_master_changes": true,
+  "cp510_archive_sha256": "e3bae4f56d3632893bcc8b501413b70082279bfc845150532d60202bab173009",
+  "cp510_archive_bytes": 142284365,
+  "source_library_archive": "https://drive.google.com/drive/folders/1TuYAATwQDgZ7Y5Zh7dwDQxL5uSzPp_4Q",
+  "cp510_archive_format": "single_ZIP_split_into_three_raw_contiguous_parts_for_Google_Drive",
+  "drive_part_readback_verified": true,
+  "drive_parts": [
+    {
+      "order": 1,
+      "id": "1hcccgm0ZBJLkGDkFaUtruUwLdLWlN-2a",
+      "file": "SWF_CP510_Approved_RetroMania_Archive_01_of_03.part",
+      "bytes": 50000000,
+      "sha256": "1a1b171e87659d1e8c8e006cac6e85dce8c29e236309d2a19c23c22e1e847ea8"
+    },
+    {
+      "order": 2,
+      "id": "1DV4LDaZTwULS_ZrPisY_36PtBkmhQljT",
+      "file": "SWF_CP510_Approved_RetroMania_Archive_02_of_03.part.bin",
+      "bytes": 50000000,
+      "sha256": "d849cef5b350746af2add448ef229865950b5121b5ad2b8c9024c97f9064174a"
+    },
+    {
+      "order": 3,
+      "id": "1QWGFFoogz-5rfIcxYxqfmXBLYth-th7A",
+      "file": "SWF_CP510_Approved_RetroMania_Archive_03_of_03.part.bin",
+      "bytes": 42284365,
+      "sha256": "00b66179576b39c31022faea33ded1fbabf8bd84e76c9c7e11754067be2b9976"
+    }
+  ],
+  "drive_reassembly_guide": "https://drive.google.com/file/d/1W1HWvUm7ZE7W_ZY5HvU6jyDPC4XxO7kq/view"
+}

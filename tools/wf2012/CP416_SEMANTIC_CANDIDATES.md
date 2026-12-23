@@ -1,0 +1,2 @@
+# CP416 WIP
+Eight semantic candidate pairs (2012 ID -> native decimal ID): 9->51, 13->44, 14->38, 15->36, 20->52, 70->52, 84->26, 88->54. Candidate only, not animation equivalence. Private real-source Clang ASan/UBSan harness tested 101 individual candidate/category routes across 33 actors, including activation and clearing. No routes enabled in gameplay. CP415 native selftest digest 74c7ed06cbd31352 unchanged. Royal Rumble source unchanged. Next: validate native paired animation and actor-specific pose coverage before enabling routes. Do not claim independent gameplay.

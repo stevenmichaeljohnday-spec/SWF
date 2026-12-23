@@ -1,0 +1,29 @@
+name: CP384 donor mapping (Clang + LLVM)
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/donor2012/**'
+      - '.github/workflows/cp384-donor-mapping.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/donor2012/**'
+      - '.github/workflows/cp384-donor-mapping.yml'
+jobs:
+  donor-mapping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang C11 strict compile and execute
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic create-a-pro/donor2012/test_donor_mapping.c -o /tmp/test_donor_mapping
+          /tmp/test_donor_mapping
+      - name: Emit LLVM intermediate representation
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm create-a-pro/donor2012/test_donor_mapping.c -o /tmp/cp384_test.ll
+          test -s /tmp/cp384_test.ll
+      - name: Address and undefined behaviour sanitizers
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer create-a-pro/donor2012/test_donor_mapping.c -o /tmp/test_donor_mapping_san
+          /tmp/test_donor_mapping_san

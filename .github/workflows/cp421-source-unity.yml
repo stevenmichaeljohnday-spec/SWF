@@ -1,0 +1,44 @@
+name: CP421 cross-library source unity
+on:
+  push:
+    paths:
+      - 'tools/wf2012/wf_source_unity.*'
+      - 'tools/wf2012/test_source_unity.c'
+      - 'tools/wf2012/wf2012_pair_live.c'
+      - 'tools/wf2012/CP421_SOURCE_UNITY.md'
+      - '.github/workflows/cp421-source-unity.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/wf_source_unity.*'
+      - 'tools/wf2012/test_source_unity.c'
+      - 'tools/wf2012/wf2012_pair_live.c'
+      - '.github/workflows/cp421-source-unity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-llvm-source-unity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Five-donor source identity and normalisation regression
+        run: |
+          clang --version
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf2012/test_source_unity.c tools/wf2012/wf_source_unity.c tools/wf2012/wf_pair_timeline.c -o "$RUNNER_TEMP/cp421-unity"
+          "$RUNNER_TEMP/cp421-unity"
+      - name: Native backbreaker regression with source registry attached
+        run: |
+          clang -D_POSIX_C_SOURCE=200809L -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Itools/wf2012/test_fixtures -Itools/wf2012 tools/wf2012/test_pair_live.c tools/wf2012/wf2012_pair_live.c tools/wf2012/wf2012_pair_preview.c tools/wf2012/wf2012_pair_registry.c tools/wf2012/wf_pair_timeline.c tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp421-live"
+          "$RUNNER_TEMP/cp421-live"
+      - name: Emit and verify LLVM module
+        run: |
+          clang -std=c11 -O1 -S -emit-llvm tools/wf2012/wf_source_unity.c -o "$RUNNER_TEMP/cp421-source-unity.ll"
+          grep -q 'define.*@wf_unity_lookup' "$RUNNER_TEMP/cp421-source-unity.ll"
+          grep -q 'define.*@wf_unity_prepare_clip' "$RUNNER_TEMP/cp421-source-unity.ll"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SWF-CP421-source-unity
+          path: |
+            ${{ runner.temp }}/cp421-source-unity.ll

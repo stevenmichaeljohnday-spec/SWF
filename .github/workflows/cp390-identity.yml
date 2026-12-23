@@ -1,0 +1,39 @@
+name: CP390 Invisible match identity decoupling (Clang LLVM)
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'create-a-pro/runtime/cap0_match_ids.*'
+      - 'create-a-pro/runtime/test_cap0_match_ids.c'
+      - 'create-a-pro/runtime/cp390_native_identity.patch'
+      - '.github/workflows/cp390-identity.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/runtime/cap0_match_ids.*'
+      - 'create-a-pro/runtime/test_cap0_match_ids.c'
+      - 'create-a-pro/runtime/cp390_native_identity.patch'
+      - '.github/workflows/cp390-identity.yml'
+jobs:
+  actor-identity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang 17 C11 optimized test
+        run: |
+          clang --version
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
+            create-a-pro/runtime/cap0_match_ids.c \
+            create-a-pro/runtime/test_cap0_match_ids.c -o /tmp/cp390
+          /tmp/cp390
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm \
+            create-a-pro/runtime/cap0_match_ids.c -o /tmp/cp390.ll
+          test -s /tmp/cp390.ll
+      - name: ASan/UBSan actor identity stress test
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Werror -pedantic \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            create-a-pro/runtime/cap0_match_ids.c \
+            create-a-pro/runtime/test_cap0_match_ids.c -o /tmp/cp390_san
+          /tmp/cp390_san

@@ -1,0 +1,28 @@
+name: CP411 paired animation bridge (Clang LLVM)
+on:
+  push:
+    branches: [cp381-create-a-pro]
+    paths:
+      - 'tools/wf2012/**'
+      - '.github/workflows/cp411-paired-animation.yml'
+  pull_request:
+    paths:
+      - 'tools/wf2012/**'
+      - '.github/workflows/cp411-paired-animation.yml'
+jobs:
+  paired-source-ordinals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang build and synthetic pairing tests
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Werror -pedantic tools/wf2012/wf2012_anim.c tools/wf2012/wf2012_pair.c tools/wf2012/test_pair.c -o /tmp/cp411
+          /tmp/cp411
+      - name: LLVM IR compilation
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm tools/wf2012/wf2012_pair.c -o /tmp/cp411.ll
+          test -s /tmp/cp411.ll
+      - name: Address and undefined behaviour sanitizers
+        run: |
+          clang -std=c11 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer tools/wf2012/wf2012_anim.c tools/wf2012/wf2012_pair.c tools/wf2012/test_pair.c -o /tmp/cp411_san
+          /tmp/cp411_san

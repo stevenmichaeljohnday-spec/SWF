@@ -1,0 +1,37 @@
+name: CP409 native roster capacity layout
+on:
+  push:
+    paths:
+      - 'create-a-pro/capacity/**'
+      - '.github/workflows/cp409-capacity.yml'
+  pull_request:
+    paths:
+      - 'create-a-pro/capacity/**'
+      - '.github/workflows/cp409-capacity.yml'
+jobs:
+  capacity-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate reversible engine patch bytes
+        run: |
+          cd create-a-pro/capacity
+          echo '9c4d7dbcf9d4fdc41fcfb19c725fbfe25f953c7816fe70b0c2bfcf1de8e4a399  CP409_Native_Expanded_Roster.patch.gz' | sha256sum -c -
+          gzip -t CP409_Native_Expanded_Roster.patch.gz
+          gzip -cd CP409_Native_Expanded_Roster.patch.gz > /tmp/cp409.patch
+          echo 'a09925dd2cd6bbca2b24295968e0c69c137b84ea27dd2156406417128d2d95a7  /tmp/cp409.patch' | sha256sum -c -
+          grep -q '^--- a/native/src/engine.h' /tmp/cp409.patch
+          grep -q '^--- a/native/src/video.c' /tmp/cp409.patch
+          ! grep -q '/rumble.c' /tmp/cp409.patch
+      - name: Clang optimized invariant test
+        run: |
+          clang -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror create-a-pro/capacity/test_capacity_layout.c -o /tmp/cp409-capacity
+          /tmp/cp409-capacity
+      - name: Clang AddressSanitizer and UBSan
+        run: |
+          clang -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fsanitize=address,undefined -fno-omit-frame-pointer create-a-pro/capacity/test_capacity_layout.c -o /tmp/cp409-san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cp409-san
+      - name: LLVM IR
+        run: |
+          clang -std=c11 -O2 -S -emit-llvm create-a-pro/capacity/test_capacity_layout.c -o /tmp/cp409-capacity.ll
+          test -s /tmp/cp409-capacity.ll

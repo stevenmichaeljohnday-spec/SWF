@@ -1,0 +1,8 @@
+# Universe — New Generation confirmed chapter presentation
+27 December 2026. Explicit owner direction, folded into confirmed creative scope, not a runtime implementation or new numbered checkpoint.
+
+- First New Generation chapter: **Dawn of the New Generation**.
+- Second New Generation chapter: **In Your House!** (including exclamation mark), referencing the defining IYH event era.
+- Designated Dawn opening: original WWF television Bret Hart vignette in which a child calls "Bret!!!", ending/fading into New Generation branding. The owner expressly accepts an out-of-sequence broadcast date for era-setting tone and visual framing. Preserve historical match and storyline chronology; the cinematic is an era introduction, not an assertion of an event's date.
+- Confirmed television insert collection: RAW Bowl promos; original WWF Christmas commercials with a Santa lineup and championship belts; Bret Hart vignette. Additional period-authentic merchandise adverts, event trailers and idents are presentation candidates, not a fixed list. Use brief contextual interstitials within the existing Universe/VHS presentation system, especially In Your House!; seasonal material may be timed appropriately. Preserve original source masters and existing stylisation direction. No fake or newly invented archival footage.
+- Exact chapter register, existing boundaries, original clip editions, dates, source files and rights remain to be reconciled; do not alter existing chapter match lists or invent dates. Acquisition and runtime playback outstanding. No change to Savage development, LFG1, overall percentage or production baseline.

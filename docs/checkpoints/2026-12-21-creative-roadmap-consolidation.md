@@ -63,3 +63,61 @@ Historical Universe matches should preserve iconic conclusions, not require exha
 Most matches should be levels 0–1; reserve 2–3 for significant moments. Preserve player agency and earned victories. Reuse configurable conditions, actions and outcomes, including referee DQ, weapons, manager interference and roll-ups; use native graphical environment and approved animations. Keep historical orchestration separate from standard arcade, What If and general wrestler AI; Classic Arcade invariant. Integrate with existing referee/rules, UML, UPSL, UAPL and historical database work only at appropriate dependency gates. No cinematics, no compulsory spot lists, no automatic finisher victory. Future acceptance: demonstrate ordinary gameplay freedom, historical verdict and progression, no premature victory where gated, and unchanged protected arcade regression.
 
 Carry into next consolidated handover and continuity register as approved design-only scope. No implementation, production merge, roadmap reprioritisation, checkpoint renumbering or completion credit. Existing CP519-C18-B and WF3D pointers remain unchanged.
+
+
+## Universe Mode supplementary creative integration — 27 December 2026
+Parent CP519-C18 / WF3D. Source: user-supplied supplementary creative checkpoint of 27 December 2026. Approved creative direction, implementation deferred. Preserve all prior creative and technical decisions, historical orchestration, parallel WWF/WCW/ECW timelines, crossover mechanics, What If and Walk separation, and native development sequence. This resolves the previously open presentation architecture and Real World's Champion endpoint only; other navigation and chapter boundaries remain unresolved unless explicitly settled below.
+
+### Five interconnected layers
+1. VHS artwork and Super Mario World-inspired navigation — chapter selection.
+2. Period-authentic magazine covers — monthly content selection.
+3. Interactive magazine contents page — event and archival content selection.
+4. Established event card templates — match selection.
+5. WrestleFest gameplay — playable matches and historical objectives.
+Continuous experience rather than five independent menus. Approximately six chronological covers visible simultaneously; only relevant content months, not every calendar month. Authentic historical artwork preferred to generated replacements; multiple events share a monthly magazine. Arrangement, spacing, background and selection effects pending mock-ups.
+
+### Publication identity and contents
+WWF: WWF Magazine primary, RAW Magazine and special editions where appropriate. WCW: WCW Magazine and predecessors, supplementary publications where official coverage unavailable. ECW: official ECW Magazine where available, PWI, Power Slam, Inside Wrestling, The Wrestler, WOW and other contemporary publications; mixed publications complement underground identity. Issue-level availability, dates and artwork audit pending. Fictional period-authentic What If covers proposed only.
+Interactive contents may include PPVs, televised specials, house shows, international events, television cards, archival interviews/promos, press conferences and significant storyline developments; authentic posters, photographs, advertisements and editorial art. Merchandise catalogue and mixed-media collage concepts inform magazine interiors, not separate navigation layers. Reusable layouts.
+Proposed navigation: multiple events open contents; single event may open event card; single match may go straight to gameplay; match completion returns to event card; event completion offers next chronological event; month completion offers next magazine. Avoid unnecessary confirmations, loading screens and lengthy page-turns. Exact transitions and automatic skips unresolved.
+
+### The Real World's Champion — January 1991 to September 1992
+Follows Flair's WCW title reign, departure, WWF arrival, Royal Rumble victory and pursuit of Savage, ending with second WWF Championship victory. This explicit endpoint supersedes earlier provisional endpoint; adjacent chapter boundaries not silently changed. All event inclusions are content framework, not approval of full cards. Dates supplied by user, not independently verified.
+1991 WCW:
+- 11 January — Flair defeats Sting — playable event.
+- 24 February — WrestleWar, WarGames — event card.
+- 21 March — WCW/NJPW Supershow — event card.
+- 19 May — SuperBrawl I — event card.
+- July — Flair leaves WCW — PWI-led historical presentation.
+1991 WWF:
+- 26 August — SummerSlam — event card.
+- September — Flair on Prime Time Wrestling — archival interview.
+- 3 October — Battle Royal at Royal Albert Hall — event card.
+- November — Hogan, Flair and Funeral Parlour — archival footage.
+- 27 November — Survivor Series, The Gravest Challenge — event card.
+- 3 December — This Tuesday in Texas — event card.
+- December — Jack Tunney announces WWF Championship vacancy — archival footage.
+1992:
+- 19 January — Royal Rumble — event card.
+- 19 January — Flair victory interview — archival footage.
+- February — original WrestleMania VIII press conference — archival footage.
+- 8 February — Saturday Night's Main Event — event card.
+- March — revised WrestleMania VIII press conference — archival footage.
+- 5 April — WrestleMania VIII — event card.
+- 19 April — UK Rampage — event card.
+- June — SummerSlam at Wembley announcement — archival footage.
+- August — SummerSlam card rundown — archival footage.
+- 23 August — SummerSlam Spectacular — event card.
+- 29 August — SummerSlam — event card.
+- 1 September — Flair defeats Savage in Hershey — chapter finale.
+Additional March 1992 Flair, Mr Perfect and Miss Elizabeth archival material for consideration. Individual playable match selections unresolved.
+
+### 17 provisional monthly artwork slots
+1991 WCW: January, February, March, May (4). 1991 PWI: July departure (1). 1991 WWF: August, September, October, November, December (5). 1992 WWF: January, February, March, April, June, August, September (7). All unchecked; content months, not confirmed physical issues. Verify actual cover dates, relevance and availability.
+
+### House show branding
+Retain established event card templates. Umbrella identity proposed: WWF Supercard, WWF Wrestling Spectacular, WWF Grandstand, WWF Championship Showcase, WWF The Main Attraction, WWF Arena Classics, WWF Old School, WWF On Tour. First three leading suggestions; none approved. Accommodate venues, dates and eras without relegating house shows to secondary status. Supplied Old School image and screen recording are reference attachments, not approved branding or finished assets; private reference preservation separate from public code.
+
+### Future visual mock-ups and open decisions
+Three 16:9 mock-ups: VHS-led Universe World Map; magazine-led chapter selection with approximately six covers; interactive contents page bridging monthly navigation and event cards. Initial test chapter The Real World's Champion. Authentic artwork, period typography and existing SWF identity. No mock-ups completed or approved in source discussion; no mock-up generation in this consolidation.
+Outstanding: final magazine layout; contents visual design; house show brand; issue-level audit; archival footage verification/acquisition; individual playable matches; substitutions for unavailable issues; transitions and automatic layer-skipping; fictional What If covers. Preserve all earlier open decisions not explicitly resolved here. No new numbered checkpoint, code changes, priority or percentage changes. Resume existing Bulldog completion repairs, historical roadmap reconciliation, then Savage.

@@ -283,3 +283,133 @@ source-video-02.mp4 | 30898859 bytes | SHA256 50fe73ecdf0e29389d242d56ac4a9c3c58
 IMG_5280.jpeg | 299294 bytes | SHA256 b81c65cc20ca26319f2ac4360b49fed5814195b0106064df61c2794e32bbe536 | private
 ScreenRecording_12-21-2026 13-15-52_1.mp4 | 4602912 bytes | SHA256 a0c3aa65fa0020cd2ee88b57a2ccbf5d0924919dea6d4cd23c345b935adfb6ad | private
 final_universe_opening_v2.mp4 | 16289572 bytes | SHA256 0b4aefa3c6c5a303183043e72edfa159915e885ce2cdd1b1aafe3f225a701b96 | private
+
+## Audio & announcer development — source checkpoint 21 December 2026
+Parent CP519; integrated 27 December 2026 after Points 07–10. Research and architectural scoping only. Preserve all existing approvals, native work, entrance and Universe soundtrack decisions, historical orchestration, Golden Master and four-source provenance. No percentage increment, implementation or priority change.
+
+### 1. Agreed creative direction
+Retain 1991 WrestleFest graphical identity and gameplay DNA with modern high-quality entrance music, ring announcements and presentation; do not artificially restrict new recordings to 1991 hardware quality. Private personal use, not public/commercial distribution. Preserve original arcade audio in protected Golden Master. Historically appropriate announcers/commentary; vary by promotion, arena, event and period, including historical scenarios, Universe Walks and What If? timelines. Pre-generate/store locally where practical; avoid online gameplay dependencies; observe music and voice-service restrictions.
+
+### 2. Original catalogue — provisional, not listening verified
+98 original sample commands overall (speech, effects and other audio); 73 provisionally speech-related: move callouts 32, general commentary 8, in-match names 10, referee calls 6, ceremony phrases 6, formal wrestler/team names 11.
+Move commands (hex):
+0x3E Piledriver!
+0x3F Body Slam!
+0x40 Shoulder Throw!
+0x41 Atomic Drop!
+0x42 Clothesline!
+0x43 Powerslam!
+0x44 Flying Mare!
+0x46 Million Dollar Dream!
+0x47 Gorilla Press!
+0x48 DDT!
+0x49 Bossman Slam!
+0x4A Vertical!
+0x4B Sleeper Hold!
+0x4C Elbow Smash!
+0x4D Boston Crab! (inferred correction; original extracted label Boston Club)
+0x4E Stomping!
+0x4F Figure Four Leg Lock!
+0x52 Suplex!
+0x53 Back Suplex!
+0x54 Bear Hug!
+0x55 Backbreaker!
+0x56 Flying!
+0x58 Elbow Butt!
+0x59 Leg Drop!
+0x5A Gut Wrencher!
+0x5B Double Axe Handle!
+0x5C Neck Breaker!
+0x5D Bigfoot!
+0x5E Knee Smasher!
+0x5F Perfect Plex!
+0x60 Splash!
+0x61 Cobra Clutch!
+Retain unusual labels pending listening.
+General commentary:
+0x45 Missing!
+0x50 Is disqualified.
+0x51 It’s a two-count!
+0x57 Oh no!
+0x67 Nice game!
+0x69 Tags the corner.
+0x7E He climbs on the top rope!
+0x7F Good teamwork!
+In-match names (distinct from formal introductions):
+0x34 Hulkster!
+0x35 Warrior!
+0x36 Jake!
+0x37 Bossman!
+0x38 Mr. Perfect!
+0x39 DiBiase!
+0x3A Slaughter!
+0x3B Earthquake!
+0x3C Hawk!
+0x3D Animal!
+Referee:
+0x62 One!
+0x63 Two!
+0x64 Three!
+0x65 Seventeen!
+0x66 Eighteen!
+0x68 Twenty!
+Investigate apparent count-out gaps; do not assume.
+Ceremony:
+0x6C …is the King of Royal Rumble!
+0x79 It’s time to fight with a powerful challenger!
+0x7A Congratulations! Now go for the next match!
+0x7B This contest is scheduled for one fall!
+0x7C And…
+0x7D Versus.
+11 further formal wrestler/team names identified including Hulk Hogan, Ultimate Warrior, Ted DiBiase and Jake Roberts; exact full pre-match and victory scripts outstanding. Modular sequential playback is a hypothesis supported by individual phrases.
+
+### 3. Ring announcer candidates (not locked)
+WWF Golden Era: Mike McGuirk; Golden Era/New Generation/major events: Howard Finkel; Attitude Raw from 1999: Lilian Garcia; SmackDown: Tony Chimel. WCW 1991–94: Gary Michael Cappetta; major main events: Michael Buffer; Nitro: David Penzer. ECW classic: Bob Artese; later TV/PPV: Stephen DeAngelis. Event-specific historical assignments override general eras. Original female sprite provisionally identified as McGuirk; retain as original visual reference. Future sprites follow established art and geometry standards. Verify assignments and original voice performers before locking.
+
+### 4. Commentary candidates
+WWF Golden Era Gorilla Monsoon & Bobby Heenan; New Generation Vince McMahon & Jerry Lawler; Attitude Jim Ross & Jerry Lawler. WCW early 1990s Jim Ross & Jesse Ventura; Nitro Tony Schiavone, Bobby Heenan & Mike Tenay. ECW Joey Styles. Representative, not exhaustive. Keep commentary separate from ring announcements/referee speech, concise, contextual and gameplay-responsive, not continuous overwhelming dialogue.
+
+### 5. Proposed audio architecture
+Independent interchangeable layers: entrance music, ring announcements, in-match commentary, referee calls, crowd reactions, environmental audio, wrestling impact/movement effects, victory/championship ceremonies, special entrance audio.
+Metadata resolver dimensions: promotion, historical year, arena, television programme, event, match type, championship, wrestler/gimmick, tag team/faction, Universe scenario, event-specific overrides. No individual wrestler gameplay hardcoding. Preserve original recordings even when superseded by a presentation configuration.
+
+### 6. AI/newly recorded expansion
+Ring announcements: new roster names, alternative gimmicks, tag teams/factions, billed hometowns/weights, championship introductions, stipulations, individual/team victories, Royal Rumble entrants/winners, special event intros, What If? scenario announcements.
+Commentary: new move names, signatures/finishers, wrestler callouts, near falls, submission attempts/escapes, reversals/counters, Rumble eliminations, title victories, tag manoeuvres, match-specific events.
+Historically styled synthetic voices; licensed replicas where available. Pre-generate offline in advance, review, approve and store locally.
+
+### 7. Technical references — revalidation required
+Protected SWF Golden Master.zip (private Drive, Golden Master folder); Drive metadata checked 27 December: 68513429 bytes, SHA256 c7d97fe2d3478663f8b060c6b555d36a71f49f92e210f3fc5a12776f299064cc, shared false. Not independently downloaded/hashed here.
+native/data/sound-commands.txt; native/data/sound-names.json; announce_phrase_records.json; announce_phrase_ptrs.json; ws_announcer_name_clip.json; announce.c; CP103 ceremony evidence.
+Previous findings: modular phrase IDs, wrestler name IDs, sequential clip playback, frame-controlled timing, external WAV support for custom wrestler audio. Revalidate against active environment before implementation.
+
+### 8. Four-source recovery
+WWF Superstars (1989): original speech, effects, presentation audio.
+WWF WrestleFest (1991): primary arcade audio foundation.
+WWE WrestleFest (2012): additional speech and modern presentation assets.
+RetroMania Wrestling: additional audio and presentation references.
+No assumption of compatible formats, commands or playback; retain donor provenance, never overwrite original assets.
+
+### 9. Outstanding development actions
+- [ ] Recover and verify complete original Golden Master audio catalogue.
+- [ ] Export individual speech samples into playable files.
+- [ ] Verify all transcriptions by listening.
+- [ ] Resolve unidentified commands.
+- [ ] Establish exact pre-match introduction sequences.
+- [ ] Establish exact post-match victory sequences.
+- [ ] Catalogue all formal wrestler/team names.
+- [ ] Identify original voice performers where possible.
+- [ ] Audit all four donors for usable audio.
+- [ ] Map move callouts against expanded move library.
+- [ ] Identify planned roster audio gaps.
+- [ ] Design era-specific announcer/commentary resolver.
+- [ ] Establish asset naming, metadata and storage conventions.
+- [ ] Prototype one additional wrestler introduction.
+- [ ] Prototype one additional move callout.
+- [ ] Prototype one victory announcement.
+- [ ] Test playback timing, prioritisation and mixing.
+- [ ] Establish additional announcer sprite requirements.
+- [x] Incorporate workstream into master roadmap as research/scoping; implementation priority still requires agreement.
+
+### 10–11. Safeguards and transfer
+No completed extraction, verified voice generation, sprite integration or gameplay implementation claimed. Exact dialogue and historical assignments remain subject to confirmation. No Golden Master changes. Do not displace approved wrestler, entrance or geometry development. Preserve all Drive/GitHub pathways, approved assets, outstanding obligations and architectural decisions. Expansion of four-source architecture, not replacement of priorities. Core principle: classic arcade gameplay and visual identity enhanced by historically authentic modern audio presentation. Resume CP519 Bulldog acceptance, existing roadmap reconciliation, then CP520 Savage; no automatic audio implementation.

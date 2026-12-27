@@ -1,0 +1,3 @@
+# CP519 — Final user acceptance
+
+27 December 2026. User explicitly approved the Pass 3 sign-off candidate with known limitations. Bulldog development is closed by user acceptance, not unconditional technical certification. Remaining maintenance: one sampled detached receiving rendering failure, 249 unsupported-state samples requiring verification, provisional runtime artwork accepted with original editable master recovery outstanding, independent leaderboard entry unsupported. Production activation has not been performed. Preserve the private Pass 3 candidate and prior evidence. Next development milestone CP520 — Randy Savage. LFG1 unchanged.

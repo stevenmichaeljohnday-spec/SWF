@@ -44,3 +44,22 @@ Whole F'n Show: Taz/Sabu unification, RVD/Jerry Lynn series, Dudleys dominance a
 Rise & Fall: RVD injury and end of TV reign; Awesome defects WCW, WWF's Tazz wins ECW title Apr 13 2000, non-title Triple H match Apr 20, Dreamer then Credible Apr 22; RVD/Scotty Anton Van Terminator; Lynn title Oct 1; TNN ends Oct 6; Corino title Nov 5; Guilty as Charged Jan 7 2001 (Sandman/Rhino, RVD/Lynn); final event Jan 13.
 ### Merge controls
 User approved overall parallel visual and ECW structure. Match candidates, exact dates/venues and roster eligibility require verification; no new roster approvals implied. Preserve prior checkpoint and What If decisions. Do not treat approximate chart boundaries as exact match dates. Monday Night War shared branding Sep 4 1995–Mar 26 2001. No implementation completion claimed.
+
+
+## Historical Match Orchestration — consolidated design and continuity entry (27 December 2026)
+Source: https://github.com/stevenmichaeljohnday-spec/SWF/blob/6246fdd6aff199047c2b46c75e326954c408abb0/docs/checkpoints/2026-12-21-historical-match-orchestration.md
+The following original approved design is incorporated in full. Historical execution pointers quoted in the source are archival, not a rollback of the current native completion repairs at 96a69cdaf06bacca76f6595f45e748e88134459e. Existing development order and unresolved acceptance gates remain unchanged. Universe historical database supplies match-specific conditions; native rules/referee logic adjudicates outcomes, UML supplies motion/roles, UPSL contextual physics and UAPL audio. These are dependency relationships, not new implementation claims. Continuity entry: approved design, deferred engineering; no percentage or checkpoint changes. Earlier Historical Universe integration remains intact.
+
+21 December 2026 | Parent CP519-C18 / WF3D | Approved design direction; implementation deferred.
+
+Play the match freely. Recreate the iconic finish.
+
+Historical Universe matches should preserve iconic conclusions, not require exhaustive move checklists or cinematics. Use the least intervention necessary:
+- Level 0: unrestricted conventional victory, e.g. routine tournament matches.
+- Level 1: conditional finish; sufficient combat damage and a designated finisher unlock a normal pin attempt, not an automatic knockout or victory. Example: Austin–Michaels, WrestleMania XIV.
+- Level 2: scripted in-engine finish, e.g. Savage–One Man Gang at WrestleMania IV, historical disqualification triggered through gameplay and referee logic.
+- Level 3: special match progression, e.g. WrestleMania XII Iron Man match: regulation remains 0–0, neither wrestler concedes a fall, then sudden-death overtime permits Michaels to win following Sweet Chin Music and a successful pin. Exact timer scaling, triggers and failure/retry behaviour remain to be designed.
+
+Most matches should be levels 0–1; reserve 2–3 for significant moments. Preserve player agency and earned victories. Reuse configurable conditions, actions and outcomes, including referee DQ, weapons, manager interference and roll-ups; use native graphical environment and approved animations. Keep historical orchestration separate from standard arcade, What If and general wrestler AI; Classic Arcade invariant. Integrate with existing referee/rules, UML, UPSL, UAPL and historical database work only at appropriate dependency gates. No cinematics, no compulsory spot lists, no automatic finisher victory. Future acceptance: demonstrate ordinary gameplay freedom, historical verdict and progression, no premature victory where gated, and unchanged protected arcade regression.
+
+Carry into next consolidated handover and continuity register as approved design-only scope. No implementation, production merge, roadmap reprioritisation, checkpoint renumbering or completion credit. Existing CP519-C18-B and WF3D pointers remain unchanged.

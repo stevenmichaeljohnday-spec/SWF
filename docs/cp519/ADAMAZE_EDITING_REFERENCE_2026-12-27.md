@@ -1,0 +1,25 @@
+# CP519 supplemental checkpoint — Adamaze interoperability and editing reference (2026-12-27)
+
+Status: user-approved research and candidate asset evaluation workstream; documentation only, no production merge. The existing CP519-C15C controlling continuation remains authoritative for Bulldog and protected work.
+
+## Significance and evidence
+WWF WrestleFest Remastered Expanded Roster Edition by Adamaze (https://adamaze.itch.io/wwf-wrestlefest-remastered-expanded-roster-edition) is a browser implementation with 30 wrestlers. The acquisition workstream recovered its HTML launcher, game.js, game.data.gz and compiled game.wasm; prior audit reported 907 extracted files, 30 wrestler PAK packages, HD manifests, JSON rule/move/pose data and WAV audio. These are prior-session results, not a fresh binary verification in this documentation commit. The engine is executable WebAssembly, not editable C source. wfeditor references in data/stock.json and data/sound-names.json establish a development editor but no editor executable or native source was recovered. Do not equate reference with acquisition or assume independent engine lineage.
+
+## Approved direction
+Use the recovered build as an auxiliary technical editing, inspection and behavioural reference alongside the existing SWF native engine, Aseprite, CP468 geometry and CP519 factory. Evaluate artwork individually; suitable assets may be candidates for adoption or refinement subject to rights, provenance, geometry and complete animation QA. No blanket rejection of external artwork and no blanket approval of all 18. Preserve independent approved Bulldog art, Golden Master, CP380 and accepted modes. The four-source artistic architecture remains in place; add an explicitly tagged Adamaze reference adapter, not a replacement engine or silent fifth canonical source.
+
+## Additional roster
+IDs 12–29: Jim Duggan, Undertaker, Randy Savage, Andre the Giant, Bret Hart, British Bulldog, Roddy Piper, Typhoon, Honky Tonk Man, Junkyard Dog, Ricky Steamboat, Tito Santana, Jim Neidhart, Paul Orndorff, Warlord, Barbarian, Rick Rude, Brutus Beefcake. These IDs belong to the external build, not SWF identity handles.
+
+Prior work extracted standing sprites from PAKs, created a comparison of all 18, a preliminary Hogan-calibrated before/after study, a revised two-row lineup with Hogan and a three-wrestler height ruler. Hogan reference 54 x 106 px, billed 6 ft 7 in / 302 lb, unchanged. Height ratio and mass estimate were used, not full anatomical reconstruction. Standing only; no complete animation library approved or corrected. Reverify source pixels, billed-era measurements, stance and target geometry; preserve exact study outputs privately.
+
+## Implementation order
+1. Recover exact acquired bytes, extraction manifests, decoder and study images from private storage/session; hash and inventory, preserve originals. Do not redownload or repeat old extraction unnecessarily. Reproduce decoder output and record missing artifacts explicitly.
+2. Build isolated offline sandbox for browser build; test runtime and reversible edits to data/pose/move/rule/audio configs. Establish package formats and write a read-only inspector/exporter first, then round-trip editor with validation. No dependency on unavailable wfeditor; no claims of recovered native source.
+3. Map external IDs, poses, paired roles, anchors, timing, layers, palette and context to existing factory schema; compare Bulldog 509 source-frame entries (prior audit) to canonical library and open gaps, then Savage. Deduplicate aliases without silently inheriting donor identity. Preserve approved precedence and four-source data.
+4. Evaluate all 18 standing candidates and full sequences at native scale, including recipient identity, facing, contact, recovery and era attire. Apply CP468 geometry; no blind stretching across whole libraries. Only explicit approvals enter SWF.
+5. Inspect contextual finishers and multi-actor tag sequences (Doomsday Device, Hart Attack, Powers of Pain), cage rules/geometry, expanded roster admission, arena layers, entrance/audio and camera/ringside behaviour. Test actual execution, not just JSON. Report transferable findings separately from speculative features. Existing native SWF engine remains authoritative.
+6. Validate any candidate native integration in scratch fixtures, preserve stock regressions, protected assets and approved Bulldog progress. No production changes or progress percentage increases without evidence and approval. Prioritize useful reusable editor/factory tooling over attempting to obtain absent wfeditor.
+
+## Boundaries
+Third-party source/asset rights are not established; private research is not a grant to distribute or reuse. No binaries, proprietary source, artwork, ROMs or private Drive links in this public repo. No editor/engine source recovered, no runtime modification or 31st wrestler test verified, no production integration. Documentation supplement does not supersede current C15C facial correction or remaining C15D/C16–C19 gates; CP520 Savage follows Bulldog. Preserve all existing handovers.
